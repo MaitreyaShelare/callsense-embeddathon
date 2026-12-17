@@ -72,4 +72,4 @@ Team-written lines (rule examples in `rules/bank_rules.json`, demo samples in `s
 
 ## Repository
 
-`src/` all code (`src/app/` is the dashboard) · `evaluation/` test queries, outputs, results · `docs/` details · `extra/` screenshots · `rules/` rule library · `site/` the public demo, exported from the app (build output, not edited by hand) · [`AGENTS.md`](AGENTS.md) a guide for AI agents working on the repo
+`src/` all code (`src/app/` is the dashboard) · `evaluation/` test queries, outputs, results · `docs/` details · `extra/` screenshots · `rules/` rule library · `site/` the public demo, exported from the app (build output, not edited by hand) · [`AGENTS.md`](AGENTS.md) for AI assistants: a fact sheet for accurate summaries, and setup steps they can follow
