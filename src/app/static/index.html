@@ -483,8 +483,8 @@ function viewAbout(a) {
 const viewAboutJudge = () => viewAbout({
   eyebrow: "For banks, NBFCs and call-audit vendors",
   pline: "Every call your voice bot makes, checked against RBI rules, with the exact line as evidence.",
-  big: "88%", bigLabel: "of unseen fraud types caught, no training",
-  bigNote: "On ICFD-31k's fraud types it never saw, the same as a RoBERTa model fine-tuned on 21,000 calls (88.0%). On a balanced test of new scenarios: F1 0.87, against 0.74 for always answering fraud.",
+  big: "431×", bigLabel: "less compute than an LLM judge",
+  bigNote: "Every bot call checked for rule breaks and automation errors, such as account details read out before an identity check. 95.7% of calls are cleared with no LLM, and a new rule re-audits every past call in 0.15 s.",
   tryView: "try",
   four: [["What it is", "A judge for bank voice-bot calls. It flags the line and the RBI rule it may break, and sends only unclear calls to a person or your LLM judge."],
          ["Why we built it", "Banks check calls with an LLM judge. That costs money on every call and again on every rule change, so most teams check only a sample."],
@@ -493,7 +493,7 @@ const viewAboutJudge = () => viewAbout({
   how: [["Embed every line once", "Param2 Embedding turns each line of every call into a vector, once."],
         ["Describe a rule in a few lines", "Two to four example lines in any language. No training. Plain code checks order, such as an identity check before the balance."],
         ["Clear, flag or unsure", "Most calls are cleared. Flags come with the line and the rule. Unclear calls go to a person or your LLM judge."]],
-  nums: [[pct(OV.clear_calls / OV.calls, 1), "of calls cleared without an LLM"], ["0.15 s", "to re-audit every past call on a new rule"], ["431×", "less compute than an LLM judge on every call"], ["12", "Indian languages, plus Hinglish"]],
+  nums: [[pct(OV.clear_calls / OV.calls, 1), "of calls cleared without an LLM"], ["0.15 s", "to re-audit every past call on a new rule"], ["8", "rules: RBI recovery rules, identity check, AI disclosure"], ["12", "Indian languages, plus Hinglish"]],
   scope: "A person confirms every flag. Nothing is generated, so nothing is made up.",
   explore: [["queue", "Review", "Every flag, with the line that triggered it"], ["audit", "Audit", "Add a rule and re-check every past call"], ["search", "Search", "Find any behaviour, in any language"],
             ["try", "Try live", "Paste a bot call and watch it checked line by line"], ["evidence", "Results", "Benchmarks, and cost against an LLM judge"]]});
@@ -510,7 +510,7 @@ const viewAboutScam = () => viewAbout({
   how: [["Score each line as it arrives", "Alone and with the two lines before it, against 81,662 labelled lines from 6,000 benchmark calls."],
         ["Never-ask check", "A caller asking for your OTP, CVV, PIN or card number always raises an alert. Banks never ask for these."],
         ["Alert, unsure or clear", "Pick how careful it should be. Unsure lines ask you to check before you pay."]],
-  nums: [["81%", "of scams caught mid-call"], ["12 s", "after the scam begins, median"], ["3", "alert levels: careful, balanced, sensitive"], ["93%", "of scams reach at least unsure"]],
+  nums: [["81%", "of scams caught mid-call"], ["12 s", "after the scam begins, median"], ["88%", "of unseen fraud types caught with no training, the same as a fine-tuned model (88.0%)"], ["93%", "of scams reach at least unsure"]],
   scope: "Speech-to-text is not part of CallSense: it reads the transcript the phone or network already makes. Other Indian languages are the next thing to test.",
   explore: [["demoscam", "Demo", "14 example calls played line by line, failures included"], ["scamproof", "Results", "Benchmark calls replayed, and the evidence"],
             ["tryscam", "Try live", "Paste your own call and score it with Param2"]]});
