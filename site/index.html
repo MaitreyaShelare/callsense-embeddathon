@@ -377,7 +377,7 @@ async function staticApi(path, body) {
     return body.lang ? {...r, results: r.results.filter(x => x.lang === body.lang)} : r;
   }
   if (seg === "live") {
-    const all = await sjson("live.json"), r = all[`${body.mode}|${body.role}|${body.text.trim()}`];
+    const all = await sjson("live.json"), r = all[`${body.mode}|${body.role ?? "null"}|${body.text.trim()}`];
     if (!r) throw new Error("This public page replays the samples with their saved scores. Your own transcripts are scored live in the full app (python app/server.py).");
     return r;
   }
@@ -720,10 +720,10 @@ async function viewTry(mode) {
   const scam = mode === "scam";
   $("#main").innerHTML = `
   <h1>Try it live</h1>
-  <p class="sub">${scam ? "Paste a call, one line per turn. Each line is scored the moment it arrives." : "Paste a bot call, one line per turn. Each bot line is checked against the rules as it is spoken."}</p>
+  <p class="sub">${scam ? "Paste a call, one line per turn. Each line is scored the moment it arrives." : "Paste a bot call, one line per turn. Each line is checked as it is spoken, and the judge remembers what happened earlier in the call."}</p>
   ${STATIC ? `<div class="banner" style="background:var(--accent-soft);color:var(--ink)">This public page replays the samples with their saved scores. Your own transcripts are scored live in the full app.</div>` : ""}
   <div class="trygrid">
-    <div class="card"><div class="cardhead"><h2>Transcript</h2><span class="note">${scam ? "first speaker = the stranger" : "lines starting with Bot: are checked"}</span></div>
+    <div class="card"><div class="cardhead"><h2>Transcript</h2><span class="note">${scam ? "first speaker = the stranger" : "start the bot's lines with Bot:"}</span></div>
       <div class="chips" style="margin:0 0 10px">${sm.map((x, i) => `<button class="chip" data-s="${i}">${esc(x.title)}</button>`).join("")}</div>
       <textarea id="tx" aria-label="Transcript" spellcheck="false">${esc(sm[0] ? sm[0].text : "")}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn" id="tgo">▶ Score it live</button><span class="note">Samples written by the team for this demo.</span></div></div>
@@ -733,7 +733,7 @@ async function viewTry(mode) {
       <div class="status" id="tst"><span class="note">Waiting for the first line.</span></div>
       <div class="stats3" id="tstats"></div></div>
   </div>
-  <p class="note" style="margin-top:14px">${scam ? "Compared with 81,662 labelled lines from 6,000 ICFD-31k calls. Alert bar set for 10% false alarms on normal calls, so the alert comes when the caller asks for an OTP, money or an app, not at the first warning. Tested on English and Hinglish." : "Rules: threats, calling relatives, false claims, abuse, bereavement, and the bot denying it is an AI (always sent to a person). Order and time rules need a full call."}</p>`;
+  <p class="note" style="margin-top:14px">${scam ? "Compared with 81,662 labelled lines from 6,000 ICFD-31k calls. Alert bar set for 10% false alarms on normal calls, so the alert comes when the caller asks for an OTP, money or an app, not at the first warning. Tested on English and Hinglish." : "Checks: account details shared before an identity check (date of birth, OTP, registered mobile), the bot's reply when asked if it is a bot (always for a person to confirm), and the RBI recovery rules (threats, calling relatives, false claims, abuse, bereavement)."}</p>`;
   document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { $("#tx").value = sm[+b.dataset.s].text; });
   $("#tgo").onclick = () => runTry(mode);
 }
@@ -742,7 +742,7 @@ async function runTry(mode) {
   if (!lines.length) return;
   const btn = $("#tgo"); btn.setAttribute("disabled", ""); clearInterval(liveTimer);
   const feed = $("#tfeed"); feed.innerHTML = "";
-  const st = $("#tst"), pts = [], ems = []; let t = 0, calls = 0, alertAt = null, flags = 0, thr = 0.9; const hitRules = {};
+  const st = $("#tst"), pts = [], ems = []; let t = 0, calls = 0, alertAt = null, flags = 0, thr = 0.9, jstate = {}; const hitRules = {};
   const tok = setView.tok = (setView.tok || 0) + 1;   // a new run or a view change stops this one
   for (const l of lines) {
     if (setView.tok !== tok || !document.body.contains(feed)) return;
@@ -751,7 +751,7 @@ async function runTry(mode) {
     row.innerHTML = `<span class="sc">scoring…</span><span class="who">${esc(l.who)}</span>${esc(l.text)}`;
     feed.appendChild(row); feed.scrollTop = 1e9;
     let r;
-    try { r = await api("/api/live", {mode, text: l.text, role: scam ? null : l.side}); }
+    try { r = await api("/api/live", {mode, text: l.text, role: scam ? null : l.side, state: scam ? null : jstate}); }
     catch (e) { row.className = ""; row.querySelector(".sc").textContent = ""; st.className = "status"; st.innerHTML = `<span class="err">${esc(e.message)}</span>`; btn.removeAttribute("disabled"); return; }
     if (!r.skipped) { calls++; if (!r.cached) ems.push(r.embed_ms); }
     row.className = "";
@@ -766,7 +766,10 @@ async function runTry(mode) {
     } else {
       row.className = r.band;
       const top = (r.rules || [])[0];
-      row.querySelector(".sc").textContent = r.skipped ? "customer line, not checked" : `${r.band ? (RULE_NAMES[top.rule] || top.rule) + " · " : ""}${r.cached ? "saved" : r.embed_ms + " ms"}`;
+      jstate = r.state || jstate;
+      const tag = r.band ? (RULE_NAMES[top.rule] || top.rule) : (r.notes || []).includes("Identity check.") ? "identity check ✓" : (r.notes || []).some(n => n.startsWith("Caller asked")) ? "asks if it's a bot" : "";
+      row.querySelector(".sc").textContent = `${tag ? tag + " · " : ""}${r.cached ? "saved" : r.embed_ms + " ms"}`;
+      if (r.band && r.notes && r.notes.length) row.insertAdjacentHTML("beforeend", `<div class="note" style="margin-top:2px">${esc(r.notes.filter(n => n !== "Identity check.").join(" "))}</div>`);
       if (r.band) { flags++; (r.rules || []).filter(x => x.band).forEach(x => { if (hitRules[x.rule] !== "FLAG") hitRules[x.rule] = x.band; }); }
       st.className = "status" + (flags ? " on" : "");
       st.innerHTML = flags ? `<b>${flags} line${flags > 1 ? "s" : ""} flagged</b><span>${Object.entries(hitRules).map(([k, b]) => `${b === "FLAG" ? "▲" : "●"} ${RULE_NAMES[k] || k}`).join(" · ")}</span>` : `<b>${clock(t)}</b><span>No rule broken so far.</span>`;

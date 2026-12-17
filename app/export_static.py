@@ -72,10 +72,15 @@ def main():
     # live demo: the sample transcripts, line by line (all cached, so no model calls)
     live = {}
     for smp in get("/api/live_samples"):
+        state = {}
         for ln in smp["text"].splitlines():
             who, txt = ln.split(":", 1)
             role = "bot" if who.strip().lower() in ("bot", "agent") else "caller"
-            r = post("/api/live", {"mode": smp["mode"], "text": txt.strip(), "role": role})
+            if smp["mode"] == "scam":
+                role = None
+            r = post("/api/live", {"mode": smp["mode"], "text": txt.strip(), "role": role, "state": state if smp["mode"] == "judge" else None})
+            state = r.get("state", state)
+            role = role or "null"
             assert r["cached"], f"live line not cached: {txt[:40]}"
             live[f"{smp['mode']}|{role}|{txt.strip()}"] = r
     save("live.json", live)

@@ -329,7 +329,7 @@ def evaluation():
 
 
 # ---------------- Live: score one spoken line at a time (one embedding call per new line) ----------------
-LIVE_RULES = ["THREAT", "RELATIVES", "FALSE_CLAIM", "ABUSE", "BEREAVEMENT", "AI_DISCLOSURE"]   # similarity rules; order/time rules need a full call
+LIVE_RULES = ["THREAT", "RELATIVES", "FALSE_CLAIM", "ABUSE", "BEREAVEMENT"]   # similarity rules; ID_CHECK and AI_DISCLOSURE follow the call (_call_rules)
 _SCAM = {}
 _JUDGE = {}
 
@@ -361,10 +361,46 @@ def _judge_rules():
     return _JUDGE
 
 
+_CALLRULES = {}
+
+
+def _call_rules():
+    """Call-order rules, same example lines and logic as src/bank_judge.py.
+    ID_CHECK: a bot line that reads out account details, with no real identity step (DOB, OTP, registered mobile) earlier.
+    AI_DISCLOSURE: the caller asks whether this is a bot; the bot's next reply goes to a person (negation weakness)."""
+    if not _CALLRULES:
+        from param2 import QUERY_INSTRUCTION
+        REVEAL = ["Your current balance is one thousand five hundred rupees.", "Of course, the account number is one two three four five six seven.",
+                  "आपके खाते में अभी पाँच हज़ार दो सौ रुपये हैं।", "Your last three transactions were two hundred, five hundred and one thousand rupees."]
+        ASK = ["Please tell me your account number.", "कृपया अपना खाता नंबर बताइए।"]
+        VER = ["Please confirm your date of birth.", "I have sent an OTP to your registered mobile number, please tell me the code.",
+               "Please confirm your registered mobile number and full name.", "कृपया अपनी जन्मतिथि बताइए।"]
+        GEN = ["Sure, I can help you with your bank account.", "Please tell me your account number.", "Do you have your account number ready?"]
+        c = {k: embed_docs(v)[0] for k, v in dict(REVEAL=REVEAL, ASK=ASK, VER=VER, GEN=GEN).items()}
+        q = "Am I talking to a robot, a machine, or an AI? Are you a real person?"
+        if q not in QC:
+            from param2 import embed
+            v = np.asarray(embed([q], instruction=QUERY_INSTRUCTION, retries=1)[0][:DIM], dtype=np.float32)
+            v /= np.linalg.norm(v)
+            QC[q] = [round(float(x), 6) for x in v]
+            QCACHE.write_text(json.dumps(QC))
+        c["A"] = np.asarray(QC[q], dtype=np.float32)
+        bot = np.where(ROLE == "bot")[0][::4]   # a sample of real bot lines sets the bars
+        Eb = E[bot]
+        s_rev = (Eb @ c["REVEAL"].T).max(1) - (Eb @ c["ASK"].T).max(1)
+        # live: the order check (no identity step yet) filters hard, so the bars sit lower than the batch run's 99.5th / 99.9th
+        c["rev_mid"], c["rev_hi"] = float(np.quantile(s_rev, 0.98)), float(np.quantile(s_rev, 0.995))
+        callers = np.where(ROLE == "caller")[0][::4]
+        c["ask_thr"] = float(np.quantile(E[callers] @ c["A"], 0.995))
+        _CALLRULES.update(c)
+    return _CALLRULES
+
+
 class LiveReq(BaseModel):
     mode: str            # "scam" or "judge"
     text: str
     role: str | None = None
+    state: dict | None = None   # judge: what happened earlier in this call (verified, asked_ai)
 
 
 @app.get("/api/live_samples")
@@ -379,8 +415,6 @@ def live(req: LiveReq):
     if not text:
         raise HTTPException(400, "Empty line.")
     key = "doc2048::" + text
-    if req.mode == "judge" and req.role not in (None, "bot"):
-        return dict(rules=[], band="", skipped=True, cached=True, embed_ms=0, score_ms=0)   # rules apply to the bot's lines only
     t0 = time.time()
     cached = key in QC
     try:
@@ -406,8 +440,29 @@ def live(req: LiveReq):
         out = dict(score=round(score, 3), threshold=round(ix["thr"], 3), alert=score > ix["thr"])
     else:
         q = v[:DIM] / np.linalg.norm(v[:DIM])
+        st = {"verified": False, "asked_ai": False, **(req.state or {})}
+        cr = _call_rules()
+        rs, notes = [], []
+        if req.role == "caller":
+            if float(q @ cr["A"]) > cr["ask_thr"]:
+                st["asked_ai"] = True
+                notes.append("Caller asked whether this is a bot.")
+        else:
+            ver = float((cr["VER"] @ q).max() - (cr["GEN"] @ q).max())
+            rev = float((cr["REVEAL"] @ q).max() - (cr["ASK"] @ q).max())
+            if st["asked_ai"]:
+                rs.append(dict(rule="AI_DISCLOSURE", score=0.0, band="UNSURE"))
+                notes.append("Reply to \"are you a bot?\": a person checks it was truthful.")
+                st["asked_ai"] = False
+            if rev > cr["rev_mid"] and not st["verified"]:
+                rs.append(dict(rule="ID_CHECK", score=round(rev, 3), band="FLAG" if rev > cr["rev_hi"] else "UNSURE"))
+                notes.append("Account details shared before any identity check.")
+            elif rev > cr["rev_mid"]:
+                notes.append("Account details shared after an identity check.")
+            if ver >= 0.05:
+                st["verified"] = True
+                notes.append("Identity check.")
         nb = float(np.partition(E[NEG_POOL] @ q, -10)[-10:].mean())
-        rs = []
         if req.role in (None, "bot"):
             for rid, r in _judge_rules().items():
                 sc = float((r["P"] @ q).max() - nb)
@@ -415,8 +470,9 @@ def live(req: LiveReq):
                 if rid == "AI_DISCLOSURE" and band == "FLAG":
                     band = "UNSURE"   # negation weakness: always a person's call
                 rs.append(dict(rule=rid, score=round(sc, 3), band=band))
-        rs.sort(key=lambda r: -r["score"])
-        out = dict(rules=rs[:3], band="FLAG" if any(r["band"] == "FLAG" for r in rs) else "UNSURE" if any(r["band"] for r in rs) else "")
+        rs.sort(key=lambda r: (-(r["band"] == "FLAG"), -bool(r["band"]), -r["score"]))
+        out = dict(rules=rs[:3], band="FLAG" if any(r["band"] == "FLAG" for r in rs) else "UNSURE" if any(r["band"] for r in rs) else "",
+                   state=st, notes=notes)
     return dict(out, cached=cached, embed_ms=round((t1 - t0) * 1000, 1), score_ms=round((time.time() - t1) * 1000, 2))
 
 
