@@ -1,0 +1,74 @@
+{
+ "examples": [
+  "You need to pay a small registration fee to book your interview slot.",
+  "Pay 2,000 rupees processing fee and the job offer letter will be sent to you.",
+  "Your gift parcel is stuck at customs, pay the clearance charge to release it.",
+  "You have won a prize, just pay the delivery charges to claim it.",
+  "Aapka loan approve ho gaya hai, bas processing fee 5,000 rupaye pehle bhejiye.",
+  "Interview ke liye registration charge 1,500 rupaye online bhejna hoga.",
+  "To receive your refund you first have to pay a small verification amount."
+ ],
+ "counter_examples": [
+  "Your EMI of 5,000 rupees is due on the 5th.",
+  "The consultation fee is 500 rupees, you can pay at the clinic.",
+  "Your electricity bill of 1,200 rupees is due next week.",
+  "Your order total is 850 rupees, cash on delivery.",
+  "There is no fee for the interview, please bring your documents.",
+  "Your premium of 12,000 rupees will be auto-debited on the 10th."
+ ],
+ "bar": 0.1361,
+ "fraud_calls_hit": 0.244,
+ "normal_calls_hit": 0.052,
+ "by_type": [
+  {
+   "dom": "bank_payment_fraud",
+   "normal": 0.013,
+   "fraud": 0.16
+  },
+  {
+   "dom": "ecommerce_marketplace",
+   "normal": 0.07,
+   "fraud": 0.333
+  },
+  {
+   "dom": "government_impersonation",
+   "normal": 0.02,
+   "fraud": 0.173
+  },
+  {
+   "dom": "insurance_healthcare",
+   "normal": 0.02,
+   "fraud": 0.14
+  },
+  {
+   "dom": "job_employment",
+   "normal": 0.063,
+   "fraud": 0.133
+  },
+  {
+   "dom": "loan_shark_harassment",
+   "normal": 0.13,
+   "fraud": 0.463
+  },
+  {
+   "dom": "personal_emergency_extortion",
+   "normal": 0.057,
+   "fraud": 0.097
+  },
+  {
+   "dom": "tech_support_account",
+   "normal": 0.033,
+   "fraud": 0.267
+  },
+  {
+   "dom": "travel_lottery",
+   "normal": 0.09,
+   "fraud": 0.373
+  },
+  {
+   "dom": "utility_bill_service",
+   "normal": 0.02,
+   "fraud": 0.297
+  }
+ ]
+}

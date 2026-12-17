@@ -1,0 +1,55 @@
+dataset,task,split,unit,method,n_classes,n_index,n_test,accuracy,macro_f1,coverage_at_95,acc_on_covered
+bharat-voice,outcome,random,call,majority,5,1500,1000,0.636,0.15550122249388754,,
+bharat-voice,outcome,random,call,param2_knn,5,1500,1000,0.708,0.4111932243845752,0.16,0.95
+bharat-voice,outcome,random,call,tfidf_knn,5,1500,1000,0.745,0.5472931620297462,0.374,0.93048128342246
+bharat-voice,outcome,cross_script native->latin,call,majority,5,1250,1250,0.6184,0.15284231339594662,,
+bharat-voice,outcome,cross_script native->latin,call,param2_knn,5,1250,1250,0.6432,0.23797409201660263,0.0,
+bharat-voice,outcome,cross_script native->latin,call,tfidf_knn,5,1250,1250,0.6448,0.2748649263727059,0.0,
+bharat-voice,outcome,cross_script latin->native,call,majority,5,1250,1250,0.688,0.16303317535545023,,
+bharat-voice,outcome,cross_script latin->native,call,param2_knn,5,1250,1250,0.6968,0.33629497394812846,0.2384,0.9261744966442953
+bharat-voice,outcome,cross_script latin->native,call,tfidf_knn,5,1250,1250,0.716,0.33420316398577266,0.1312,0.8902439024390244
+bharat-voice,outcome,random,end3,param2_knn,5,1500,1000,0.751,0.4487672087545599,0.326,0.8773006134969326
+bharat-voice,outcome,cross_script native->latin,end3,param2_knn,5,1250,1250,0.6832,0.3320033277959874,0.0,
+bharat-voice,outcome,cross_script latin->native,end3,param2_knn,5,1250,1250,0.7224,0.3784208128331764,0.1968,0.926829268292683
+bharat-voice,escalated,random,call,majority,2,1500,1000,0.885,0.46949602122015915,,
+bharat-voice,escalated,random,call,param2_knn,2,1500,1000,0.916,0.7240871884484503,0.914,0.9606126914660832
+bharat-voice,escalated,random,call,tfidf_knn,2,1500,1000,0.935,0.8233575650519737,0.974,0.9527720739219713
+bharat-voice,escalated,cross_script native->latin,call,majority,2,1250,1250,0.8984,0.47324062368310155,,
+bharat-voice,escalated,cross_script native->latin,call,param2_knn,2,1250,1250,0.9056,0.5762663173377459,0.9088,0.9595070422535211
+bharat-voice,escalated,cross_script native->latin,call,tfidf_knn,2,1250,1250,0.9048,0.6049965611465323,0.8864,0.944043321299639
+bharat-voice,escalated,cross_script latin->native,call,majority,2,1250,1250,0.8736,0.466268146883006,,
+bharat-voice,escalated,cross_script latin->native,call,param2_knn,2,1250,1250,0.8808,0.5373486912867543,0.8608,0.9368029739776952
+bharat-voice,escalated,cross_script latin->native,call,tfidf_knn,2,1250,1250,0.8864,0.617618419805427,0.8416,0.9448669201520913
+bharat-voice,escalated,random,end3,param2_knn,2,1500,1000,0.972,0.9242350445389702,0.992,0.9798387096774194
+bharat-voice,escalated,cross_script native->latin,end3,param2_knn,2,1250,1250,0.952,0.8354527025248137,1.0,0.9488
+bharat-voice,escalated,cross_script latin->native,end3,param2_knn,2,1250,1250,0.896,0.6261411322977251,0.904,0.9486725663716814
+bharat-voice,upset,random,call,majority,2,1500,1000,0.848,0.4588744588744589,,
+bharat-voice,upset,random,call,param2_knn,2,1500,1000,0.883,0.6820436170935525,0.698,0.9398280802292264
+bharat-voice,upset,random,call,tfidf_knn,2,1500,1000,0.882,0.7144544143411641,0.718,0.9637883008356546
+bharat-voice,upset,cross_script native->latin,call,majority,2,1250,1250,0.86,0.46236559139784944,,
+bharat-voice,upset,cross_script native->latin,call,param2_knn,2,1250,1250,0.864,0.5581201913079643,0.704,0.9295454545454546
+bharat-voice,upset,cross_script native->latin,call,tfidf_knn,2,1250,1250,0.8552,0.557997557997558,0.4176,0.9501915708812261
+bharat-voice,upset,cross_script latin->native,call,majority,2,1250,1250,0.8312,0.45391000436872,,
+bharat-voice,upset,cross_script latin->native,call,param2_knn,2,1250,1250,0.8456,0.5726298895126475,0.3984,0.9799196787148594
+bharat-voice,upset,cross_script latin->native,call,tfidf_knn,2,1250,1250,0.836,0.5395253472203504,0.5712,0.907563025210084
+bharat-voice,call_type,random,call,majority,6,1500,1000,0.78,0.14606741573033707,,
+bharat-voice,call_type,random,call,param2_knn,6,1500,1000,0.819,0.3384281070078445,0.768,0.9401041666666666
+bharat-voice,call_type,random,call,tfidf_knn,6,1500,1000,0.833,0.5439231647074784,0.754,0.9496021220159151
+bharat-voice,call_type,cross_script native->latin,call,majority,6,1250,1250,0.732,0.14087759815242493,,
+bharat-voice,call_type,cross_script native->latin,call,param2_knn,6,1250,1250,0.7504,0.2609628722634935,0.5232,0.963302752293578
+bharat-voice,call_type,cross_script native->latin,call,tfidf_knn,6,1250,1250,0.7464,0.21419003750602364,0.0,
+bharat-voice,call_type,cross_script latin->native,call,majority,6,1250,1250,0.8408,0.1522526437780675,,
+bharat-voice,call_type,cross_script latin->native,call,param2_knn,6,1250,1250,0.8968,0.5580728910876674,0.8336,0.9404990403071017
+bharat-voice,call_type,cross_script latin->native,call,tfidf_knn,6,1250,1250,0.8592,0.37450190153573315,0.4544,0.9366197183098591
+verbalyze,style,random,call,majority,8,7972,5315,0.3952963311382879,0.07082659115426106,,
+verbalyze,style,random,call,param2_knn,8,7972,5315,0.8293508936970837,0.776750789227918,0.7554552294958615,0.9457171314741036
+verbalyze,style,random,call,tfidf_knn,8,7972,5315,0.8933207902163688,0.8657919897273968,0.8769751693002258,0.9583869583869584
+verbalyze,style,"cross_lang (12 held out, pooled)",call,majority,8,12384,13287,0.4128095130578761,0.07271583597753643,0.0,0.0
+verbalyze,style,"cross_lang (12 held out, pooled)",call,param2_knn,8,12384,13287,0.7995032738767216,0.729953506514854,0.6253942747930591,0.8663562371553872
+verbalyze,style,"cross_lang (12 held out, pooled)",call,tfidf_knn,8,12384,13287,0.5929856250470384,0.37981125727227355,0.22703605816765543,0.5581220814696743
+verbalyze,wrong_lang,random,call,majority,2,7972,5315,0.9757290686735653,0.49385772783544424,,
+verbalyze,wrong_lang,random,call,param2_knn,2,7972,5315,0.9928504233301976,0.9118111955287748,1.0,0.9917231000752446
+verbalyze,wrong_lang,random,call,tfidf_knn,2,7972,5315,0.9977422389463781,0.975421965317919,1.0,0.9981188863807374
+verbalyze,wrong_lang,"cross_lang (12 held out, pooled)",call,majority,2,12384,13287,0.975916309174381,0.4939049523168684,0.0,0.0
+verbalyze,wrong_lang,"cross_lang (12 held out, pooled)",call,param2_knn,2,12384,13287,0.9902160006020923,0.8591614604488962,0.9983446941499785,0.9911130614567375
+verbalyze,wrong_lang,"cross_lang (12 held out, pooled)",call,tfidf_knn,2,12384,13287,0.9785504628584331,0.6282378337745814,0.9987967850279679,0.9790412023867865

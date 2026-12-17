@@ -43,6 +43,8 @@ Banks and NBFCs run voice bots for loan reminders, collections and KYC in many I
 
 ## Results
 
+Full test queries, outputs and results, including search against keyword search: [`evaluation/`](evaluation/README.md).
+
 ### Can embeddings replace the LLM judge? (ICFD-31k, a published fraud-call benchmark)
 
 | Judge | Training | ICFD test split F1 |
@@ -110,6 +112,27 @@ On fraud scenarios it never saw, **judging single lines beats judging whole call
 - **Identity checks:** similarity can't tell real verification from generic banking help, so CallSense uses a contrast of strong identity steps (date of birth, OTP) and tool-call records.
 - **Data:** the call datasets are synthetic. They contain natural identity-check and AI-disclosure issues, but no collection threats, so those rules are tested with team-written lines.
 
+## Languages tested
+
+- **12 languages in the voice-bot judge:** Assamese, Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu (verbalyze-dialogues), plus Telugu in both Telugu script and romanised form (bharat-voice).
+- **Romanised and code-mixed text:** Hinglish (ICFD-31k, FABRIC, verbalyze) and Tenglish (bharat-voice).
+- **Cross-lingual search:** English, Hindi, Hinglish, Bengali, Tamil and Telugu (FABRIC), see `evaluation/`.
+- **Scam call alert:** measured on English and Hinglish calls (ICFD-31k); the other languages are untested for this product.
+
+## Repository layout
+
+| Path | What is in it |
+|---|---|
+| `README.md` | This file: what it does and for whom, how to run it, every model call, results, languages, credits |
+| `src/` | All code. `param2.py` is the only model client. Pipeline and experiment scripts sit at the top level; `src/app/` holds the dashboard (server `server.py`, front end `static/index.html`, demo samples, static export) |
+| `evaluation/` | Test queries, outputs and results, with a summary in `evaluation/README.md` and the script behind each file in `evaluation/files.csv` |
+| `extra/` | Screenshots of the dashboard |
+| `rules/bank_rules.json` | The rule library: RBI references, plain meanings, team-written example lines |
+| `site/` | The public demo, exported from the running app (precomputed results; no key in the browser) |
+| `requirements.txt`, `.env.example`, `.gitignore` | Python packages; variable names only; `.env` is ignored |
+
+AI coding tools were used to write the code, as the rules allow. Nothing they produced runs as a model inside the product, and every label used in evaluation comes from a dataset or a person.
+
 ## Every model call the product makes
 
 | Where | Endpoint | Input | When |
@@ -131,18 +154,26 @@ Nothing else: no LLM, no other embedding model, no re-ranker (`/v1/rerank` and `
 | [FABRIC](https://huggingface.co/datasets/agenticclass/fabric) (Panuganti) | CC BY 4.0 | Cross-lingual test |
 | RBI/2026-27/223 | Public | Rule text (paragraphs 454Y, 454Z) |
 
-**Team-written lines:** the breach and clean examples in `rules/bank_rules.json` are written by the team and marked `source: team-written`. They are reported separately from dataset lines. Draft lines were prepared with an AI coding tool and reviewed by the team.
+**Team-written lines:** the breach and clean examples in `rules/bank_rules.json` are written by the team and marked `source: team-written`. They are reported separately from dataset lines. Draft lines were prepared with an AI coding tool and are pending the team's review; results that use them are marked provisional.
 
 ## Run it
 
 ```bash
-python app/server.py          # http://localhost:8765
+pip install -r requirements.txt            # Python 3.10
+cp .env.example .env                       # then fill in PARAM2_API_BASE and PARAM2_API_KEY (never commit .env)
+hf download ansh-rohilla/verbalyze-dialogues --repo-type dataset --local-dir datasets/verbalyze
+hf download lokeshe09/bharat-voice-conversations --repo-type dataset --local-dir datasets/bharat-voice
+hf download agenticclass/fabric --repo-type dataset --local-dir datasets/fabric
+python src/build_lines.py && python src/embed_all.py && python src/bank_judge.py   # embed every line once, judge
+python src/app/server.py                   # dashboard at http://localhost:8765
 ```
 
-Restart safely with `app/restart.sh` (uses a pid file). **Try it live** (both products): paste a transcript or pick a sample; each line is embedded as it arrives (about 0.15 to 0.3 s per line on the event API) and scored. Scam alerts score the line alone and with the two lines before it, take the mean, and compare it with the chosen alert level and the unsure bar (`cache/icfd_6k/live_bars.json`, from `src/icfd_early_context.py`). The live judge remembers the call so far: a bot line that reads out a balance, account number or transactions is flagged if no identity step (date of birth, OTP, registered mobile) came earlier, and the bot's reply to "are you a bot?" goes to a person (same logic as `src/bank_judge.py`, with three extra read-out examples that write amounts as digits and five lines that state other numbers (weather, times) as counter-examples; in a live call the order check filters hard, and real bot lines include many true read-outs, so the read-out bars sit at the 95th (review) / 99th (flag) percentile of real bot lines instead of 99.5th / 99.9th). Known limit: a plain balance line usually reaches review rather than flag, because Param2 scores near-identical banking sentences at only about 0.8 cosine. The samples in `app/live_samples.json` were written by the team for the demo and are not used in any evaluation. Dashboard: Overview; **Voice-bot judge** (Review queue, New rule audit, Search calls, Replay a call, Rules, Results, Cost); **Scam call alert** (Live alert, Results). The scam replays show real scores and times from `src/icfd_timelines.py`, without transcript text (ICFD licence).
+ICFD-31k (scam alert) is gated on Hugging Face (defensive research only); after accepting its terms, the `src/icfd_*.py` scripts build `cache/icfd_6k/`. Without the API key, the public demo (`site/`, built by `src/app/export_static.py`) still shows every saved result.
 
-**Public live demo.** `app/tunnel.sh` opens a Cloudflare quick tunnel to the local server and writes its address to `app/live_api.json`; re-export and push so the public page uses it. Through the tunnel the server answers only `POST /api/live` (one line, at most 600 characters) and `GET /api/ping`, with a limit of 60 lines a minute per visitor and 400 a minute overall; search, audits and data stay local. The API key never leaves the server. If the tunnel is down, the public page says so and the samples replay their saved scores.
+Restart safely with `src/app/restart.sh` (uses a pid file). **Try it live** (both products): paste a transcript or pick a sample; each line is embedded as it arrives (about 0.15 to 0.3 s per line on the event API) and scored. Scam alerts score the line alone and with the two lines before it, take the mean, and compare it with the chosen alert level and the unsure bar (`cache/icfd_6k/live_bars.json`, from `src/icfd_early_context.py`). The live judge remembers the call so far: a bot line that reads out a balance, account number or transactions is flagged if no identity step (date of birth, OTP, registered mobile) came earlier, and the bot's reply to "are you a bot?" goes to a person (same logic as `src/bank_judge.py`, with three extra read-out examples that write amounts as digits and five lines that state other numbers (weather, times) as counter-examples; in a live call the order check filters hard, and real bot lines include many true read-outs, so the read-out bars sit at the 95th (review) / 99th (flag) percentile of real bot lines instead of 99.5th / 99.9th). Known limit: a plain balance line usually reaches review rather than flag, because Param2 scores near-identical banking sentences at only about 0.8 cosine. The samples in `src/app/live_samples.json` were written by the team for the demo and are not used in any evaluation. Dashboard: Overview; **Voice-bot judge** (Review queue, New rule audit, Search calls, Replay a call, Rules, Results, Cost); **Scam call alert** (Live alert, Results). The scam replays show real scores and times from `src/icfd_timelines.py`, without transcript text (ICFD licence).
 
-**When the event API is closed.** Live scoring stays built in. Lines scored before keep working from the cache, new lines get a clear message, and the page offers the examples, which replay their saved Param2 scores. If access comes back with the same key, scoring resumes by itself (the server retries every 2 minutes). With a new key or endpoint, put `PARAM2_API_KEY` (and `PARAM2_API_BASE`, if it changed) in `.env` and run `app/restart.sh`. If the tunnel was restarted, run `app/tunnel.sh`, re-export and push.
+**Public live demo.** `src/app/tunnel.sh` opens a Cloudflare quick tunnel to the local server and writes its address to `src/app/live_api.json`; re-export and push so the public page uses it. Through the tunnel the server answers only `POST /api/live` (one line, at most 600 characters) and `GET /api/ping`, with a limit of 60 lines a minute per visitor and 400 a minute overall; search, audits and data stay local. The API key never leaves the server. If the tunnel is down, the public page says so and the samples replay their saved scores.
+
+**When the event API is closed.** Live scoring stays built in. Lines scored before keep working from the cache, new lines get a clear message, and the page offers the examples, which replay their saved Param2 scores. If access comes back with the same key, scoring resumes by itself (the server retries every 2 minutes). With a new key or endpoint, put `PARAM2_API_KEY` (and `PARAM2_API_BASE`, if it changed) in `.env` and run `src/app/restart.sh`. If the tunnel was restarted, run `src/app/tunnel.sh`, re-export and push.
 
 Pipeline: `src/build_lines.py` → `src/embed_all.py` → `src/bank_judge.py`. Experiments: `src/icfd_early.py`, `src/icfd_early_context.py`, `src/icfd_advance_fee.py`, `src/icfd_timelines.py`, `src/qa_labels_eval.py`, `src/icfd_granularity.py`, `src/judge_eval.py`, `src/icfd_external.py`, `src/fabric_eval.py`, `src/bank_planted.py`.

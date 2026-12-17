@@ -1,0 +1,10 @@
+far,rule,recall,false_alarm
+0.05,either,0.685,0.067
+0.05,mean,0.674,0.067
+0.05,never_ask,0.046,0.001
+0.1,either,0.815,0.118
+0.1,mean,0.81,0.118
+0.1,never_ask,0.046,0.001
+0.15,either,0.863,0.166
+0.15,mean,0.86,0.166
+0.15,never_ask,0.046,0.001

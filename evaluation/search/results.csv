@@ -1,0 +1,109 @@
+task,query_lang,method,n,top1,top5,mrr
+question -> English answer,en,param2,204,0.946,1.0,0.972
+question -> English answer,en,keyword_words,204,0.912,0.995,0.948
+question -> English answer,en,keyword_chars,204,0.887,0.995,0.934
+question -> same question in another language,en -> hi,param2,204,1.0,1.0,1.0
+question -> same question in another language,en -> hi,keyword_words,204,0.76,0.951,0.839
+question -> same question in another language,en -> hi,keyword_chars,204,0.574,0.863,0.686
+question -> same question in another language,en -> hinglish,param2,204,1.0,1.0,1.0
+question -> same question in another language,en -> hinglish,keyword_words,204,0.995,1.0,0.998
+question -> same question in another language,en -> hinglish,keyword_chars,204,0.975,1.0,0.986
+question -> same question in another language,en -> te,param2,204,1.0,1.0,1.0
+question -> same question in another language,en -> te,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,en -> te,keyword_chars,204,0.99,1.0,0.995
+question -> same question in another language,en -> bn,param2,204,1.0,1.0,1.0
+question -> same question in another language,en -> bn,keyword_words,204,0.99,1.0,0.995
+question -> same question in another language,en -> bn,keyword_chars,204,0.985,1.0,0.991
+question -> same question in another language,en -> ta,param2,204,0.995,1.0,0.998
+question -> same question in another language,en -> ta,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,en -> ta,keyword_chars,204,0.99,1.0,0.995
+question -> English answer,hi,param2,204,0.926,0.995,0.958
+question -> English answer,hi,keyword_words,204,0.51,0.716,0.609
+question -> English answer,hi,keyword_chars,204,0.471,0.711,0.582
+question -> same question in another language,hi -> en,param2,204,1.0,1.0,1.0
+question -> same question in another language,hi -> en,keyword_words,204,0.828,0.956,0.886
+question -> same question in another language,hi -> en,keyword_chars,204,0.794,0.946,0.864
+question -> same question in another language,hi -> hinglish,param2,204,1.0,1.0,1.0
+question -> same question in another language,hi -> hinglish,keyword_words,204,0.843,0.961,0.889
+question -> same question in another language,hi -> hinglish,keyword_chars,204,0.77,0.936,0.843
+question -> same question in another language,hi -> te,param2,204,1.0,1.0,1.0
+question -> same question in another language,hi -> te,keyword_words,204,0.828,0.951,0.885
+question -> same question in another language,hi -> te,keyword_chars,204,0.794,0.941,0.862
+question -> same question in another language,hi -> bn,param2,204,1.0,1.0,1.0
+question -> same question in another language,hi -> bn,keyword_words,204,0.848,0.956,0.895
+question -> same question in another language,hi -> bn,keyword_chars,204,0.775,0.951,0.851
+question -> same question in another language,hi -> ta,param2,204,0.995,1.0,0.998
+question -> same question in another language,hi -> ta,keyword_words,204,0.838,0.951,0.889
+question -> same question in another language,hi -> ta,keyword_chars,204,0.77,0.946,0.849
+question -> English answer,hinglish,param2,204,0.941,0.995,0.968
+question -> English answer,hinglish,keyword_words,204,0.897,0.98,0.937
+question -> English answer,hinglish,keyword_chars,204,0.887,0.995,0.931
+question -> same question in another language,hinglish -> en,param2,204,1.0,1.0,1.0
+question -> same question in another language,hinglish -> en,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,hinglish -> en,keyword_chars,204,0.99,1.0,0.995
+question -> same question in another language,hinglish -> hi,param2,204,1.0,1.0,1.0
+question -> same question in another language,hinglish -> hi,keyword_words,204,0.745,0.951,0.832
+question -> same question in another language,hinglish -> hi,keyword_chars,204,0.569,0.838,0.679
+question -> same question in another language,hinglish -> te,param2,204,1.0,1.0,1.0
+question -> same question in another language,hinglish -> te,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,hinglish -> te,keyword_chars,204,0.995,1.0,0.998
+question -> same question in another language,hinglish -> bn,param2,204,1.0,1.0,1.0
+question -> same question in another language,hinglish -> bn,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,hinglish -> bn,keyword_chars,204,0.995,1.0,0.997
+question -> same question in another language,hinglish -> ta,param2,204,1.0,1.0,1.0
+question -> same question in another language,hinglish -> ta,keyword_words,204,0.995,1.0,0.998
+question -> same question in another language,hinglish -> ta,keyword_chars,204,0.99,1.0,0.995
+question -> English answer,te,param2,204,0.946,1.0,0.971
+question -> English answer,te,keyword_words,204,0.912,0.99,0.948
+question -> English answer,te,keyword_chars,204,0.887,0.995,0.938
+question -> same question in another language,te -> en,param2,204,1.0,1.0,1.0
+question -> same question in another language,te -> en,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,te -> en,keyword_chars,204,0.995,1.0,0.998
+question -> same question in another language,te -> hi,param2,204,1.0,1.0,1.0
+question -> same question in another language,te -> hi,keyword_words,204,0.765,0.956,0.846
+question -> same question in another language,te -> hi,keyword_chars,204,0.574,0.863,0.687
+question -> same question in another language,te -> hinglish,param2,204,1.0,1.0,1.0
+question -> same question in another language,te -> hinglish,keyword_words,204,0.995,1.0,0.998
+question -> same question in another language,te -> hinglish,keyword_chars,204,0.995,1.0,0.998
+question -> same question in another language,te -> bn,param2,204,1.0,1.0,1.0
+question -> same question in another language,te -> bn,keyword_words,204,0.99,1.0,0.995
+question -> same question in another language,te -> bn,keyword_chars,204,0.995,1.0,0.996
+question -> same question in another language,te -> ta,param2,204,1.0,1.0,1.0
+question -> same question in another language,te -> ta,keyword_words,204,0.995,1.0,0.998
+question -> same question in another language,te -> ta,keyword_chars,204,0.99,1.0,0.995
+question -> English answer,bn,param2,204,0.941,1.0,0.969
+question -> English answer,bn,keyword_words,204,0.931,0.99,0.958
+question -> English answer,bn,keyword_chars,204,0.907,0.99,0.943
+question -> same question in another language,bn -> en,param2,204,1.0,1.0,1.0
+question -> same question in another language,bn -> en,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,bn -> en,keyword_chars,204,0.995,1.0,0.998
+question -> same question in another language,bn -> hi,param2,204,1.0,1.0,1.0
+question -> same question in another language,bn -> hi,keyword_words,204,0.77,0.956,0.848
+question -> same question in another language,bn -> hi,keyword_chars,204,0.578,0.848,0.684
+question -> same question in another language,bn -> hinglish,param2,204,1.0,1.0,1.0
+question -> same question in another language,bn -> hinglish,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,bn -> hinglish,keyword_chars,204,0.99,1.0,0.994
+question -> same question in another language,bn -> te,param2,204,1.0,1.0,1.0
+question -> same question in another language,bn -> te,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,bn -> te,keyword_chars,204,1.0,1.0,1.0
+question -> same question in another language,bn -> ta,param2,204,1.0,1.0,1.0
+question -> same question in another language,bn -> ta,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,bn -> ta,keyword_chars,204,1.0,1.0,1.0
+question -> English answer,ta,param2,204,0.941,1.0,0.969
+question -> English answer,ta,keyword_words,204,0.912,0.99,0.948
+question -> English answer,ta,keyword_chars,204,0.887,0.995,0.936
+question -> same question in another language,ta -> en,param2,204,1.0,1.0,1.0
+question -> same question in another language,ta -> en,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,ta -> en,keyword_chars,204,0.995,1.0,0.998
+question -> same question in another language,ta -> hi,param2,204,1.0,1.0,1.0
+question -> same question in another language,ta -> hi,keyword_words,204,0.77,0.956,0.849
+question -> same question in another language,ta -> hi,keyword_chars,204,0.549,0.838,0.666
+question -> same question in another language,ta -> hinglish,param2,204,1.0,1.0,1.0
+question -> same question in another language,ta -> hinglish,keyword_words,204,0.995,1.0,0.998
+question -> same question in another language,ta -> hinglish,keyword_chars,204,0.995,1.0,0.998
+question -> same question in another language,ta -> te,param2,204,1.0,1.0,1.0
+question -> same question in another language,ta -> te,keyword_words,204,1.0,1.0,1.0
+question -> same question in another language,ta -> te,keyword_chars,204,1.0,1.0,1.0
+question -> same question in another language,ta -> bn,param2,204,1.0,1.0,1.0
+question -> same question in another language,ta -> bn,keyword_words,204,0.99,1.0,0.995
+question -> same question in another language,ta -> bn,keyword_chars,204,0.995,1.0,0.997

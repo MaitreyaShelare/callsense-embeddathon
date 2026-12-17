@@ -1,0 +1,10 @@
+# Python 3.10. The only AI model is Param2 Embedding, called over HTTPS (src/param2.py); nothing below runs a model.
+numpy==2.2.6
+pandas==2.3.3
+pyarrow==25.0.0      # parquet files
+fastapi==0.135.3     # dashboard server (src/app/server.py)
+uvicorn==0.44.0
+pydantic==2.12.5
+scipy==1.15.3        # rank correlation in one probe
+scikit-learn==1.7.2  # keyword (TF-IDF) baselines in the evaluation only; no model is trained on the embeddings
+httpx==0.28.1        # FastAPI test client

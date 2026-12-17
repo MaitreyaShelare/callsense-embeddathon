@@ -1,0 +1,30 @@
+{
+ "careful": {
+  "target_false_alarm": 0.05,
+  "bar": 0.94,
+  "recall": 0.674,
+  "false_alarm": 0.067,
+  "delay_s": 17.4
+ },
+ "balanced": {
+  "target_false_alarm": 0.1,
+  "bar": 0.873,
+  "recall": 0.81,
+  "false_alarm": 0.118,
+  "delay_s": 12.0
+ },
+ "sensitive": {
+  "target_false_alarm": 0.15,
+  "bar": 0.839,
+  "recall": 0.86,
+  "false_alarm": 0.166,
+  "delay_s": 9.9
+ },
+ "review": {
+  "target_false_alarm": 0.25,
+  "bar": 0.761,
+  "recall": 0.931,
+  "false_alarm": 0.283,
+  "delay_s": 5.4
+ }
+}

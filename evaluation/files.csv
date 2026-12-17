@@ -1,0 +1,18 @@
+file,made_by
+judge_icfd/published_splits.csv,src/icfd_external.py
+judge_icfd/held_out_scenarios_6k.csv,src/judge_eval.py
+judge_icfd/learning_curve.csv,src/judge_eval.py
+judge_icfd/unit_of_text_1200.csv,src/icfd_granularity.py
+judge_icfd/triage_1200.csv,src/icfd_triage.py
+call_qa/results.csv,src/qa_labels_eval.py
+bot_judge/planted_breaches_PROVISIONAL.csv,src/bank_planted.py
+scam_alert/live_detection_single_line.csv,src/icfd_early.py
+scam_alert/live_detection_context.csv,src/icfd_early_context.py
+scam_alert/line_label_choice.csv,src/icfd_early_label.py
+scam_alert/never_ask_check.csv,src/icfd_never_ask_code.py
+scam_alert/live_bars.json,src/icfd_early_context.py
+scam_alert/advance_fee_check_NOT_USED.json,src/icfd_advance_fee.py
+scam_alert/amount_probe.json,src/live_amounts_probe.py
+search/fabric_param2_only.csv,src/fabric_eval.py
+live_demo/samples_scored.csv,src/build_evaluation.py (from site/data/live.json)
+model_calls/summary.csv,src/build_evaluation.py (from cache/model_calls.log)

@@ -1,6 +1,6 @@
 """CallSense: search and judge bank voice-bot calls with Param2 Embedding only.
 
-Run: /mnt/data/research/envs/ml/bin/python -I app/server.py  (http://localhost:8765)
+Run: /mnt/data/research/envs/ml/bin/python -I src/app/server.py  (http://localhost:8765)
 The only model call is POST /v1/embeddings to embed a search query (src/param2.py logs every call).
 Query embeddings are cached in cache/query_cache.json so cached searches work with no API access.
 Line vectors (cache/lines_emb.npy, 2048-d) are cut to 1024-d and re-normalised at load time.
@@ -19,7 +19,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 C = ROOT / "cache"
 DIM = 1024
@@ -120,7 +120,7 @@ def ctx(i, before=2, after=2):
 
 app = FastAPI()
 
-# Public live demo. The public site reaches this server through a Cloudflare tunnel (app/tunnel.sh). Requests that come
+# Public live demo. The public site reaches this server through a Cloudflare tunnel (src/app/tunnel.sh). Requests that come
 # through the tunnel (they carry cf-connecting-ip, or a non-local Host) may only call POST /api/live, one line at a time,
 # under a per-visitor and a global rate limit. Everything else (search, audit, data) stays local-only.
 SITE_ORIGIN = "https://callsense.maitreyashelare.workers.dev"
@@ -191,7 +191,7 @@ class SearchReq(BaseModel):
 
 @app.get("/")
 def index():
-    return FileResponse(ROOT / "app" / "static" / "index.html")
+    return FileResponse(ROOT / "src" / "app" / "static" / "index.html")
 
 
 @app.get("/api/stats")
@@ -478,7 +478,7 @@ class LiveReq(BaseModel):
 
 @app.get("/api/live_samples")
 def live_samples():
-    return json.loads((ROOT / "app" / "live_samples.json").read_text())["samples"]
+    return json.loads((ROOT / "src" / "app" / "live_samples.json").read_text())["samples"]
 
 
 @app.post("/api/live")

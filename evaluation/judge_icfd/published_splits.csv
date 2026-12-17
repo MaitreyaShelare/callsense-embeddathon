@@ -1,0 +1,3 @@
+split,n,fraud_share,thr,precision,recall,f1,accuracy
+cross_domain,1000,0.961,0.786,0.972,0.881,0.925,0.862
+test,1000,0.995,0.786,0.995,0.964,0.979,0.959

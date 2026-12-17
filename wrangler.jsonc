@@ -1,5 +1,5 @@
 {
-  // Static-assets Worker: serves the exported dashboard in site/ (built by app/export_static.py).
+  // Static-assets Worker: serves the exported dashboard in site/ (built by src/app/export_static.py).
   "name": "callsense",
   "compatibility_date": "2025-09-01",
   "assets": {

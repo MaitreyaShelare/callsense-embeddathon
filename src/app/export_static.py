@@ -1,10 +1,10 @@
 """Export the dashboard as a static site (site/) for Cloudflare Workers static assets.
 
-Reads from the running local server (app/server.py on :8765), so the public site shows exactly what the app
+Reads from the running local server (src/app/server.py on :8765), so the public site shows exactly what the app
 computed. No model calls happen here: searches and audits come from the server's cache (cache/query_cache.json).
 The public site therefore serves precomputed results only; the API key never leaves the team's machine.
 
-Run: /mnt/data/research/envs/ml/bin/python -I app/export_static.py
+Run: /mnt/data/research/envs/ml/bin/python -I src/app/export_static.py
 """
 import json
 import pathlib
@@ -13,7 +13,7 @@ import shutil
 import urllib.parse
 import urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SITE = ROOT / "site"
 B = "http://localhost:8765"
 
@@ -48,8 +48,8 @@ def main():
             xs = get(f"/api/rule/{r['rule_id']}?band={band}&limit=25")
             save(f"rule/{r['rule_id']}_{band}.json", xs)
             calls |= {x["call_id"] for x in xs}
-    # searches: every query in app/demo_queries.json (all cached, so no model calls)
-    qs = json.loads((ROOT / "app" / "demo_queries.json").read_text())["searches"]
+    # searches: every query in src/app/demo_queries.json (all cached, so no model calls)
+    qs = json.loads((ROOT / "src" / "app" / "demo_queries.json").read_text())["searches"]
     searches = {}
     for q in qs:
         r = post("/api/search", {"q": q, "k": 25})
@@ -58,7 +58,7 @@ def main():
         calls |= {x["call_id"] for x in r["results"]}
     save("search.json", searches)
     # audits: the presets in index.html plus the audit history
-    html = (ROOT / "app" / "static" / "index.html").read_text()
+    html = (ROOT / "src" / "app" / "static" / "index.html").read_text()
     blk = html[html.index("const PRESETS = ["):]
     blk = blk[:blk.index("];") + 1]
     presets = [(t, json.loads(ex), role) for t, ex, role in re.findall(r'\{title: "(.*?)", examples: (\[.*?\]), role: "(\w*)"\}', blk)]
@@ -89,8 +89,8 @@ def main():
             assert r["cached"], f"live line not cached: {txt[:40]}"
             live[key] = r
     save("live.json", live)
-    # address of the live-scoring tunnel (app/tunnel.sh); without it the public page replays samples only
-    la = ROOT / "app" / "live_api.json"
+    # address of the live-scoring tunnel (src/app/tunnel.sh); without it the public page replays samples only
+    la = ROOT / "src" / "app" / "live_api.json"
     if la.exists():
         save("live_api.json", json.loads(la.read_text()))
     save("audits.json", get("/api/audits"))   # history after re-running presets
