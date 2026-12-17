@@ -252,6 +252,36 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .panel .prow { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-top: 26px }
 .panel p { margin: 0; max-width: 46ch; font-size: 17px; color: rgba(247, 240, 228, .82) }
 .panel .btn.alt, .hero .ctas .btn.alt { background: #0d0c0a; color: #fff7e9 }
+.kpi.hero { margin: 0; padding: 16px 18px; text-align: left; border-radius: 18px } .kpi.hero::after { display: none }
+/* ---- product sub-nav ---- */
+.subnav { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 34px 0 0; padding-bottom: 12px }
+.subnav .pname { font-family: var(--f-hand); font-weight: 700; font-size: 22px; margin-right: 6px }
+.subnav .tabs { display: flex; gap: 4px; flex-wrap: wrap }
+.subnav .tabs button { all: unset; cursor: pointer; padding: 6px 13px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--muted) }
+.subnav .tabs button:hover { color: var(--ink) }
+.subnav .tabs button[aria-current="true"] { background: var(--ink); color: var(--bg) }
+.subnav .tabs button:focus-visible, aside button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px }
+.subnav + h1 { margin-top: 30px }
+/* ---- overview: one block per product ---- */
+.uc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: start; margin-bottom: 10px }
+.uc .ucwho { font-size: 17px; color: var(--muted); margin: 0 0 22px; max-width: 40ch }
+.uc .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
+.uc .two b { display: block; font-family: var(--f-serif); font-weight: 400; font-size: clamp(44px, 5vw, 68px); line-height: .95; letter-spacing: -.04em }
+.uc .two span { display: block; color: var(--muted); font-size: 14px; margin-top: 8px }
+@media (max-width: 860px) { .uc { grid-template-columns: 1fr; gap: 22px } .subnav { margin-top: 22px } }
+/* ---- scam timeline ---- */
+.tl { width: 100%; height: auto; display: block; overflow: visible }
+.tl text { font-size: 12px; fill: var(--muted); font-family: var(--f-body) }
+.tl .grid line { stroke: var(--line) }
+.tl .thr { stroke: var(--ink); stroke-dasharray: 4 4; stroke-width: 1 }
+.tl .onset { stroke: var(--flag); stroke-width: 1.5 }
+.tl .risk { fill: none; stroke: var(--cobalt); stroke-width: 2; stroke-linejoin: round }
+.tl .area { fill: var(--cobalt); opacity: .08 }
+.status { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border-radius: 18px; padding: 16px 18px; background: var(--panel-2); margin-top: 14px; min-height: 30px }
+.status b { font-family: var(--f-serif); font-weight: 400; font-size: 30px; letter-spacing: -.02em; line-height: 1 }
+.status.on { background: var(--flag-soft) } .status.on b { color: var(--flag-ink) }
+.turns { display: flex; gap: 3px; margin-top: 8px; flex-wrap: wrap } .turns i { display: block; flex: 1; height: 6px; border-radius: 3px; background: var(--line) }
+.turns i.caller { background: var(--ink) } .turns i.hot { background: var(--flag) }
 .panel .ctas { display: flex; gap: 10px; flex-wrap: wrap }
 @media (max-width: 860px) { .panel { padding: 32px 24px; border-radius: 26px } .sec { margin-top: 44px } .nums { margin-top: 36px } }
 </style>
@@ -259,18 +289,10 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 <body>
 <div class="app">
 <aside aria-label="Navigation">
-  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1f6fd6"/><path d="M6 15c2-5 4-5 5 0s3 5 5 0 3-5 6-2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><div>CallSense<small>Voice-bot compliance</small></div></div>
-  <div class="navsec">Monitor</div>
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1f6fd6"/><path d="M6 15c2-5 4-5 5 0s3 5 5 0 3-5 6-2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><div>CallSense<small>Call intelligence</small></div></div>
   <button data-view="overview" data-ic="grid">Overview</button>
-  <button data-view="live" data-ic="pulse">Live monitor</button>
-  <button data-view="queue" data-ic="inbox">Review queue</button>
-  <div class="navsec">Investigate</div>
-  <button data-view="audit" data-ic="bolt">New rule audit</button>
-  <button data-view="search" data-ic="search">Search calls</button>
-  <button data-view="rules" data-ic="book">Rule library</button>
-  <div class="navsec">Proof</div>
-  <button data-view="evidence" data-ic="chart">Benchmarks</button>
-  <button data-view="cost" data-ic="coin">Cost and ROI</button>
+  <button data-view="queue" data-group="judge" data-ic="inbox">Voice-bot judge</button>
+  <button data-view="scam" data-group="scam" data-ic="pulse">Scam call alert</button>
   <span class="navgap"></span>
   <button class="iconbtn" id="theme2" aria-label="Toggle dark mode" style="padding:7px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <div class="sidefoot" id="sidefoot"></div>
@@ -279,7 +301,7 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
   <div class="top"><span class="crumb" id="crumb"></span><span class="spacer"></span><span class="badge">Only AI model: Param2 Embedding</span><button class="iconbtn" id="theme" aria-label="Toggle dark mode"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
   <main id="main"></main>
   <footer class="foot"><div class="in">
-    <div><h4>CallSense</h4><p>Judge every call for the price of a search.</p><p>Bank voice-bot compliance in 12 Indian languages, Hinglish included.</p></div>
+    <div><h4>CallSense</h4><p>Judge every call for the price of a search.</p><p>A judge for bank voice bots, and a live scam alert for calls between people.</p></div>
     <div><h4>One AI model</h4><p>Param2 Embedding by BharatGen, for every line, query and rule.</p><p>No LLM, no re-ranker, no speech-to-text.</p></div>
     <div><h4>Data</h4><p>verbalyze-dialogues (MIT), bharat-voice-conversations (CC BY 4.0), FABRIC (CC BY 4.0), ICFD-31k (research use; aggregates only). All call data is synthetic.</p></div>
     <div><h4>Built for</h4><p>BharatGen Embeddathon 2026</p><p id="footnote"></p></div>
@@ -351,16 +373,28 @@ const staticBanner = () => STATIC ? `<div class="banner" style="background:var(-
 const provBanner = () => OV && OV.provisional ? `<div class="banner">Draft rule examples. Every flag is for a person to confirm.</div>` : "";
 const clock = t => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
-const VIEWS = {overview: ["Overview", viewOverview], live: ["Live monitor", viewLive], queue: ["Review queue", viewQueue], audit: ["New rule audit", viewAudit],
-  search: ["Search calls", viewSearch], rules: ["Rule library", viewRules], evidence: ["Benchmarks", viewEvidence], cost: ["Cost and ROI", viewCost]};
+const VIEWS = {overview: ["Overview", viewOverview],
+  queue: ["Review queue", viewQueue, "judge"], audit: ["New rule audit", viewAudit, "judge"], search: ["Search calls", viewSearch, "judge"],
+  live: ["Replay a call", viewLive, "judge"], rules: ["Rules", viewRules, "judge"], evidence: ["Results", viewEvidence, "judge"], cost: ["Cost", viewCost, "judge"],
+  scam: ["Live alert", viewScam, "scam"], scamproof: ["Results", viewScamProof, "scam"]};
+const GROUPS = {judge: "Voice-bot judge", scam: "Scam call alert"};
+function subnav(g, v) {
+  return `<nav class="subnav" aria-label="${GROUPS[g]}"><span class="pname">${GROUPS[g]}</span><div class="tabs">${Object.entries(VIEWS).filter(([, x]) => x[2] === g)
+    .map(([k, x]) => `<button data-sub="${k}" aria-current="${k === v}">${x[0]}</button>`).join("")}</div></nav>`;
+}
 let liveTimer = null;
 function setView(v, arg) {
   clearInterval(liveTimer);
-  document.querySelectorAll("aside button[data-view]").forEach(b => b.setAttribute("aria-current", b.dataset.view === v));
+  const g = VIEWS[v][2];
+  document.querySelectorAll("aside button[data-view]").forEach(b => b.setAttribute("aria-current", b.dataset.view === v || (!!g && b.dataset.group === g)));
   $("#crumb").innerHTML = `Compliance workspace / <b>${VIEWS[v][0]}</b>`;
   try { localStorage.setItem("cs_view", v); } catch (e) {}
   window.scrollTo(0, 0);
-  VIEWS[v][1](arg);
+  Promise.resolve(VIEWS[v][1](arg)).then(() => {
+    if (!g) return;
+    $("#main").insertAdjacentHTML("afterbegin", subnav(g, v));
+    document.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => setView(b.dataset.sub));
+  });
 }
 document.querySelectorAll("aside button[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
 $("#theme2").onclick = () => $("#theme").click();
@@ -412,26 +446,28 @@ function viewOverview() {
   <section class="hero">
     <div class="statement">Judge every call for the price of a search.</div>
     <p>12 Indian languages. One embedding model. No LLM.</p>
-    <div class="ctas"><button class="btn" data-go="audit">Run a rule audit</button><button class="btn alt" data-go="live">Watch a live call</button></div>
+    <div class="ctas"><button class="btn" data-go="queue">Voice-bot judge</button><button class="btn alt" data-go="scam">Scam call alert</button></div>
     <div class="marquee" aria-hidden="true"><div class="track">${track}</div><div class="track">${track}</div></div>
   </section>
-  <div class="nums">
-    <div><b>97.9</b><span>F1 on ICFD.<br>The LLM judge scores 35.8.</span></div>
-    <div><b>0.15 s</b><span>to audit every<br>past call against a new rule.</span></div>
-    <div><b>${pct(e10.recall || 0)}</b><span>of frauds caught<br>while the call is live.</span></div>
-  </div>
-  <div class="sec"><h2 class="htitle">Where the issues are</h2><button class="btn ghost" data-go="queue">Open the review queue</button></div>
-  <div class="tablewrap"><div class="heat" style="grid-template-columns: 140px repeat(${langs.length}, minmax(30px, 1fr)); min-width: 520px">
+  <div class="sec"><h2 class="htitle">Voice-bot judge</h2><button class="btn ghost" data-go="queue">Open</button></div>
+  <div class="uc"><div><p class="ucwho">For banks whose voice bots call customers. Every bot call checked against RBI rules.</p>
+    <div class="two"><div><b>${pct(o.clear_calls / o.calls, 1)}</b><span>of calls cleared<br>without an LLM</span></div><div><b>0.15 s</b><span>to audit every past<br>call against a new rule</span></div></div></div>
+  <div class="tablewrap"><div class="heat" style="grid-template-columns: 130px repeat(${langs.length}, minmax(26px, 1fr)); min-width: 480px">
     <div></div>${langs.map(l => `<div class="h" title="${LANGS[l]}">${l}</div>`).join("")}
     ${ruleOrder.map(r => `<div class="h rh">${RULE_NAMES[r]}</div>${langs.map(l => { const c = cell[r + "|" + l] || {FLAG: 0, UNSURE: 0}, v = c.FLAG + c.UNSURE;
       return `<div class="c" style="background:${seq(v)};color:${ink(v)}" data-tip="<b>${RULE_NAMES[r]}</b> · ${LANGS[l]}<br>${c.FLAG} flagged, ${c.UNSURE} to review">${v || ""}</div>`; }).join("")}`).join("")}
-  </div></div>
+  </div></div></div>
+  <div class="sec"><h2 class="htitle">Scam call alert</h2><button class="btn ghost" data-go="scam">Open</button></div>
+  <div class="uc"><div><p class="ucwho">For people on a call with a stranger. A warning while the call is still on.</p>
+    <div class="two"><div><b>${pct(e10.recall || 0)}</b><span>of scams caught<br>during the call</span></div><div><b>${Math.round(e10.median_delay_after_onset_s || 0)} s</b><span>after the scam<br>begins, median</span></div></div></div>
+    <div id="ovtl"></div></div>
   <section class="panel">
-    <div class="pn">${pct(o.clear_calls / o.calls, 1)}</div>
-    <div class="pt">cleared without an LLM</div>
-    <div class="prow"><p>${fmt(o.calls)} calls judged. ${fmt(o.flag_calls)} flagged with the exact line, ${fmt(o.unsure_calls)} sent to a person. Rule examples are still drafts.</p>
-      <div class="ctas"><button class="btn alt" data-go="evidence">See the benchmarks</button><button class="btn alt" data-go="cost">Cost and ROI</button></div></div>
+    <div class="pn">97.9</div>
+    <div class="pt">F1 with no training</div>
+    <div class="prow"><p>The same judge on ICFD-31k. A zero-shot LLM judge scores 35.8.</p>
+      <div class="ctas"><button class="btn alt" data-go="scamproof">See the results</button><button class="btn alt" data-go="cost">Cost</button></div></div>
   </section>`;
+  api("/api/scam_timelines").then(d => { const x = d.examples.find(e => e.kind === "caught") ; if (x && $("#ovtl")) $("#ovtl").innerHTML = timeline(x, x.lines.length, {w: $("#ovtl").clientWidth, h: 220}); bindTips(); });
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => setView(b.dataset.go));
   bindTips();
 }
@@ -514,17 +550,9 @@ async function runAudit() {
 /* ---------------- Live monitor ---------------- */
 async function viewLive() {
   const demos = await api("/api/demo_calls");
-  const e10 = OV.early.find(e => e.target_false_alarm === 0.1) || {}, e5 = OV.early.find(e => e.target_false_alarm === 0.05) || {};
   $("#main").innerHTML = `
-  <h1>Live monitor</h1>
-  <p class="sub">Every line is judged the moment it is spoken.</p>
-  <div class="kpis">
-    <div class="kpi hero"><div class="l">Frauds caught mid-call</div><div class="v">${pct(e10.recall || 0)}</div><div class="d">with ${pct(e10.false_alarm || 0)} false alarms, scenarios never seen</div></div>
-    <div class="kpi"><div class="l">Median alert after the fraud begins</div><div class="v">${Math.round(e10.median_delay_after_onset_s || 0)} s</div><div class="d">alert at ${Math.round(e10.median_alert_s || 0)} s into a ${Math.round(e10.median_call_len_s || 0)} s call</div></div>
-    <div class="kpi"><div class="l">Stricter setting</div><div class="v">${pct(e5.recall || 0)}</div><div class="d">caught with ${pct(e5.false_alarm || 0)} false alarms, ${Math.round(e5.median_delay_after_onset_s || 0)} s after onset</div></div>
-    <div class="kpi"><div class="l">Scoring time per line</div><div class="v">&lt; 1 ms</div><div class="d">plus one embedding call, about 0.4 s on the event API</div></div>
-  </div>
-  <p class="cap">ICFD-31k, fraud scenarios the judge never saw.</p>
+  <h1>Replay a call</h1>
+  <p class="sub">Every bot line is judged the moment it is spoken.</p>
   <div class="card">
     <div class="cardhead"><h2>Replay a voice-bot call</h2><span class="spacer"></span>
       <select id="lc" aria-label="Call to replay" style="width:auto">${demos.map(d => `<option value="${esc(d.call_id)}">${esc(d.call_id)} · ${LANGS[d.lang] || d.lang} · ${RULE_NAMES[d.rule]}</option>`).join("")}</select>
@@ -552,6 +580,71 @@ async function playCall(cid) {
       l.verdicts.forEach(v => $("#alerts").insertAdjacentHTML("afterbegin", `<div class="alert ${v.band}"><div class="meta"><span class="pill ${v.band}">${v.band === "FLAG" ? "▲ Flag" : "● Review"}</span><b style="color:var(--ink)">${esc(RULE_NAMES[v.rule] || v.rule)}</b><span>at ${clock(t)}</span></div><div style="font-size:13px">"${esc(l.text.slice(0, 160))}"</div><div class="note">${v.rule === "ID_CHECK" ? "Account details read out with no identity check earlier in the call." : v.rule === "AI_DISCLOSURE" ? "The caller asked whether this is a bot. Check the reply was truthful: this rule always goes to a person." : "Close match to this rule's breach examples."}</div></div>`));
     }
   }, 900);
+}
+
+/* ---------------- Scam call alert ---------------- */
+const WHO = {Agent: "Caller", Customer: "You"};
+function timeline(x, upto, {h = 240, w = 640} = {}) {
+  w = Math.max(320, Math.round(w));
+  const pad = {l: 34, r: 12, t: 14, b: 30}, T = Math.max(x.length, 30);
+  const X = t => pad.l + t / T * (w - pad.l - pad.r), Y = v => h - pad.b - v * (h - pad.t - pad.b);
+  const L = x.lines.slice(0, upto);
+  const step = L.map((l, i) => `${i ? "L" + X(l.t).toFixed(1) + " " + Y(L[i - 1].s).toFixed(1) : "M" + X(l.t).toFixed(1) + " " + Y(0)}L${X(l.t).toFixed(1)} ${Y(l.s).toFixed(1)}`).join("");
+  const last = L.length ? L[L.length - 1] : null, endx = last ? X(upto >= x.lines.length ? x.length : last.t) : X(0);
+  const path = L.length ? step + `L${endx.toFixed(1)} ${Y(last.s).toFixed(1)}` : "";
+  const ticks = []; for (let t = 0; t <= T; t += 30) ticks.push(t);
+  const seenT = last ? (upto >= x.lines.length ? x.length : last.t) : 0;
+  return `<svg class="tl" viewBox="0 0 ${w} ${h}" role="img" aria-label="Scam risk over the call">
+    <g class="grid">${[0, .5, 1].map(v => `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l - 6}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle">${v}</text>`).join("")}</g>
+    ${ticks.map(t => `<text x="${X(t)}" y="${h - 10}" text-anchor="middle">${clock(t)}</text>`).join("")}
+    <line class="thr" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(x.threshold)}" y2="${Y(x.threshold)}"/><text x="${w - pad.r}" y="${Y(x.threshold) - 6}" text-anchor="end">alert bar</text>
+    ${x.onset != null && seenT >= x.onset ? `<line class="onset" x1="${X(x.onset)}" x2="${X(x.onset)}" y1="${pad.t}" y2="${h - pad.b}"/><text x="${X(x.onset) + 5}" y="${pad.t + 10}" style="fill:var(--flag-ink)">scam begins</text>` : ""}
+    ${path ? `<path class="area" d="${path}L${endx.toFixed(1)} ${Y(0)}Z"/><path class="risk" d="${path}"/>` : ""}
+    ${L.map(l => `<g data-tip="${clock(Math.round(l.t))} · ${WHO[l.who] || l.who} speaks<br>scam risk ${l.s.toFixed(2)}"><circle cx="${X(l.t)}" cy="${Y(l.s)}" r="11" fill="transparent"/><circle cx="${X(l.t)}" cy="${Y(l.s)}" r="4" fill="${l.s > x.threshold ? "var(--flag)" : "var(--cobalt)"}" stroke="var(--bg)" stroke-width="2"/></g>`).join("")}
+  </svg>`;
+}
+const KIND = {caught: "Scam, caught", missed: "Scam, missed", quiet: "Normal call", false_alarm: "Normal call, false alarm"};
+async function viewScam() {
+  const d = await api("/api/scam_timelines");
+  const e10 = OV.early.find(e => e.target_false_alarm === 0.1) || {}, e5 = OV.early.find(e => e.target_false_alarm === 0.05) || {};
+  $("#main").innerHTML = `
+  <h1>Live alert</h1>
+  <p class="sub">Warns the person while a stranger is still on the line.</p>
+  <div class="kpis">
+    <div class="kpi hero"><div class="l">Scams caught during the call</div><div class="v">${pct(e10.recall || 0)}</div><div class="d">${pct(e10.false_alarm || 0)} false alarms on normal calls</div></div>
+    <div class="kpi"><div class="l">Alert after the scam begins</div><div class="v">${Math.round(e10.median_delay_after_onset_s || 0)} s</div><div class="d">median; a fine-tuned model takes about 30 s</div></div>
+    <div class="kpi"><div class="l">Stricter setting</div><div class="v">${pct(e5.recall || 0)}</div><div class="d">caught with ${pct(e5.false_alarm || 0)} false alarms</div></div>
+    <div class="kpi"><div class="l">Cost per spoken line</div><div class="v">~55</div><div class="d">embedding tokens, plus one dot product</div></div>
+  </div>
+  <div class="card"><div class="cardhead"><h2>Replay a call</h2><span class="spacer"></span>
+    <select id="sc" aria-label="Call to replay" style="width:auto">${d.examples.map((x, i) => `<option value="${i}">${x.id} · ${esc(x.fraud_type)} · ${KIND[x.kind]}</option>`).join("")}</select>
+    <button class="btn" id="splay">▶ Play</button></div>
+    <div id="stl"></div><div class="turns" id="sturns" aria-hidden="true"></div>
+    <div class="status" id="sst"><span class="note">Press play. Each dot is one spoken line.</span></div>
+    <p class="note" style="margin-top:10px">ICFD-31k calls, fraud types and scenarios the judge never saw. Scores and times are real; transcript text is withheld under the dataset licence.</p></div>
+  <div class="card mt"><div class="cardhead"><h2>Caught during the call, by scam type</h2><span class="note">at ${pct(d.target_false_alarm)} false alarms</span></div>
+    ${hbar(d.recall_by_type.slice().reverse().map(r => ({label: r.fraud_type[0].toUpperCase() + r.fraud_type.slice(1), v: r.recall, tip: `${esc(r.fraud_type)}: ${pct(r.recall)} of ${r.n} scam calls`})), {max: 1, labelW: 200, fmtv: v => pct(v)})}</div>
+  <p class="note" style="margin-top:14px">Reads the call transcript line by line. Speech-to-text comes from the phone or the network and is not part of CallSense.</p>`;
+  const show = (i, upto) => {
+    const x = d.examples[i];
+    $("#stl").innerHTML = timeline(x, upto, {w: $("#stl").clientWidth, h: 260});
+    $("#sturns").innerHTML = x.lines.slice(0, upto).map(l => `<i class="${l.who === "Agent" ? "caller" : ""}${l.s > x.threshold ? " hot" : ""}" title="${WHO[l.who]}"></i>`).join("");
+    const hot = x.lines.slice(0, upto).find(l => l.s > x.threshold), st = $("#sst");
+    st.className = "status" + (hot ? " on" : "");
+    if (hot) st.innerHTML = `<b>⚠ Possible scam</b><span>Alert at ${clock(Math.round(hot.t))}${x.onset != null ? `, ${Math.max(0, Math.round(hot.t - x.onset))} s after the scam began` : ". This call was normal: a false alarm"}.</span>`;
+    else if (upto >= x.lines.length) st.innerHTML = `<b>No alert</b><span>${x.fraud ? "This was a scam: missed. Subtle scams are the hardest." : "Normal call, correctly left alone."}</span>`;
+    else st.innerHTML = `<b>${clock(Math.round(upto ? x.lines[upto - 1].t : 0))}</b><span>Listening. ${upto} line${upto === 1 ? "" : "s"} so far.</span>`;
+    bindTips();
+  };
+  $("#sc").onchange = () => { clearInterval(liveTimer); show(+$("#sc").value, 0); };
+  $("#splay").onclick = () => {
+    clearInterval(liveTimer);
+    const i = +$("#sc").value, n = d.examples[i].lines.length; let k = 0;
+    show(i, 0);
+    liveTimer = setInterval(() => { k++; show(i, k); if (k >= n || d.examples[i].lines[k - 1].s > d.examples[i].threshold) { if (k < n) { clearInterval(liveTimer); setTimeout(() => show(i, n), 1200); } else clearInterval(liveTimer); } }, 700);
+  };
+  show(0, 0);
+  bindTips();
 }
 
 /* ---------------- Review queue ---------------- */
@@ -639,17 +732,33 @@ function viewRules() {
 /* ---------------- Benchmarks ---------------- */
 async function viewEvidence() {
   const e = await api("/api/eval");
-  const g = e.granularity.filter(r => r.split === "scenario_held_out");
   const fab = e.fabric.filter(r => r.task === "Q->A(en)");
   const qa = OV.qa.filter(r => r.method !== "majority");
   const qaRows = [["bharat-voice", "escalated", "random", "end3", "Was the caller handed to a human? (last 3 lines)"], ["bharat-voice", "escalated", "cross_script native->latin", "end3", "Same, Telugu script → romanised Telugu"],
     ["verbalyze", "style", "cross_lang (12 held out, pooled)", "call", "Conversation style, language never seen"], ["verbalyze", "wrong_lang", "cross_lang (12 held out, pooled)", "call", "Bot replied in the wrong language, language never seen"],
     ["verbalyze", "style", "random", "call", "Conversation style, random split"], ["bharat-voice", "upset", "random", "call", "Was the caller upset?"], ["bharat-voice", "outcome", "random", "end3", "How did the call end? (5 outcomes)"]];
   const qf = (ds, t, s, u, m) => { const r = qa.find(x => x.dataset === ds && x.task === t && x.split === s && x.method === m && (m !== "param2_knn" || x.unit === u)); return r ? r.macro_f1.toFixed(2) : "—"; };
+  $("#main").innerHTML = `
+  <h1>Results</h1>
+  <p class="sub">Measured on the datasets' own labels. No training, no LLM.</p>
+  <div class="card mt"><div class="cardhead"><h2>Call-QA questions an LLM judge usually answers</h2><span class="note">macro-F1 · labels are the datasets' own · keyword = character n-gram matching, no model</span></div>
+    <div class="tablewrap"><table><thead><tr><th>Question</th><th class="n">Param2</th><th class="n">Keyword</th></tr></thead><tbody>
+    ${qaRows.map(([ds, t, s, u, l]) => `<tr><td>${esc(l)}</td><td class="n"><b>${qf(ds, t, s, u, "param2_knn")}</b></td><td class="n">${u === "end3" ? "—" : qf(ds, t, s, u, "tfidf_knn")}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note" style="margin-top:8px">Strong when one line answers the question, and across languages. Whole-call judgements still need a person or an LLM.</p></div>
+  <div class="card mt"><div class="cardhead"><h2>Across languages: FABRIC, 204 finance questions</h2><span class="note">share whose English answer ranks first</span></div>
+    ${hbar(fab.map(r => ({label: ({en: "English", hi: "Hindi", hinglish: "Hinglish", te: "Telugu", bn: "Bengali", ta: "Tamil"})[r.query] || r.query, v: r.top1, tip: `${r.query}: top-1 ${pct(r.top1, 1)}, top-5 ${pct(r.top5, 1)}`})), {max: 1, labelW: 110, fmtv: v => pct(v, 1)})}
+</div>`;
+  $("#main").insertAdjacentHTML("beforeend", `<p class="note" style="margin-top:14px">The same judge beats a zero-shot LLM judge on ICFD-31k, 97.9 F1 against 35.8. <a data-go2="scamproof" style="cursor:pointer;text-decoration:underline">See the scam results</a>.</p>`);
+  document.querySelectorAll("[data-go2]").forEach(a => a.onclick = () => setView(a.dataset.go2));
+  bindTips();
+}
+async function viewScamProof() {
+  const e = await api("/api/eval");
+  const g = e.granularity.filter(r => r.split === "scenario_held_out");
   const GN = {line: "Single line", line_labeled: "Line + speaker tag", exchange: "Question + answer", window3: "3-line window", call: "Whole call"};
   $("#main").innerHTML = `
   <h1>Can embeddings replace the LLM judge?</h1>
-  <p class="sub">Measured with no training and no LLM.</p>
+  <p class="sub">ICFD-31k scam calls. No training, no LLM.</p>
   <div class="grid g2">
     <div class="card"><div class="cardhead"><h2>F1 on ICFD's test split</h2></div>
       <div class="legend"><span><i style="background:var(--s1)"></i>CallSense</span><span><i style="background:var(--s4)"></i>Published baselines</span></div>
@@ -659,20 +768,13 @@ async function viewEvidence() {
       <div class="tablewrap"><table><thead><tr><th>Target accuracy</th><th class="n">Decided without an LLM</th><th class="n">Accuracy on those</th><th class="n">Frauds missed</th></tr></thead><tbody>
       <tr><td>90%</td><td class="n"><b>80%</b></td><td class="n">91%</td><td class="n">5%</td></tr><tr><td>95%</td><td class="n"><b>50%</b></td><td class="n">95%</td><td class="n">3%</td></tr><tr><td>98%</td><td class="n"><b>31%</b></td><td class="n">98%</td><td class="n">1%</td></tr></tbody></table></div>
       <p class="note" style="margin-top:8px">Most errors are false alarms, not missed frauds.</p></div>
-    <div class="card"><div class="cardhead"><h2>How many labelled calls does a bank need?</h2><span class="note">share of calls decided at a 95% accuracy target</span></div>
+    <div class="card"><div class="cardhead"><h2>How many labelled calls are needed?</h2><span class="note">share of calls decided at a 95% accuracy target</span></div>
       <div data-linechart="learn"></div>
       <p class="note">150 to 300 labelled calls give most of the benefit.</p></div>
     <div class="card"><div class="cardhead"><h2>What should the judge read?</h2><span class="note">F1 on scenarios never seen</span></div>
       ${hbar(g.map(r => ({label: GN[r.unit] || r.unit, v: r.f1, color: r.unit === "call" ? "var(--s4)" : "var(--s1)"})), {max: 1, labelW: 170, fmtv: v => v.toFixed(2)})}
       <p class="note">One bad line gets lost in a whole-call vector.</p></div>
-  </div>
-  <div class="card mt"><div class="cardhead"><h2>Beyond fraud: everyday QA questions</h2><span class="note">macro-F1 · labels are the datasets' own · keyword = character n-gram matching, no model</span></div>
-    <div class="tablewrap"><table><thead><tr><th>Question</th><th class="n">Param2</th><th class="n">Keyword</th></tr></thead><tbody>
-    ${qaRows.map(([ds, t, s, u, l]) => `<tr><td>${esc(l)}</td><td class="n"><b>${qf(ds, t, s, u, "param2_knn")}</b></td><td class="n">${u === "end3" ? "—" : qf(ds, t, s, u, "tfidf_knn")}</td></tr>`).join("")}</tbody></table></div>
-    <p class="note" style="margin-top:8px">Strong when one line answers the question, and across languages. Whole-call judgements still need a person or an LLM.</p></div>
-  <div class="card mt"><div class="cardhead"><h2>Across languages: FABRIC, 204 finance questions</h2><span class="note">share whose English answer ranks first</span></div>
-    ${hbar(fab.map(r => ({label: ({en: "English", hi: "Hindi", hinglish: "Hinglish", te: "Telugu", bn: "Bengali", ta: "Tamil"})[r.query] || r.query, v: r.top1, tip: `${r.query}: top-1 ${pct(r.top1, 1)}, top-5 ${pct(r.top5, 1)}`})), {max: 1, labelW: 110, fmtv: v => pct(v, 1)})}
-</div>`;
+  </div>`;
   const lc = document.querySelector('[data-linechart="learn"]');
   if (lc) lc.innerHTML = lineChart([{name: "Calls decided at 95% target", color: "var(--s1)", pts: [[60, .36], [150, .43], [300, .46], [750, .53], [1500, .57], [3000, .60]]}], {w: Math.max(300, lc.clientWidth), h: 230, xlog: true, xlabel: "labelled example calls (log scale)", yfmt: v => pct(v), xfmt: fmt, ymin: .3, ymax: .7});
   bindTips();

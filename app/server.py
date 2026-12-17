@@ -312,6 +312,13 @@ def demo_calls():
     return out
 
 
+@app.get("/api/scam_timelines")
+def scam_timelines():
+    # text-free ICFD live-score timelines from src/icfd_timelines.py (no transcript text, no company names)
+    f = C / "icfd_6k/timelines.json"
+    return json.loads(f.read_text()) if f.exists() else dict(examples=[], recall_by_type=[])
+
+
 @app.get("/api/eval")
 def evaluation():
     def csv(p):

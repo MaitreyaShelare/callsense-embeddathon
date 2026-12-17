@@ -38,7 +38,7 @@ def main():
         shutil.rmtree(SITE)
     (SITE / "data").mkdir(parents=True)
     calls = set()
-    for name in ("overview", "stats", "rules", "eval", "demo_calls", "audits"):
+    for name in ("overview", "stats", "rules", "eval", "demo_calls", "audits", "scam_timelines"):
         obj = get(f"/api/{name}")
         save(f"{name}.json", obj)
         if name == "demo_calls":

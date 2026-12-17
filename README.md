@@ -4,6 +4,19 @@
 
 **Judge every call for the price of a search.** CallSense checks bank voice-bot calls for rule breaches in 12 Indian languages and Hinglish, using **Param 2 Embedding as the only AI model**. It points at the exact line and rule, and sends only the unclear calls to a person or to the bank's existing LLM judge.
 
+## Two products, one engine
+
+| | **Voice-bot judge** | **Scam call alert** |
+|---|---|---|
+| Who uses it | A bank's compliance team, or a call-audit vendor | A person on a call with a stranger (through their phone, bank app or telecom network) |
+| What is on the call | The bank's own voice bot and a customer | Two people: a possible scammer and the person being called |
+| When it runs | After the call, on every call, and again for every new rule | During the call, one line at a time |
+| What it gives | The exact line and RBI rule that may be broken; CLEAR / FLAG / UNSURE | A warning while the call is still on |
+| Data used here | verbalyze-dialogues, bharat-voice (12 languages) | ICFD-31k (English and Hinglish) |
+| Headline | 95.7% of calls cleared without an LLM; a new rule audits every past call in 0.15 s | 79% of scams caught mid-call, a median 11 s after the scam begins |
+
+Both run the same judge: each line is compared with a few labelled example lines (kNN), and plain code handles order, times and counts. Both read text transcripts. Speech-to-text comes from the phone, the network or the bot platform, and is not part of CallSense.
+
 > Draft, 17 Dec 2026, 03:00. Numbers marked *provisional* use breach examples that the team has not yet approved.
 
 ## The problem
@@ -60,7 +73,7 @@ The labels are the datasets' own; we didn't produce them. The judge is the same 
 ### What was too costly before, and is cheap now
 
 - **Audit every past call against a new rule in about 0.15 s.** A new RBI circular or internal rule is described with 2 to 4 example lines in any language. CallSense embeds those few lines (one model call) and scores all 180k stored lines with one matrix multiply. An LLM judge has to re-read every call for every rule change. *Example:* three English, Hindi and Hinglish lines for "caller asks for a human" find Assamese, Telugu, Hindi, Kannada and Malayalam callers asking for a person.
-- **Judge live calls line by line.** Each spoken line costs one ~55-token embedding plus a dot product. On ICFD fraud scenarios the judge never saw (`src/icfd_early.py`, scored causally, 3 folds), **79% of frauds raise an alert mid-call at a 12% false-alarm rate, a median 11 s after the fraud begins** (59 s into a 112 s call). At 6% false alarms, 60% are caught, 19 s after onset. The published fine-tuned RoBERTa streaming model detects at a median of about 30 s.
+- **Warn people during a scam call (Scam call alert).** Each spoken line costs one ~55-token embedding plus a dot product. On ICFD fraud scenarios the judge never saw (`src/icfd_early.py`, scored causally, 3 folds), **79% of frauds raise an alert mid-call at a 12% false-alarm rate, a median 11 s after the fraud begins** (59 s into a 112 s call). At 6% false alarms, 60% are caught, 19 s after onset. The published fine-tuned RoBERTa streaming model detects at a median of about 30 s.
 - **Check every call, not a sample.** About 525 embedding tokens per call, paid once. The dashboard's cost page compares tokens and compute with an LLM judge, using assumptions you can edit.
 
 ### Which unit of text should an embedding judge read?
@@ -110,6 +123,6 @@ Nothing else: no LLM, no other embedding model, no re-ranker (`/v1/rerank` and `
 python app/server.py          # http://localhost:8765
 ```
 
-Restart safely with `app/restart.sh` (uses a pid file). Dashboard views: Overview, Live monitor, Review queue, New rule audit, Search, Rule library, Benchmarks, Cost and ROI.
+Restart safely with `app/restart.sh` (uses a pid file). Dashboard: Overview; **Voice-bot judge** (Review queue, New rule audit, Search calls, Replay a call, Rules, Results, Cost); **Scam call alert** (Live alert, Results). The scam replays show real scores and times from `src/icfd_timelines.py`, without transcript text (ICFD licence).
 
-Pipeline: `src/build_lines.py` → `src/embed_all.py` → `src/bank_judge.py`. Experiments: `src/icfd_granularity.py`, `src/judge_eval.py`, `src/icfd_external.py`, `src/fabric_eval.py`, `src/bank_planted.py`.
+Pipeline: `src/build_lines.py` → `src/embed_all.py` → `src/bank_judge.py`. Experiments: `src/icfd_early.py`, `src/icfd_timelines.py`, `src/qa_labels_eval.py`, `src/icfd_granularity.py`, `src/judge_eval.py`, `src/icfd_external.py`, `src/fabric_eval.py`, `src/bank_planted.py`.
