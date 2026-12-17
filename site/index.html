@@ -235,7 +235,7 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .foot .word { font-family: var(--f-hand); font-weight: 700; font-size: clamp(64px, 17vw, 250px); line-height: .8; letter-spacing: -.02em; text-align: center; margin: 30px 0 -0.12em;
   background: radial-gradient(100% 160% at 30% 0%, #2a6cf0, #05245e 55%, #f4eddf 120%); -webkit-background-clip: text; background-clip: text; color: transparent }
 @media (max-width: 860px) {
-  aside { margin: 8px 8px 0; top: 8px; border-radius: 16px; padding: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } aside .brand { width: auto; padding-bottom: 0; flex: none } aside button { flex: none } aside .navgap { display: none }
+  aside { margin: 8px 8px 0; top: 8px; border-radius: 16px; padding: 6px; flex-wrap: nowrap; overflow: visible } aside .brand { width: auto; padding-bottom: 0; flex: none } aside button { flex: none } aside .navgap { display: none }
   aside button { padding: 6px 10px; font-size: 13px }
   h1 { font-size: 34px } .hero { padding: 28px 22px 0; border-radius: 24px } .marquee { margin: 0 -22px }
   .top { padding: 14px 16px 0 } main { padding: 8px 16px 56px }
@@ -316,6 +316,15 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .turns i.caller { background: var(--ink) } .turns i.hot { background: var(--flag) }
 .panel .ctas { display: flex; gap: 10px; flex-wrap: wrap }
 @media (max-width: 860px) { .panel { padding: 32px 24px; border-radius: 26px } .sec { margin-top: 44px } .nums { margin-top: 36px } }
+/* nav labels: full on wide screens, short on small ones; no sideways scrolling */
+aside .ls { display: none }
+@media (max-width: 860px) { aside .lf { display: none } aside .ls { display: inline } }
+@media (max-width: 600px) {
+  aside { flex-wrap: wrap; row-gap: 6px; padding: 8px }
+  aside .brand { flex: 1 1 calc(100% - 48px); order: 0; padding-left: 4px }
+  aside #theme2 { order: 1; flex: none }
+  aside button[data-view] { order: 2; flex: 1 1 28%; justify-content: center; text-align: center; white-space: nowrap; padding: 8px 4px; font-size: 13.5px }
+}
 </style>
 </head>
 <body>
@@ -323,8 +332,8 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 <aside aria-label="Navigation">
   <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cs-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#0b2f8f"/></linearGradient></defs><path d="M8.5 2.5h15a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-8.2l-6.1 5.2a.6.6 0 0 1-1-.46V24.5h-.7a6 6 0 0 1-6-6v-10a6 6 0 0 1 6-6z" fill="url(#cs-g)"/><rect x="8" y="11" width="2.8" height="5" rx="1.4" fill="#fbf8f2"/><rect x="12.4" y="7.5" width="2.8" height="12" rx="1.4" fill="#fbf8f2"/><rect x="16.8" y="9" width="2.8" height="9" rx="1.4" fill="#ffb547"/><rect x="21.2" y="11.5" width="2.8" height="4" rx="1.4" fill="#fbf8f2"/></svg><div class="wm"><b>Call</b>Sense<small>Call intelligence</small></div></div>
   <button data-view="overview" data-ic="grid">Overview</button>
-  <button data-view="queue" data-group="judge" data-ic="inbox">Voice AI compliance</button>
-  <button data-view="scam" data-group="scam" data-ic="pulse">Scam call alert</button>
+  <button data-view="queue" data-group="judge" data-ic="inbox"><span class="lf">Voice AI compliance</span><span class="ls">Compliance</span></button>
+  <button data-view="scam" data-group="scam" data-ic="pulse"><span class="lf">Scam call alert</span><span class="ls">Scam alert</span></button>
   <span class="navgap"></span>
   <button class="iconbtn" id="theme2" aria-label="Toggle dark mode" style="padding:7px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <div class="sidefoot" id="sidefoot"></div>
