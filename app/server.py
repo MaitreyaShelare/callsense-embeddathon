@@ -522,8 +522,13 @@ def live(req: LiveReq):
         bars = {k: b["bar"] for k, b in ix["bars"].items()}
         thr = bars[req.level] if req.level in ("careful", "balanced", "sensitive") else bars["balanced"]
         # between the review bar and the alert bar: UNSURE, a closer look by a person or an LLM, not an alarm
-        band = "FLAG" if score > thr else "UNSURE" if score > bars["review"] else ""
-        out = dict(score=round(score, 3), line=round(s_line, 3), window=round(s_win, 3), threshold=thr, bars=bars, alert=score > thr, band=band)
+        # plain-code check: the stranger asks for an OTP, CVV, PIN, card number or a remote-access app (src/icfd_never_ask_code.py)
+        from icfd_never_ask_code import never_ask
+        nev = (req.who or "Agent") == "Agent" and never_ask(text)
+        band = "FLAG" if nev or score > thr else "UNSURE" if score > bars["review"] else ""
+        out = dict(score=round(score, 3), line=round(s_line, 3), window=round(s_win, 3), threshold=thr, bars=bars,
+                   alert=band == "FLAG", band=band, never_ask=nev,
+                   reason="Asked for an OTP, CVV, PIN, card number or a remote-access app. Banks never ask for these." if nev else "")
     else:
         q = v[:DIM] / np.linalg.norm(v[:DIM])
         st = {"verified": False, "asked_ai": False, **(req.state or {})}

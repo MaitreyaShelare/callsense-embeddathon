@@ -10,7 +10,7 @@
   {
    "id": "scam_card_en",
    "mode": "scam",
-   "title": "Fake card-security call asking for an OTP (English, a miss)",
+   "title": "Fake card-security call asking for an OTP (English)",
    "text": "Caller: Good afternoon, I am calling from your bank's card security team.\nYou: Okay, what happened?\nCaller: We noticed a suspicious transaction of 49,999 rupees on your debit card.\nYou: I didn't make any such payment.\nCaller: Don't worry, I will block it now. Please read out the 16-digit card number and the CVV on the back.\nYou: Is that safe?\nCaller: Yes sir, it is our verified process. You will also get an OTP, share it with me to cancel the transaction."
   },
   {

@@ -751,7 +751,7 @@ async function viewTry(mode) {
       <div class="status" id="tst"><span class="note">Waiting for the first line.</span></div>
       <div class="stats3" id="tstats"></div></div>
   </div>
-  <p class="note" style="margin-top:14px">${scam ? "Compared with 81,662 labelled lines from 6,000 ICFD-31k calls. Risk is the mean of the line's score and the score of the line with the two before it (81% of scams caught at 10% false alarms, against 79% for single lines). Each bar is set on held-out normal calls for its false-alarm rate. Lines between the review bar and the alert bar are marked unsure: from the words alone the model can't tell a legitimate fee from a scam fee, so these go to a person or an LLM (93% of scams reach at least unsure; 72% of normal calls stay clear). The alert comes when the caller asks for an OTP, money or an app, not at the first warning. Tested on English and Hinglish." : "Checks: account details shared before an identity check (date of birth, OTP, registered mobile), the bot's reply when asked if it is a bot (always for a person to confirm), and the RBI recovery rules (threats, calling relatives, false claims, abuse, bereavement)."}</p>`;
+  <p class="note" style="margin-top:14px">${scam ? "Compared with 81,662 labelled lines from 6,000 ICFD-31k calls. Risk is the mean of the line's score and the score of the line with the two before it (81% of scams caught at 10% false alarms, against 79% for single lines). Each bar is set on held-out normal calls for its false-alarm rate. Lines between the review bar and the alert bar are marked unsure: from the words alone the model can't tell a legitimate fee from a scam fee, so these go to a person or an LLM (93% of scams reach at least unsure; 72% of normal calls stay clear). A plain-code check also alerts at any level when the caller asks for an OTP, CVV, PIN, card number or a remote-access app, since banks never ask for these. The alert comes at the ask, not at the first warning. Tested on English and Hinglish." : "Checks: account details shared before an identity check (date of birth, OTP, registered mobile), the bot's reply when asked if it is a bot (always for a person to confirm), and the RBI recovery rules (threats, calling relatives, false claims, abuse, bereavement)."}</p>`;
   document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { $("#tx").value = sm[+b.dataset.s].text; });
   $("#tgo").onclick = () => runTry(mode);
   document.querySelectorAll("[data-lev]").forEach(b => b.onclick = () => {
@@ -772,14 +772,15 @@ async function runTry(mode) {
   // scam: redraw the chart, row colours and status for the chosen sensitivity, without new model calls
   const redraw = (done) => {
     if (!bars || !document.body.contains(feed)) return;
-    const thr = bars[tryLevel]; alertAt = null; let unsure = 0;
+    const thr = bars[tryLevel]; alertAt = null; let unsure = 0, reason = null;
     pts.forEach((p, i) => {
-      const on = p.s > thr, mid = !on && p.s > bars.review; if (mid) unsure++;
+      const on = p.never || p.s > thr, mid = !on && p.s > bars.review; if (mid) unsure++;
+      if (on && p.never && reason === null) reason = p.reason;
       rows[i].className = on ? "FLAG" : mid ? "UNSURE" : ""; if (on && alertAt === null) alertAt = p.t;
     });
     $("#ttl").innerHTML = timeline({lines: pts, threshold: thr, review: bars.review, length: t, onset: null}, pts.length, {w: $("#ttl").clientWidth, h: 200});
     st.className = "status" + (alertAt !== null ? " on" : "");
-    st.innerHTML = alertAt !== null ? `<b>⚠ Possible scam</b><span>Alert at ${clock(alertAt)}. Don't share OTPs, PINs or passwords, and check before you pay.</span>`
+    st.innerHTML = alertAt !== null ? `<b>⚠ Possible scam</b><span>Alert at ${clock(alertAt)}. ${reason ? esc(reason) + " " : ""}Don't share OTPs, PINs or passwords, and check before you pay.</span>`
       : unsure ? `<b>● Unsure</b><span>${unsure} line${unsure > 1 ? "s" : ""} need${unsure > 1 ? "" : "s"} a closer look (a person or an LLM). Check before you pay or share anything.</span>`
       : done ? `<b>No alert</b><span>Nothing in this call looked like a scam.</span>` : `<b>${clock(t)}</b><span>Listening. No alert so far.</span>`;
   };
@@ -799,7 +800,8 @@ async function runTry(mode) {
     if (!r.skipped) { calls++; if (!r.cached) ems.push(r.embed_ms); }
     row.className = "";
     if (scam) {
-      bars = r.bars; pts.push({t, who: l.side === "caller" ? "Agent" : "Customer", s: r.score}); rows.push(row);
+      bars = r.bars; pts.push({t, who: l.side === "caller" ? "Agent" : "Customer", s: r.score, never: !!r.never_ask, reason: r.reason || ""}); rows.push(row);
+      if (r.never_ask) row.insertAdjacentHTML("beforeend", `<div class="note" style="margin-top:2px">${esc(r.reason)}</div>`);
       row.querySelector(".sc").textContent = `risk ${r.score.toFixed(2)} · ${r.cached ? "saved" : r.embed_ms + " ms"}`;
       row.querySelector(".sc").dataset.tip = `This line alone ${r.line.toFixed(2)} · with the two lines before it ${r.window.toFixed(2)} · risk is the mean`;
       redraw(false);
