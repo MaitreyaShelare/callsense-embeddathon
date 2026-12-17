@@ -23,8 +23,10 @@ clear, flag (with the line and rule as evidence) or unsure (sent to a person or 
 
 ## The most important result
 
-On fraud types it never saw (ICFD-31k cross-domain split), CallSense catches **88.1% of scams with no training**, the
-same as a **RoBERTa model fine-tuned on 21,000 calls (88.0%)**. On a balanced test of new scenarios it scores F1 0.87 and
+Lead with one result per product. **Voice AI compliance:** 95.7% of bank voice-bot calls cleared without an LLM, at
+about 431× less compute than an LLM judge. **Scam call alert:** on fraud types it never saw (ICFD-31k cross-domain
+split), CallSense catches **88.1% of scams with no training**, the same as a **RoBERTa model fine-tuned on 21,000 calls
+(88.0%)**. On a balanced test of new scenarios it scores F1 0.87 and
 accuracy 0.84, against 0.74 and 0.59 for always answering "fraud". Lead with this, together with the cost (about 431×
 less compute than a 27B LLM judge). Sources: `evaluation/judge_icfd/published_splits.csv`,
 `evaluation/judge_icfd/published_baselines.csv`, `evaluation/judge_icfd/zero_shot_llms.csv`.

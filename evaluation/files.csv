@@ -18,6 +18,7 @@ live_demo/samples_scored.csv,src/build_evaluation.py (from site/data/live.json)
 model_calls/summary.csv,src/build_evaluation.py (from cache/model_calls.log)
 judge_icfd/published_baselines.csv,"hand-copied from the ICFD-31k paper (IJCAI-26, Tables 7-9) and the authors' ConfAI 2026 poster; always-fraud rows computed"
 judge_icfd/zero_shot_llms.csv,src/icfd_llm_baseline.py report
+judge_icfd/model_comparison.csv,published F1 and recall; sizes from model names; compute = 2 x parameters x tokens (estimate)
 cost/cost_assumptions.json,src/cost_speed.py
 cost/cost_model.csv,src/cost_speed.py
 cost/speed_measured.csv,src/cost_speed.py

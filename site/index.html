@@ -346,7 +346,8 @@ aside .ls { display: none } @media (max-width: 860px) { aside .lf { display: non
 .prod.dark .explore button span { color: rgba(247, 240, 228, .66) }
 .about .explore button:hover b { color: var(--cobalt) } .prod.dark .explore button:hover b { color: #9fc0ff }
 @media (max-width: 860px) { .about .why3 { grid-template-columns: 1fr } .about .explore button { grid-template-columns: 92px 1fr } }
-@media (max-width: 600px) { .subnav .tabs { display: grid; grid-template-columns: repeat(3, 1fr); width: 100% } .subnav .tabs button { text-align: center } }
+@media (max-width: 600px) { .subnav .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); width: 100% } .subnav .tabs button { text-align: center } }
+.cmp table td, .cmp table th { font-size: 13px; vertical-align: top } .cmp tr.us td { background: var(--accent-soft); font-weight: 600 } .cmp tr.ref td { color: var(--muted) }
 .stackh { font-family: var(--f-hand); font-size: 30px; margin: 56px 0 4px; padding-top: 28px; border-top: 1px solid var(--line) }
 </style>
 </head>
@@ -484,9 +485,9 @@ function viewAbout(a) {
 const viewAboutJudge = () => viewAbout({
   eyebrow: "For banks, NBFCs and call-audit vendors",
   pline: "Every call your voice bot makes, checked against RBI rules, with the exact line as evidence.",
-  big: "431×", bigLabel: "less compute than an LLM judge",
-  bigNote: "Every bot call checked for rule breaks and automation errors, such as account details read out before an identity check. 95.7% of calls are cleared with no LLM, and a new rule re-audits every past call in 0.15 s.",
-  tryView: "try",
+  big: pct(OV.clear_calls / OV.calls, 1), bigLabel: "of calls cleared without an LLM",
+  bigNote: "Every bot call checked for rule breaks and automation errors, such as account details read out before an identity check. Only the unclear calls go to a person or your LLM judge, and a new rule re-audits every past call in 0.15 s.",
+  tryView: "demojudge", tryLabel: "See the demo",
   four: [["What it is", "A judge for bank voice-bot calls. It flags the line and the RBI rule it may break, and sends only unclear calls to a person or your LLM judge."],
          ["Why we built it", "Banks check calls with an LLM judge. That costs money on every call and again on every rule change, so most teams check only a sample."],
          ["Who it's for", "Compliance officers at banks and NBFCs, and call-audit vendors. Customers gain too: no threats, and no account details read out to the wrong person."],
@@ -494,10 +495,10 @@ const viewAboutJudge = () => viewAbout({
   how: [["Embed every line once", "Param2 Embedding turns each line of every call into a vector, once."],
         ["Describe a rule in a few lines", "Two to four example lines in any language. No training. Plain code checks order, such as an identity check before the balance."],
         ["Clear, flag or unsure", "Most calls are cleared. Flags come with the line and the rule. Unclear calls go to a person or your LLM judge."]],
-  nums: [[pct(OV.clear_calls / OV.calls, 1), "of calls cleared without an LLM"], ["0.15 s", "to re-audit every past call on a new rule"], ["8", "rules: RBI recovery rules, identity check, AI disclosure"], ["12", "Indian languages, plus Hinglish"]],
+  nums: [["431×", "less compute than an LLM judge on every call"], ["0.15 s", "to re-audit every past call on a new rule"], ["8", "rules: RBI recovery rules, identity check, AI disclosure"], ["12", "Indian languages, plus Hinglish"]],
   scope: "A person confirms every flag. Nothing is generated, so nothing is made up.",
   explore: [["queue", "Review", "Every flag, with the line that triggered it"], ["audit", "Audit", "Add a rule and re-check every past call"], ["search", "Search", "Find any behaviour, in any language"],
-            ["try", "Try live", "Paste a bot call and watch it checked line by line"], ["evidence", "Results", "Benchmarks, and cost against an LLM judge"]]});
+            ["demojudge", "Demo", "8 example bot calls checked line by line, a miss included"], ["evidence", "Results", "Benchmarks, and cost against an LLM judge"], ["try", "Try live", "Paste your own bot call and check it with Param2"]]});
 const viewAboutScam = () => viewAbout({
   eyebrow: "For everyone with a phone",
   pline: "A warning while the stranger is still on the line.",
@@ -530,7 +531,7 @@ async function stacked(fns) {
 const VIEWS = {overview: ["Overview", viewOverview],
   aboutjudge: ["About", viewAboutJudge, "judge"],
   queue: ["Review", viewQueue, "judge"], audit: ["Audit", a => stacked([() => viewAudit(a), viewRules]), "judge"], search: ["Search", viewSearch, "judge"],
-  try: ["Try live", () => viewTry("judge"), "judge"], evidence: ["Results", () => stacked([viewEvidence, viewCost]), "judge"],
+  demojudge: ["Demo", () => viewTry("judge", true), "judge"], evidence: ["Results", () => stacked([viewEvidence, viewCost]), "judge"], try: ["Try live", () => viewTry("judge"), "judge"],
   aboutscam: ["About", viewAboutScam, "scam"], demoscam: ["Demo", () => viewTry("scam", true), "scam"],
   scamproof: ["Results", () => stacked([viewScam, viewScamProof]), "scam"], tryscam: ["Try live", () => viewTry("scam"), "scam"],
   live: ["Replay a call", viewLive, "judge", true]};
@@ -627,9 +628,9 @@ function viewOverview() {
     <div class="marquee" aria-hidden="true"><div class="track">${track}</div><div class="track">${track}</div></div>
   </section>
   <section class="panel">
-    <div class="pn">88%</div>
-    <div class="pt">of unseen fraud types caught, no training</div>
-    <div class="prow"><p>On ICFD-31k's fraud types it never saw, CallSense catches 88.1% of scams. A RoBERTa model fine-tuned on 21,000 calls catches 88.0%. CallSense trains nothing.</p>
+    <div class="pn">431×</div>
+    <div class="pt">less compute than an LLM judge</div>
+    <div class="prow"><p>Each line is embedded once with Param2 and reused for every rule and every alert. No LLM, no training, and nothing generated, so nothing is made up.</p>
       <div class="ctas"><button class="btn alt" data-go="scamproof">See the results</button><button class="btn alt" data-go="cost">Cost</button></div></div>
   </section>
   <div class="prods">
@@ -639,15 +640,15 @@ function viewOverview() {
       <p class="pline">Every bot call checked against RBI rules, with the exact line as evidence.</p>
       <div class="two"><div><b>${pct(o.clear_calls / o.calls, 1)}</b><span>of calls cleared<br>without an LLM</span></div><div><b>0.15 s</b><span>to audit every past<br>call on a new rule</span></div></div>
       <p class="scope">12 Indian languages, Hinglish included. A person confirms every flag.</p>
-      <div class="ctas"><button class="btn" data-go="aboutjudge">Open compliance</button><button class="btn ghost" data-go="try">Try it live</button></div>
+      <div class="ctas"><button class="btn" data-go="aboutjudge">Open compliance</button><button class="btn ghost" data-go="demojudge">See the demo</button></div>
     </article>
     <article class="prod dark">
       <div class="eyebrow">For everyone</div>
       <h2 class="htitle">Scam call alert</h2>
       <p class="pline">A warning on your phone while a stranger is still on the line.</p>
-      <div class="two"><div><b>${pct(e10.recall || 0)}</b><span>of scams caught<br>during the call</span></div><div><b>${Math.round(e10.median_delay_after_onset_s || 0)} s</b><span>after the scam begins,<br>median</span></div></div>
-      <p class="scope">Proven on English and Hinglish calls, built for every Indian language. Reads the transcript the phone or network already makes.</p>
-      <div class="ctas"><button class="btn" data-go="scam">Open the alert</button><button class="btn ghost" data-go="tryscam">Try it live</button></div>
+      <div class="two"><div><b>81%</b><span>of scams caught<br>during the call</span></div><div><b>12 s</b><span>after the scam begins,<br>median</span></div></div>
+      <p class="scope">On fraud types it never saw, it catches 88%, the same as a fine-tuned model, with no training. Proven on English and Hinglish calls.</p>
+      <div class="ctas"><button class="btn" data-go="scam">Open the alert</button><button class="btn ghost" data-go="demoscam">See the demo</button></div>
     </article>
   </div>
   <div class="sec"><h2 class="htitle">Why it works</h2></div>
@@ -856,7 +857,7 @@ async function viewTry(mode, demo = false) {
   const scam = mode === "scam";
   $("#main").innerHTML = `
   <h1>${demo ? "Demo" : "Try it live"}</h1>
-  <p class="sub">${demo ? "Pick a call. It plays line by line with the scores Param2 gave it, so it works even without the API. Two examples are honest failures." : scam ? "Paste a call, one line per turn. Each line is scored the moment it arrives, alone and with the two lines before it." : "Paste a bot call, one line per turn. Each line is checked as it is spoken, and the judge remembers what happened earlier in the call."}</p>
+  <p class="sub">${demo ? (scam ? "Pick a call. It plays line by line with the scores Param2 gave it, so it works even without the API. Two examples are honest failures." : "Pick a bot call. Each line is checked with the scores Param2 gave it, so it works even without the API. One example is an honest miss.") : scam ? "Paste a call, one line per turn. Each line is scored the moment it arrives, alone and with the two lines before it." : "Paste a bot call, one line per turn. Each line is checked as it is spoken, and the judge remembers what happened earlier in the call."}</p>
   ${STATIC && !demo ? `<div class="banner" id="livebn" style="background:var(--accent-soft);color:var(--ink)">Checking live scoring…</div>` : ""}
   <div class="trygrid">
     <div class="card"><div class="cardhead"><h2>Transcript</h2><span class="note">${scam ? "first speaker = the stranger" : "start the bot's lines with Bot:"}</span></div>
@@ -1062,11 +1063,10 @@ async function viewScamProof() {
   $("#main").innerHTML = `
   <h1>Can embeddings replace the LLM judge?</h1>
   <p class="sub">ICFD-31k scam calls. No training, no LLM.</p>
-  <div class="grid g2">
-    <div class="card"><div class="cardhead"><h2>Fraud types never seen: F1</h2><span class="note">ICFD-31k cross-domain split, all published results</span></div>
-      <div class="legend"><span><i style="background:var(--s1)"></i>CallSense, no training</span><span><i style="background:var(--s4)"></i>Published</span><span><i style="background:var(--line)"></i>Always answer fraud</span></div>
-      ${hbar([{label: "Always answer fraud", v: 98.0, color: "var(--faint)"}, {label: "Qwen3 1.7B, zero-shot", v: 98.0, color: "var(--s4)"}, {label: "Gemma 3 1B, zero-shot", v: 96.5, color: "var(--s4)"}, {label: "Llama 3.2 1B, zero-shot", v: 93.9, color: "var(--s4)"}, {label: "RoBERTa, fine-tuned", v: 93.0, color: "var(--s4)"}, {label: "CallSense", v: 92.5}, {label: "Granite 4.0 1B, zero-shot", v: 77.9, color: "var(--s4)"}, {label: "Gemma 1.1 2B, zero-shot", v: 50.3, color: "var(--s4)"}], {max: 100, labelW: 200, fmtv: v => v.toFixed(1)})}
-      <p class="note">96% of these calls are fraud, so answering "fraud" every time scores 98.0: F1 here mostly rewards flagging. Frauds caught: CallSense 88.1%, fine-tuned RoBERTa 88.0%. Sources: the ICFD-31k paper and poster.</p></div>
+  <div class="card cmp"><div class="cardhead"><h2>How CallSense compares on fraud types it never saw</h2><span class="note">ICFD-31k cross-domain split, every published result</span></div>
+    <div class="tablewrap"><table><thead><tr><th>Judge</th><th class="n">Size</th><th>Training data</th><th class="n">F1</th><th class="n">Frauds caught</th><th class="n">Compute per call (TFLOP, est.)</th><th>A new rule or fraud type</th><th>Works live</th></tr></thead><tbody><tr class="ref"><td>Always answer fraud</td><td class="n">–</td><td>–</td><td class="n">98.0</td><td class="n">100%</td><td class="n">0</td><td>–</td><td>–</td></tr><tr><td>Qwen3 1.7B, zero-shot</td><td class="n">1.7B</td><td>none</td><td class="n">98.0</td><td class="n">not reported</td><td class="n">≈2.4</td><td>rewrite the prompt, re-read every call</td><td>re-reads the whole transcript at every step</td></tr><tr><td>Gemma 3 1B, zero-shot</td><td class="n">1B</td><td>none</td><td class="n">96.5</td><td class="n">not reported</td><td class="n">≈1.4</td><td>rewrite the prompt, re-read every call</td><td>re-reads the whole transcript at every step</td></tr><tr><td>Llama 3.2 1B, zero-shot</td><td class="n">1.2B</td><td>none</td><td class="n">93.9</td><td class="n">not reported</td><td class="n">≈1.7</td><td>rewrite the prompt, re-read every call</td><td>re-reads the whole transcript at every step</td></tr><tr><td>RoBERTa-base, fine-tuned</td><td class="n">125M</td><td>21,000 labelled calls</td><td class="n">93.0</td><td class="n">88.0%</td><td class="n">≈0.13</td><td>label new calls, retrain</td><td>yes: first alert 32 s into the call (fraud types it was trained on)</td></tr><tr class="us"><td>CallSense (Param2 Embedding)</td><td class="n">1.4B</td><td>none</td><td class="n">92.5</td><td class="n">88.1%</td><td class="n">≈1.5, reused by every rule</td><td>2 to 4 example lines; every past call re-scored in 0.15 s</td><td>yes: one embedding per line, 12 to 44 ms to score</td></tr><tr><td>Granite 4.0 1B, zero-shot</td><td class="n">1B</td><td>none</td><td class="n">77.9</td><td class="n">not reported</td><td class="n">≈1.4</td><td>rewrite the prompt, re-read every call</td><td>re-reads the whole transcript at every step</td></tr><tr><td>Gemma 1.1 2B, zero-shot</td><td class="n">2.5B</td><td>none</td><td class="n">50.3</td><td class="n">not reported</td><td class="n">≈3.5</td><td>rewrite the prompt, re-read every call</td><td>re-reads the whole transcript at every step</td></tr></tbody></table></div>
+    <p class="note" style="margin-top:8px">96% of these calls are fraud, so answering "fraud" every time scores F1 98.0: F1 here mostly rewards flagging, and frauds caught is the fairer column. Compute is estimated as 2 × parameters × tokens for one pass (about 700 tokens per call for the language models, a 512-token cap for RoBERTa, 525 for CallSense); a language-model judge repeats it for every rule, while CallSense embeds each line once. Sources: the ICFD-31k paper and the authors' poster; sizes from the model names.</p></div>
+  <div class="grid g2 mt">
     <div class="card"><div class="cardhead"><h2>Balanced test, scenarios never seen</h2><span class="note">300 calls, 59% fraud</span></div>
       <div class="tablewrap"><table><thead><tr><th>Judge</th><th class="n">F1</th><th class="n">Accuracy</th></tr></thead><tbody>
       <tr><td><b>CallSense, no training</b></td><td class="n"><b>0.87</b></td><td class="n"><b>0.84</b></td></tr><tr><td>Always answer fraud</td><td class="n">0.74</td><td class="n">0.59</td></tr></tbody></table></div>

@@ -56,7 +56,7 @@ fraud or not. Labels are the dataset's. Aggregates only (ICFD licence).
 
 Every published result on ICFD-31k (the paper and the authors' poster: 10 trained or fine-tuned models and 5
 zero-shot small LLMs of 1 to 2B parameters), with the "always answer fraud" reference for each split, is in
-`judge_icfd/published_baselines.csv`. ICFD's test and cross-domain splits are 99.5% and 96.1% fraud, so always
+`judge_icfd/published_baselines.csv`; `judge_icfd/model_comparison.csv` adds model size, training data, estimated compute per call and live use. ICFD's test and cross-domain splits are 99.5% and 96.1% fraud, so always
 answering fraud scores F1 99.75 and 98.0 there: on those splits F1 mostly rewards flagging. On fraud types never seen,
 CallSense catches 88.1% of frauds and the fine-tuned RoBERTa 88.0%. `judge_icfd/zero_shot_llms.csv` scores CallSense on
 300 calls from each split plus 300 balanced calls (F1 0.87, accuracy 0.84; always-fraud 0.74, 0.59); zero-shot LLM runs on
@@ -97,7 +97,7 @@ fee-ask lines from ₹500 to ₹2 lakh, `amount_probe.json`), so amounts belong 
 
 ## 4. The live demo samples (`live_demo/samples_scored.csv`)
 
-Every line of the 17 sample transcripts (14 scam-alert calls, two of them kept as honest failures, and 3 bot calls) on the Try it live pages, with the score and result the product returned.
+Every line of the 22 sample transcripts (14 scam-alert calls and 8 bot calls; three are kept as honest failures and say so in their titles) on the Try it live pages, with the score and result the product returned.
 These were written by the team for the demo and are not part of any number above.
 
 ## 5. Cost and speed (`cost/`)

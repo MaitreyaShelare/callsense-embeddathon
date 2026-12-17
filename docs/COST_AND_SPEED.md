@@ -17,6 +17,8 @@ Prices are left out on purpose: they differ by provider. The dashboard's Cost pa
 
 Sources: `evaluation/judge_icfd/published_splits.csv`, `learning_curve.csv`, `evaluation/scam_alert/live_detection_context.csv`.
 
+Every published model on fraud types never seen, with size, training data, estimated compute per call and live use, is in `evaluation/judge_icfd/model_comparison.csv` (and on the Scam alert → Results page). The fine-tuned RoBERTa (125M parameters) is cheaper per call than CallSense (about 0.13 against 1.5 TFLOP); its cost is 21,000 labelled calls and retraining for every new fraud type. Zero-shot language models of 1 to 2.5B cost about 1.4 to 3.5 TFLOP per call for every rule.
+
 ## Cost: tokens and compute in one year
 
 Scenario (`evaluation/cost/cost_assumptions.json`): 1 million calls a month; 6 rule changes a year, each re-auditing the

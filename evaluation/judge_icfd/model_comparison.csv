@@ -1,0 +1,9 @@
+judge,parameters,training_data,f1_cross_domain,frauds_caught_cross_domain,est_tflop_per_call,live
+Always answer fraud,-,none,98.0,100%,,-
+"Qwen3 1.7B, zero-shot",1.7B,none,98.0,not reported,2.38,"Yes, but re-reads the whole transcript at every step"
+"Gemma 3 1B, zero-shot",1B,none,96.5,not reported,1.4,"Yes, but re-reads the whole transcript at every step"
+"Llama 3.2 1B, zero-shot",1.2B,none,93.9,not reported,1.74,"Yes, but re-reads the whole transcript at every step"
+"RoBERTa-base, fine-tuned",125M,"21,000 labelled calls",93.0,88.0%,0.13,"Yes (streaming model; first alert 32 s into the call, on fraud types it was trained on)"
+CallSense (Param2 Embedding),1.4B,none (labelled calls used as examples),92.5,88.1%,1.47,"Yes: one embedding per line, 12 to 44 ms to score"
+"Granite 4.0 1B, zero-shot",1B,none,77.9,not reported,1.4,"Yes, but re-reads the whole transcript at every step"
+"Gemma 1.1 2B, zero-shot",2.5B,none,50.3,not reported,3.5,"Yes, but re-reads the whole transcript at every step"

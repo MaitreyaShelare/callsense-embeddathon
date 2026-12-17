@@ -4,7 +4,7 @@
 
 **Judge every call for the price of a search.** One Indian embedding model, Param 2 Embedding, as the only AI model. No LLM.
 
-**On fraud types it never saw (ICFD-31k cross-domain split), CallSense catches 88.1% of scams with no training, the same as a RoBERTa model fine-tuned on 21,000 calls (88.0%).** Every published result on ICFD-31k, small zero-shot LLMs included, is in [`evaluation/judge_icfd/published_baselines.csv`](evaluation/judge_icfd/published_baselines.csv).
+**For banks:** 95.7% of voice-bot calls cleared without an LLM, at about 431× less compute than an LLM judge on every call; a new rule re-audits every past call in 0.15 s. **For everyone:** 81% of scams flagged during the call; on fraud types it never saw it catches 88.1%, the same as a model fine-tuned on 21,000 calls (88.0%). Every published result on ICFD-31k, small zero-shot LLMs included, is in [`evaluation/judge_icfd/published_baselines.csv`](evaluation/judge_icfd/published_baselines.csv).
 
 **Live demo:** https://callsense.maitreyashelare.workers.dev (Try it live scores your own transcript with Param2 while the team's server is online; everything else is saved results.)
 
