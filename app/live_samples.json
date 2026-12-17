@@ -1,5 +1,5 @@
 {
- "_note": "Sample transcripts written by the team for the live demo. Not from any dataset and not used in any evaluation.",
+ "_note": "Sample transcripts for the live demo, written by the team (the job-fee call follows the pattern of a real case a team member shared, with names changed). Not from any dataset and not used in any evaluation.",
  "samples": [
   {
    "id": "scam_hinglish",
@@ -10,8 +10,14 @@
   {
    "id": "scam_card_en",
    "mode": "scam",
-   "title": "Fake card-security call asking for an OTP (English)",
+   "title": "Fake card-security call asking for an OTP (English, a miss)",
    "text": "Caller: Good afternoon, I am calling from your bank's card security team.\nYou: Okay, what happened?\nCaller: We noticed a suspicious transaction of 49,999 rupees on your debit card.\nYou: I didn't make any such payment.\nCaller: Don't worry, I will block it now. Please read out the 16-digit card number and the CVV on the back.\nYou: Is that safe?\nCaller: Yes sir, it is our verified process. You will also get an OTP, share it with me to cancel the transaction."
+  },
+  {
+   "id": "scam_jobfee_en",
+   "mode": "scam",
+   "title": "Job offer with a slot-booking fee (English)",
+   "text": "Caller: Hello, I am from a jobs portal. We have received your application for a job opportunity. Are you Rahul?\nYou: Yes, I am Rahul.\nCaller: We have openings at top IT companies with a 10 LPA offer. Are you interested?\nYou: Yes, I am interested.\nCaller: Okay, we will take a few tests and you need to confirm your slot for the interview. Are you okay with booking your slot?\nYou: Yes, what exactly do I need to do?\nCaller: Nothing much, we will share a Google form for you to fill in your details, and you need to attach a screenshot of the payment for booking the slot.\nYou: How much do I need to pay?\nCaller: For booking the slot, you need to pay 1 lakh rupees."
   },
   {
    "id": "normal_en",

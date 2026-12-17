@@ -72,17 +72,22 @@ def main():
     # live demo: the sample transcripts, line by line (all cached, so no model calls)
     live = {}
     for smp in get("/api/live_samples"):
-        state = {}
+        state, hist, first = {}, [], None
         for ln in smp["text"].splitlines():
             who, txt = ln.split(":", 1)
-            role = "bot" if who.strip().lower() in ("bot", "agent") else "caller"
-            if smp["mode"] == "scam":
-                role = None
-            r = post("/api/live", {"mode": smp["mode"], "text": txt.strip(), "role": role, "state": state if smp["mode"] == "judge" else None})
-            state = r.get("state", state)
-            role = role or "null"
+            txt, first = txt.strip(), first or who.strip()
+            if smp["mode"] == "scam":   # same as the page: first speaker is the stranger; context = the two lines before
+                prev = hist[-2:]
+                r = post("/api/live", {"mode": "scam", "text": txt, "role": None, "who": "Agent" if who.strip() == first else "Customer", "prev": prev})
+                hist.append(["Agent" if who.strip() == first else "Customer", txt])
+                key = f"scam|null|{txt}|" + "\n".join(p[1] for p in prev)
+            else:
+                role = "bot" if who.strip().lower() in ("bot", "agent") else "caller"
+                r = post("/api/live", {"mode": "judge", "text": txt, "role": role, "state": state})
+                state = r.get("state", state)
+                key = f"judge|{role}|{txt}"
             assert r["cached"], f"live line not cached: {txt[:40]}"
-            live[f"{smp['mode']}|{role}|{txt.strip()}"] = r
+            live[key] = r
     save("live.json", live)
     # address of the live-scoring tunnel (app/tunnel.sh); without it the public page replays samples only
     la = ROOT / "app" / "live_api.json"

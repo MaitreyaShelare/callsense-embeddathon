@@ -394,10 +394,12 @@ def _scam_index():
     """ICFD-31k index: 6,000 labelled train calls, full 2048-d line vectors (same setup as src/icfd_early.py)."""
     if not _SCAM:
         d = C / "icfd_6k"
-        X = np.load(d / "line_emb.npy").astype(np.float32)
-        _SCAM["X"] = X / np.linalg.norm(X, axis=1, keepdims=True)
+        for k, f in (("X", "line_emb.npy"), ("W", "window3_emb.npy")):   # each line alone, and with the two lines before it
+            X = np.load(d / f).astype(np.float32)
+            _SCAM[k] = X / np.linalg.norm(X, axis=1, keepdims=True)
         _SCAM["y"] = pd.read_parquet(d / "lines.parquet").pos.to_numpy().astype(np.float32)
-        _SCAM["thr"] = float(json.loads((d / "timelines.json").read_text())["examples"][0]["threshold"])   # 10% false-alarm target
+        # bars for the mean of line and window score at 5 / 10 / 15% false alarms (src/icfd_early_context.py)
+        _SCAM["bars"] = json.loads((d / "live_bars.json").read_text())
     return _SCAM
 
 
@@ -465,6 +467,9 @@ class LiveReq(BaseModel):
     text: str
     role: str | None = None
     state: dict | None = None   # judge: what happened earlier in this call (verified, asked_ai)
+    who: str | None = None      # scam: "Agent" (the stranger) or "Customer" (you)
+    prev: list | None = None    # scam: the up to two lines before this one, as [who, text]
+    level: str = "balanced"     # scam: careful / balanced / sensitive (5 / 10 / 15% false alarms)
 
 
 @app.get("/api/live_samples")
@@ -474,36 +479,51 @@ def live_samples():
 
 @app.post("/api/live")
 def live(req: LiveReq):
-    """Score one new line. Model call: POST /v1/embeddings on that line (as a document, no instruction); cached."""
+    """Score one new line. Model call: POST /v1/embeddings on that line (as a document, no instruction); in scam mode
+    also on the 3-line window ending at it, in the same request. Both cached."""
     text = req.text.strip()[:600]
     if not text:
         raise HTTPException(400, "Empty line.")
     if req.mode not in ("scam", "judge"):
         raise HTTPException(400, "mode must be scam or judge.")
-    key = "doc2048::" + text
+    texts = [text]
+    if req.mode == "scam":   # window in the ICFD format: "Agent: …" / "Customer: …", oldest first
+        sp = lambda w: "Agent" if str(w).lower() in ("agent", "caller", "stranger") else "Customer"
+        ctx = [(sp(w), str(t).strip()[:600]) for w, t in (req.prev or [])[-2:] if str(t).strip()]
+        texts.append("\n".join(f"{w}: {t}" for w, t in ctx + [(sp(req.who or "Agent"), text)]))
+    keys = ["doc2048::" + t for t in texts]
     t0 = time.time()
-    cached = key in QC
+    todo = [t for t, k in zip(texts, keys) if k not in QC]
+    cached = not todo
     try:
-        if cached:
-            v = np.asarray(QC[key], dtype=np.float32)
-        else:
+        if todo:
             from param2 import embed
-            v = np.asarray(embed([text], retries=1)[0], dtype=np.float32)
-            v /= np.linalg.norm(v)
+            V = np.asarray(embed(todo, retries=1), dtype=np.float32)
+            V /= np.linalg.norm(V, axis=1, keepdims=True)
             with _lock:
                 API_CALLS["n"] += 1
-                QC[key] = [round(float(x), 6) for x in v]
+                for t, vv in zip(todo, V):
+                    QC["doc2048::" + t] = [round(float(x), 6) for x in vv]
                 QCACHE.write_text(json.dumps(QC))
     except Exception as e:
         raise HTTPException(503, f"The embedding API didn't answer ({str(e)[:80]}).")
+    v = np.asarray(QC[keys[0]], dtype=np.float32)
     t1 = time.time()
     if req.mode == "scam":
         ix = _scam_index()
-        sims = ix["X"] @ v
-        top = np.argpartition(-sims, 20)[:20]
-        w = np.exp((sims[top] - sims[top].max()) / 0.05)
-        score = float((w * ix["y"][top]).sum() / w.sum())
-        out = dict(score=round(score, 3), threshold=round(ix["thr"], 3), alert=score > ix["thr"])
+
+        def knn(M, x):
+            sims = M @ x
+            top = np.argpartition(-sims, 20)[:20]
+            w = np.exp((sims[top] - sims[top].max()) / 0.05)
+            return float((w * ix["y"][top]).sum() / w.sum())
+        s_line, s_win = knn(ix["X"], v), knn(ix["W"], np.asarray(QC[keys[1]], dtype=np.float32))
+        score = (s_line + s_win) / 2
+        bars = {k: b["bar"] for k, b in ix["bars"].items()}
+        thr = bars[req.level] if req.level in ("careful", "balanced", "sensitive") else bars["balanced"]
+        # between the review bar and the alert bar: UNSURE, a closer look by a person or an LLM, not an alarm
+        band = "FLAG" if score > thr else "UNSURE" if score > bars["review"] else ""
+        out = dict(score=round(score, 3), line=round(s_line, 3), window=round(s_win, 3), threshold=thr, bars=bars, alert=score > thr, band=band)
     else:
         q = v[:DIM] / np.linalg.norm(v[:DIM])
         st = {"verified": False, "asked_ai": False, **(req.state or {})}

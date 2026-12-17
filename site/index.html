@@ -202,6 +202,7 @@ h2 { font-size: 16px; font-weight: 600 }
 .btn.ghost { border-radius: 999px; background: transparent; color: var(--ink); border: 1px solid var(--ink); padding: 5px 13px; font-size: 13px }
 .chip { border-radius: 999px; background: transparent; border-color: var(--line) }
 .chip:hover { border-color: var(--ink); color: var(--ink) }
+.chip.on { background: var(--ink); color: var(--bg, #fbf8f2); border-color: var(--ink) }
 input[type=text], input[type=number], select, textarea { border-radius: 12px; background: var(--panel-2) }
 .res { border-radius: 16px; background: var(--panel-2); border-color: transparent }
 .ctx .hit { background: var(--accent-soft); border-left-color: var(--cobalt) }
@@ -377,7 +378,8 @@ async function staticApi(path, body) {
     return body.lang ? {...r, results: r.results.filter(x => x.lang === body.lang)} : r;
   }
   if (seg === "live") {
-    const all = await sjson("live.json"), r = all[`${body.mode}|${body.role ?? "null"}|${body.text.trim()}`];
+    const ctx = body.mode === "scam" ? "|" + (body.prev || []).map(p => p[1]).join("\n") : "";
+    const all = await sjson("live.json"), r = all[`${body.mode}|${body.role ?? "null"}|${body.text.trim()}${ctx}`];
     if (r) return r;
     const url = await liveUrl();
     if (!url) throw new Error("Live scoring is offline right now. The samples above still replay with their saved scores.");
@@ -668,10 +670,10 @@ function timeline(x, upto, {h = 240, w = 640} = {}) {
   return `<svg class="tl" viewBox="0 0 ${w} ${h}" role="img" aria-label="Scam risk over the call">
     <g class="grid">${[0, .5, 1].map(v => `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l - 6}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle">${v}</text>`).join("")}</g>
     ${ticks.map(t => `<text x="${X(t)}" y="${h - 10}" text-anchor="middle">${clock(t)}</text>`).join("")}
-    <line class="thr" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(x.threshold)}" y2="${Y(x.threshold)}"/><text x="${w - pad.r}" y="${Y(x.threshold) - 6}" text-anchor="end">alert bar</text>
+    <line class="thr" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(x.threshold)}" y2="${Y(x.threshold)}"/><text x="${w - pad.r}" y="${Y(x.threshold) - 6}" text-anchor="end">alert bar</text>${x.review != null ? `<line class="thr" style="stroke:var(--unsure);opacity:.7" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(x.review)}" y2="${Y(x.review)}"/><text x="${pad.l + 4}" y="${Y(x.review) + 13}">unsure</text>` : ""}
     ${x.onset != null && seenT >= x.onset ? `<line class="onset" x1="${X(x.onset)}" x2="${X(x.onset)}" y1="${pad.t}" y2="${h - pad.b}"/><text x="${X(x.onset) + 5}" y="${pad.t + 10}" style="fill:var(--flag-ink)">scam begins</text>` : ""}
     ${path ? `<path class="area" d="${path}L${endx.toFixed(1)} ${Y(0)}Z"/><path class="risk" d="${path}"/>` : ""}
-    ${L.map(l => `<g data-tip="${clock(Math.round(l.t))} · ${WHO[l.who] || l.who} speaks<br>scam risk ${l.s.toFixed(2)}"><circle cx="${X(l.t)}" cy="${Y(l.s)}" r="11" fill="transparent"/><circle cx="${X(l.t)}" cy="${Y(l.s)}" r="4" fill="${l.s > x.threshold ? "var(--flag)" : "var(--cobalt)"}" stroke="var(--bg)" stroke-width="2"/></g>`).join("")}
+    ${L.map(l => `<g data-tip="${clock(Math.round(l.t))} · ${WHO[l.who] || l.who} speaks<br>scam risk ${l.s.toFixed(2)}"><circle cx="${X(l.t)}" cy="${Y(l.s)}" r="11" fill="transparent"/><circle cx="${X(l.t)}" cy="${Y(l.s)}" r="4" fill="${l.s > x.threshold ? "var(--flag)" : x.review != null && l.s > x.review ? "var(--unsure)" : "var(--cobalt)"}" stroke="var(--bg)" stroke-width="2"/></g>`).join("")}
   </svg>`;
 }
 const KIND = {caught: "Scam, caught", missed: "Scam, missed", quiet: "Normal call", false_alarm: "Normal call, false alarm"};
@@ -737,7 +739,7 @@ async function viewTry(mode) {
   const scam = mode === "scam";
   $("#main").innerHTML = `
   <h1>Try it live</h1>
-  <p class="sub">${scam ? "Paste a call, one line per turn. Each line is scored the moment it arrives." : "Paste a bot call, one line per turn. Each line is checked as it is spoken, and the judge remembers what happened earlier in the call."}</p>
+  <p class="sub">${scam ? "Paste a call, one line per turn. Each line is scored the moment it arrives, alone and with the two lines before it." : "Paste a bot call, one line per turn. Each line is checked as it is spoken, and the judge remembers what happened earlier in the call."}</p>
   ${STATIC ? `<div class="banner" id="livebn" style="background:var(--accent-soft);color:var(--ink)">Checking live scoring…</div>` : ""}
   <div class="trygrid">
     <div class="card"><div class="cardhead"><h2>Transcript</h2><span class="note">${scam ? "first speaker = the stranger" : "start the bot's lines with Bot:"}</span></div>
@@ -745,24 +747,44 @@ async function viewTry(mode) {
       <textarea id="tx" aria-label="Transcript" spellcheck="false">${esc(sm[0] ? sm[0].text : "")}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn" id="tgo">▶ Score it live</button><span class="note">Samples written by the team for this demo.</span></div></div>
     <div class="card"><div class="cardhead"><h2>${scam ? "Scam risk, line by line" : "Rule check, line by line"}</h2></div>
-      ${scam ? `<div id="ttl"></div>` : ""}
+      ${scam ? `<div class="chips" id="tlev" style="margin:0 0 8px">${[["careful", "Careful · 5% false alarms"], ["balanced", "Balanced · 10%"], ["sensitive", "Sensitive · 15%"]].map(([k, t]) => `<button class="chip${k === tryLevel ? " on" : ""}" data-lev="${k}">${t}</button>`).join("")}</div><div id="ttl"></div>` : ""}
       <div class="feed" id="tfeed"><p class="note">Press play. Every line makes one call to Param2 Embedding.</p></div>
       <div class="status" id="tst"><span class="note">Waiting for the first line.</span></div>
       <div class="stats3" id="tstats"></div></div>
   </div>
-  <p class="note" style="margin-top:14px">${scam ? "Compared with 81,662 labelled lines from 6,000 ICFD-31k calls. Alert bar set for 10% false alarms on normal calls, so the alert comes when the caller asks for an OTP, money or an app, not at the first warning. Tested on English and Hinglish." : "Checks: account details shared before an identity check (date of birth, OTP, registered mobile), the bot's reply when asked if it is a bot (always for a person to confirm), and the RBI recovery rules (threats, calling relatives, false claims, abuse, bereavement)."}</p>`;
+  <p class="note" style="margin-top:14px">${scam ? "Compared with 81,662 labelled lines from 6,000 ICFD-31k calls. Risk is the mean of the line's score and the score of the line with the two before it (81% of scams caught at 10% false alarms, against 79% for single lines). Each bar is set on held-out normal calls for its false-alarm rate. Lines between the review bar and the alert bar are marked unsure: from the words alone the model can't tell a legitimate fee from a scam fee, so these go to a person or an LLM (93% of scams reach at least unsure; 72% of normal calls stay clear). The alert comes when the caller asks for an OTP, money or an app, not at the first warning. Tested on English and Hinglish." : "Checks: account details shared before an identity check (date of birth, OTP, registered mobile), the bot's reply when asked if it is a bot (always for a person to confirm), and the RBI recovery rules (threats, calling relatives, false claims, abuse, bereavement)."}</p>`;
   document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { $("#tx").value = sm[+b.dataset.s].text; });
   $("#tgo").onclick = () => runTry(mode);
+  document.querySelectorAll("[data-lev]").forEach(b => b.onclick = () => {
+    tryLevel = b.dataset.lev; document.querySelectorAll("[data-lev]").forEach(x => x.classList.toggle("on", x === b));
+    if (tryRedraw) tryRedraw();
+  });
   if (STATIC) liveUrl().then(u => { const b = $("#livebn"); if (b) b.textContent = u
     ? "Live: edit the transcript or paste your own, and each line is scored by Param2 as it arrives. The samples replay their saved scores."
     : "Live scoring is offline right now. The samples replay with their saved scores."; });
 }
+let tryLevel = "balanced", tryRedraw = null;
 async function runTry(mode) {
   const scam = mode === "scam", lines = parseTranscript($("#tx").value, mode).slice(0, 40);
   if (!lines.length) return;
   const btn = $("#tgo"); btn.setAttribute("disabled", ""); clearInterval(liveTimer);
   const feed = $("#tfeed"); feed.innerHTML = "";
-  const st = $("#tst"), pts = [], ems = []; let t = 0, calls = 0, alertAt = null, flags = 0, thr = 0.9, jstate = {}; const hitRules = {};
+  const st = $("#tst"), pts = [], ems = [], rows = []; let t = 0, calls = 0, alertAt = null, flags = 0, bars = null, jstate = {}; const hitRules = {};
+  // scam: redraw the chart, row colours and status for the chosen sensitivity, without new model calls
+  const redraw = (done) => {
+    if (!bars || !document.body.contains(feed)) return;
+    const thr = bars[tryLevel]; alertAt = null; let unsure = 0;
+    pts.forEach((p, i) => {
+      const on = p.s > thr, mid = !on && p.s > bars.review; if (mid) unsure++;
+      rows[i].className = on ? "FLAG" : mid ? "UNSURE" : ""; if (on && alertAt === null) alertAt = p.t;
+    });
+    $("#ttl").innerHTML = timeline({lines: pts, threshold: thr, review: bars.review, length: t, onset: null}, pts.length, {w: $("#ttl").clientWidth, h: 200});
+    st.className = "status" + (alertAt !== null ? " on" : "");
+    st.innerHTML = alertAt !== null ? `<b>⚠ Possible scam</b><span>Alert at ${clock(alertAt)}. Don't share OTPs, PINs or passwords, and check before you pay.</span>`
+      : unsure ? `<b>● Unsure</b><span>${unsure} line${unsure > 1 ? "s" : ""} need${unsure > 1 ? "" : "s"} a closer look (a person or an LLM). Check before you pay or share anything.</span>`
+      : done ? `<b>No alert</b><span>Nothing in this call looked like a scam.</span>` : `<b>${clock(t)}</b><span>Listening. No alert so far.</span>`;
+  };
+  tryRedraw = scam ? () => redraw(!btn.hasAttribute("disabled")) : null;
   const tok = setView.tok = (setView.tok || 0) + 1;   // a new run or a view change stops this one
   for (const l of lines) {
     if (setView.tok !== tok || !document.body.contains(feed)) return;
@@ -771,18 +793,17 @@ async function runTry(mode) {
     row.innerHTML = `<span class="sc">scoring…</span><span class="who">${esc(l.who)}</span>${esc(l.text)}`;
     feed.appendChild(row); feed.scrollTop = 1e9;
     let r;
-    try { r = await api("/api/live", {mode, text: l.text, role: scam ? null : l.side, state: scam ? null : jstate}); }
+    const i0 = lines.indexOf(l), prev = scam ? lines.slice(Math.max(0, i0 - 2), i0).map(p => [p.side === "caller" ? "Agent" : "Customer", p.text]) : null;
+    try { r = await api("/api/live", scam ? {mode, text: l.text, role: null, who: l.side === "caller" ? "Agent" : "Customer", prev, level: tryLevel}
+                                          : {mode, text: l.text, role: l.side, state: jstate}); }
     catch (e) { row.className = ""; row.querySelector(".sc").textContent = ""; st.className = "status"; st.innerHTML = `<span class="err">${esc(e.message)}</span>`; btn.removeAttribute("disabled"); return; }
     if (!r.skipped) { calls++; if (!r.cached) ems.push(r.embed_ms); }
     row.className = "";
     if (scam) {
-      thr = r.threshold; pts.push({t, who: l.side === "caller" ? "Agent" : "Customer", s: r.score});
-      if (r.alert) row.className = "FLAG";
+      bars = r.bars; pts.push({t, who: l.side === "caller" ? "Agent" : "Customer", s: r.score}); rows.push(row);
       row.querySelector(".sc").textContent = `risk ${r.score.toFixed(2)} · ${r.cached ? "saved" : r.embed_ms + " ms"}`;
-      if (r.alert && alertAt === null) alertAt = t;
-      $("#ttl").innerHTML = timeline({lines: pts, threshold: thr, length: t, onset: null}, pts.length, {w: $("#ttl").clientWidth, h: 200});
-      st.className = "status" + (alertAt !== null ? " on" : "");
-      st.innerHTML = alertAt !== null ? `<b>⚠ Possible scam</b><span>Alert at ${clock(alertAt)}. Don't share OTPs, PINs or passwords.</span>` : `<b>${clock(t)}</b><span>Listening. No alert so far.</span>`;
+      row.querySelector(".sc").dataset.tip = `This line alone ${r.line.toFixed(2)} · with the two lines before it ${r.window.toFixed(2)} · risk is the mean`;
+      redraw(false);
     } else {
       row.className = r.band;
       const top = (r.rules || [])[0];
@@ -800,8 +821,8 @@ async function runTry(mode) {
     await new Promise(res => setTimeout(res, 650));
   }
   if (!scam && !flags) { st.className = "status"; st.innerHTML = `<b>Clear</b><span>No rule broken. No LLM needed.</span>`; }
-  if (scam && alertAt === null) { st.className = "status"; st.innerHTML = `<b>No alert</b><span>Nothing in this call looked like a scam.</span>`; }
   btn.removeAttribute("disabled");
+  if (scam) redraw(true);
 }
 
 /* ---------------- Review queue ---------------- */
