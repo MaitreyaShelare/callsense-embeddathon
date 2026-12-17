@@ -467,7 +467,7 @@ function viewAbout(a) {
   $("#main").innerHTML = `<div class="about">
   <div class="lead"><div class="eyebrow">${a.eyebrow}</div><p class="pline">${a.pline}</p></div>
   <section class="panel"><div class="pn">${a.big}</div><div class="pt">${a.bigLabel}</div>
-    <div class="prow"><p>${a.bigNote}</p><div class="ctas"><button class="btn alt" data-go="${a.tryView}">Try it live</button></div></div></section>
+    <div class="prow"><p>${a.bigNote}</p><div class="ctas"><button class="btn alt" data-go="${a.tryView}">${a.tryLabel || "Try it live"}</button></div></div></section>
   <div class="why4">${a.four.map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join("")}</div>
   <div class="sec"><h2 class="htitle">How it works</h2></div>
   <div class="why3">${a.how.map(([t, d], i) => `<div><b><i>${i + 1}</i>${t}</b><span>${d}</span></div>`).join("")}</div>
@@ -502,7 +502,7 @@ const viewAboutScam = () => viewAbout({
   pline: "A warning while the stranger is still on the line.",
   big: "81%", bigLabel: "of scams caught during the call",
   bigNote: "A median 12 s after the scam begins, on fraud scenarios it never saw, with no training. A streaming model fine-tuned on these fraud types catches more (99.8%) and sooner.",
-  tryView: "tryscam",
+  tryView: "demoscam", tryLabel: "See the demo",
   four: [["What it is", "A live warning during a call. Each line is scored as it is spoken. When the caller asks for an OTP, money or an app, you are warned."],
          ["Why we built it", "Phone scams reach people in every Indian language, and most warnings, like a bank SMS, arrive after the money has moved. A warning during the call can stop the payment."],
          ["Who it's for", "Anyone who gets calls from strangers, especially older people and first-time digital payers."],
@@ -512,7 +512,8 @@ const viewAboutScam = () => viewAbout({
         ["Alert, unsure or clear", "Pick how careful it should be. Unsure lines ask you to check before you pay."]],
   nums: [["81%", "of scams caught mid-call"], ["12 s", "after the scam begins, median"], ["3", "alert levels: careful, balanced, sensitive"], ["93%", "of scams reach at least unsure"]],
   scope: "Speech-to-text is not part of CallSense: it reads the transcript the phone or network already makes. Other Indian languages are the next thing to test.",
-  explore: [["tryscam", "Try live", "Paste a call or pick an example, and watch the risk rise line by line"], ["scamproof", "Results", "Benchmark calls replayed, and the evidence"]]});
+  explore: [["demoscam", "Demo", "14 example calls played line by line, failures included"], ["scamproof", "Results", "Benchmark calls replayed, and the evidence"],
+            ["tryscam", "Try live", "Paste your own call and score it with Param2"]]});
 
 // Two products, few tabs: related pages are stacked on one page (stacked), old names redirect (ALIAS).
 async function stacked(fns) {
@@ -529,8 +530,8 @@ const VIEWS = {overview: ["Overview", viewOverview],
   aboutjudge: ["About", viewAboutJudge, "judge"],
   queue: ["Review", viewQueue, "judge"], audit: ["Audit", a => stacked([() => viewAudit(a), viewRules]), "judge"], search: ["Search", viewSearch, "judge"],
   try: ["Try live", () => viewTry("judge"), "judge"], evidence: ["Results", () => stacked([viewEvidence, viewCost]), "judge"],
-  aboutscam: ["About", viewAboutScam, "scam"],
-  tryscam: ["Try live", () => viewTry("scam"), "scam"], scamproof: ["Results", () => stacked([viewScam, viewScamProof]), "scam"],
+  aboutscam: ["About", viewAboutScam, "scam"], demoscam: ["Demo", () => viewTry("scam", true), "scam"],
+  scamproof: ["Results", () => stacked([viewScam, viewScamProof]), "scam"], tryscam: ["Try live", () => viewTry("scam"), "scam"],
   live: ["Replay a call", viewLive, "judge", true]};
 const ALIAS = {rules: "audit", cost: "evidence", scam: "aboutscam"};
 const GROUPS = {judge: "Voice AI compliance", scam: "Scam call alert"};
@@ -848,33 +849,37 @@ function parseTranscript(txt, mode) {
   });
   return out;
 }
-async function viewTry(mode) {
+async function viewTry(mode, demo = false) {
   LIVE_SAMPLES = LIVE_SAMPLES || await api("/api/live_samples");
   const sm = LIVE_SAMPLES.filter(x => x.mode === mode);
   const scam = mode === "scam";
   $("#main").innerHTML = `
-  <h1>Try it live</h1>
-  <p class="sub">${scam ? "Paste a call, one line per turn. Each line is scored the moment it arrives, alone and with the two lines before it." : "Paste a bot call, one line per turn. Each line is checked as it is spoken, and the judge remembers what happened earlier in the call."}</p>
-  ${STATIC ? `<div class="banner" id="livebn" style="background:var(--accent-soft);color:var(--ink)">Checking live scoring…</div>` : ""}
+  <h1>${demo ? "Demo" : "Try it live"}</h1>
+  <p class="sub">${demo ? "Pick a call. It plays line by line with the scores Param2 gave it, so it works even without the API. Two examples are honest failures." : scam ? "Paste a call, one line per turn. Each line is scored the moment it arrives, alone and with the two lines before it." : "Paste a bot call, one line per turn. Each line is checked as it is spoken, and the judge remembers what happened earlier in the call."}</p>
+  ${STATIC && !demo ? `<div class="banner" id="livebn" style="background:var(--accent-soft);color:var(--ink)">Checking live scoring…</div>` : ""}
   <div class="trygrid">
     <div class="card"><div class="cardhead"><h2>Transcript</h2><span class="note">${scam ? "first speaker = the stranger" : "start the bot's lines with Bot:"}</span></div>
       <div class="chips" style="margin:0 0 10px">${sm.map((x, i) => `<button class="chip" data-s="${i}">${esc(x.title)}</button>`).join("")}</div>
-      <textarea id="tx" aria-label="Transcript" spellcheck="false">${esc(sm[0] ? sm[0].text : "")}</textarea>
-      <div class="row" style="margin-top:10px"><button class="btn" id="tgo">▶ Score it live</button><span class="note">Samples written by the team for this demo.</span></div></div>
+      <textarea id="tx" aria-label="Transcript" spellcheck="false"${demo ? " readonly" : ""}>${esc(sm[0] ? sm[0].text : "")}</textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" id="tgo">${demo ? "▶ Play" : "▶ Score it live"}</button><span class="note">${demo ? "Calls written by the team. Saved Param2 scores." : "Samples written by the team for this demo."}</span></div></div>
     <div class="card"><div class="cardhead"><h2>${scam ? "Scam risk, line by line" : "Rule check, line by line"}</h2></div>
       ${scam ? `<div class="chips" id="tlev" style="margin:0 0 8px">${[["careful", "Careful · 5% false alarms"], ["balanced", "Balanced · 10%"], ["sensitive", "Sensitive · 15%"]].map(([k, t]) => `<button class="chip${k === tryLevel ? " on" : ""}" data-lev="${k}">${t}</button>`).join("")}</div><div id="ttl"></div>` : ""}
-      <div class="feed" id="tfeed"><p class="note">Press play. Every line makes one call to Param2 Embedding.</p></div>
+      <div class="feed" id="tfeed"><p class="note">${demo ? "Pick a call or press play." : "Press play. Every line makes one call to Param2 Embedding."}</p></div>
       <div class="status" id="tst"><span class="note">Waiting for the first line.</span></div>
       <div class="stats3" id="tstats"></div></div>
   </div>
   <p class="note" style="margin-top:14px">${scam ? "Compared with 81,662 labelled lines from 6,000 ICFD-31k calls. Risk is the mean of the line's score and the score of the line with the two before it (81% of scams caught at 10% false alarms, against 79% for single lines). Each bar is set on held-out normal calls for its false-alarm rate. Lines between the review bar and the alert bar are marked unsure: from the words alone the model can't tell a legitimate fee from a scam fee, so these go to a person or an LLM (93% of scams reach at least unsure; 72% of normal calls stay clear). A plain-code check also alerts at any level when the caller asks for an OTP, CVV, PIN, card number or a remote-access app, since banks never ask for these. The alert comes at the ask, not at the first warning. Tested on English and Hinglish." : "Checks: account details shared before an identity check (date of birth, OTP, registered mobile), the bot's reply when asked if it is a bot (always for a person to confirm), and the RBI recovery rules (threats, calling relatives, false claims, abuse, bereavement)."}</p>`;
-  document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { $("#tx").value = sm[+b.dataset.s].text; });
+  document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
+    $("#tx").value = sm[+b.dataset.s].text;
+    document.querySelectorAll("[data-s]").forEach(x => x.classList.toggle("on", x === b));
+    if (demo) runTry(mode);
+  });
   $("#tgo").onclick = () => runTry(mode);
   document.querySelectorAll("[data-lev]").forEach(b => b.onclick = () => {
     tryLevel = b.dataset.lev; document.querySelectorAll("[data-lev]").forEach(x => x.classList.toggle("on", x === b));
     if (tryRedraw) tryRedraw();
   });
-  if (STATIC) liveUrl().then(u => { const b = $("#livebn"); if (b) b.textContent = u && liveUrl.api
+  if (STATIC && !demo) liveUrl().then(u => { const b = $("#livebn"); if (b) b.textContent = u && liveUrl.api
     ? "Live: edit the transcript or paste your own, and each line is scored by Param2 as it arrives. The examples replay their saved Param2 scores."
     : "Live Param2 scoring has ended with the event API. Pick an example: each replays the scores Param2 gave it, line by line."; });
 }

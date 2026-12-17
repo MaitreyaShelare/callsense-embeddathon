@@ -97,7 +97,7 @@ fee-ask lines from ₹500 to ₹2 lakh, `amount_probe.json`), so amounts belong 
 
 ## 4. The live demo samples (`live_demo/samples_scored.csv`)
 
-Every line of the 8 sample transcripts (5 scam calls, 3 bot calls) on the Try it live pages, with the score and result the product returned.
+Every line of the 17 sample transcripts (14 scam-alert calls, two of them kept as honest failures, and 3 bot calls) on the Try it live pages, with the score and result the product returned.
 These were written by the team for the demo and are not part of any number above.
 
 ## 5. Cost and speed (`cost/`)
