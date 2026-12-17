@@ -1,0 +1,85 @@
+"""Export the dashboard as a static site (site/) for Cloudflare Workers static assets.
+
+Reads from the running local server (app/server.py on :8765), so the public site shows exactly what the app
+computed. No model calls happen here: searches and audits come from the server's cache (cache/query_cache.json).
+The public site therefore serves precomputed results only; the API key never leaves the team's machine.
+
+Run: /mnt/data/research/envs/ml/bin/python -I app/export_static.py
+"""
+import json
+import pathlib
+import re
+import shutil
+import urllib.parse
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+B = "http://localhost:8765"
+
+
+def get(p):
+    return json.load(urllib.request.urlopen(B + p, timeout=120))
+
+
+def post(p, d):
+    r = urllib.request.Request(B + p, data=json.dumps(d).encode(), headers={"Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(r, timeout=120))
+
+
+def save(rel, obj):
+    f = SITE / "data" / rel
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")))
+
+
+def main():
+    if SITE.exists():
+        shutil.rmtree(SITE)
+    (SITE / "data").mkdir(parents=True)
+    calls = set()
+    for name in ("overview", "stats", "rules", "eval", "demo_calls", "audits"):
+        obj = get(f"/api/{name}")
+        save(f"{name}.json", obj)
+        if name == "demo_calls":
+            calls |= {d["call_id"] for d in obj}
+    for r in get("/api/rules"):
+        for band in ("FLAG", "UNSURE"):
+            xs = get(f"/api/rule/{r['rule_id']}?band={band}&limit=25")
+            save(f"rule/{r['rule_id']}_{band}.json", xs)
+            calls |= {x["call_id"] for x in xs}
+    # searches: every query in app/demo_queries.json (all cached, so no model calls)
+    qs = json.loads((ROOT / "app" / "demo_queries.json").read_text())["searches"]
+    searches = {}
+    for q in qs:
+        r = post("/api/search", {"q": q, "k": 25})
+        assert r["cached"], f"not cached: {q}"
+        searches[q.strip()] = r
+        calls |= {x["call_id"] for x in r["results"]}
+    save("search.json", searches)
+    # audits: the presets in index.html plus the audit history
+    html = (ROOT / "app" / "static" / "index.html").read_text()
+    blk = html[html.index("const PRESETS = ["):]
+    blk = blk[:blk.index("];") + 1]
+    presets = [(t, json.loads(ex), role) for t, ex, role in re.findall(r'\{title: "(.*?)", examples: (\[.*?\]), role: "(\w*)"\}', blk)]
+    audits = {}
+    for t, ex, role in presets:
+        r = post("/api/audit", {"title": t, "examples": ex, "role": role or None, "k": 40})
+        assert r["cached"], f"audit not cached: {t}"
+        audits["\n".join(ex) + "|" + (role or "")] = r
+        calls |= {x["call_id"] for x in r["results"]}
+    save("audit.json", audits)
+    save("audits.json", get("/api/audits"))   # history after re-running presets
+    for cid in sorted(calls):
+        save(f"call/{urllib.parse.quote(cid, safe='')}.json", get(f"/api/call/{urllib.parse.quote(cid, safe='')}"))
+    page = html.replace("<script>\nconst ICON", "<script>\nwindow.STATIC_SITE = true;\nconst ICON", 1)
+    assert "STATIC_SITE = true" in page
+    (SITE / "index.html").write_text(page)
+    (SITE / "_headers").write_text("/data/*\n  Cache-Control: public, max-age=300\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n")
+    size = sum(f.stat().st_size for f in SITE.rglob("*") if f.is_file())
+    print(f"site/: {sum(1 for f in SITE.rglob('*') if f.is_file())} files, {size / 1e6:.1f} MB, {len(calls)} calls, "
+          f"{len(searches)} searches, {len(audits)} audits")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,325 @@
+"""CallSense: search and judge bank voice-bot calls with Param2 Embedding only.
+
+Run: /mnt/data/research/envs/ml/bin/python -I app/server.py  (http://localhost:8765)
+The only model call is POST /v1/embeddings to embed a search query (src/param2.py logs every call).
+Query embeddings are cached in cache/query_cache.json so cached searches work with no API access.
+Line vectors (cache/lines_emb.npy, 2048-d) are cut to 1024-d and re-normalised at load time.
+"""
+import json
+import pathlib
+import re
+import sys
+import threading
+import time
+
+import numpy as np
+import pandas as pd
+import uvicorn
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+C = ROOT / "cache"
+DIM = 1024
+QCACHE = C / "query_cache.json"
+
+print("loading lines...", flush=True)
+LINES = pd.read_parquet(C / "lines.parquet")
+LINES["call_pos"] = LINES.groupby("call_id").cumcount()
+_E = np.load(C / "lines_emb.npy", mmap_mode="r")
+E = np.empty((len(_E), DIM), dtype=np.float32)
+for s in range(0, len(_E), 20000):
+    blk = np.asarray(_E[s:s + 20000, :DIM], dtype=np.float32)
+    E[s:s + 20000] = blk / np.linalg.norm(blk, axis=1, keepdims=True)
+del _E
+CALL_START = LINES.groupby("call_id").line_id.min().to_dict()
+CALL_LEN = LINES.groupby("call_id").size().to_dict()
+TEXT = LINES.text.to_numpy()
+ROLE = LINES.role.to_numpy()
+LANG = LINES.lang.to_numpy()
+SRC = LINES.source.to_numpy()
+CALLID = LINES.call_id.to_numpy()
+LOWER = LINES.text.str.lower().to_numpy()
+RULES = {r["rule_id"]: r for r in json.loads((ROOT / "rules" / "bank_rules.json").read_text())["rules"]}
+VERD = pd.read_parquet(C / "verdicts.parquet") if (C / "verdicts.parquet").exists() else pd.DataFrame(
+    columns=["rule", "line_id", "call_id", "score", "band", "provisional"])
+VERD_BY_LINE = {}
+for r in VERD.itertuples():
+    VERD_BY_LINE.setdefault(int(r.line_id), []).append(dict(rule=r.rule, band=r.band, score=round(float(r.score), 3)))
+# negative term for ad-hoc rule audits: mean sim of each line to its 10 nearest lines in a random pool
+_rng = np.random.default_rng(1)
+_perm = _rng.permutation(len(E))
+NEG_POOL, CAL_POOL = _perm[:12000], _perm[12000:42000]   # disjoint, so calibration lines never match themselves
+_nbp = C / "nb1024.npy"
+if _nbp.exists() and len(np.load(_nbp, mmap_mode="r")) == len(E):
+    NB = np.load(_nbp)
+else:
+    print("computing negative term (once)...", flush=True)
+    NB = np.empty(len(E), dtype=np.float32)
+    Xn = E[NEG_POOL]
+    for s0 in range(0, len(E), 8192):
+        S = E[s0:s0 + 8192] @ Xn.T
+        NB[s0:s0 + 8192] = np.partition(S, -10, axis=1)[:, -10:].mean(1)
+    np.save(_nbp, NB)
+TOK_PER_LINE = 55.1   # measured mean prompt tokens per line on the event API (cache/model_calls.log)
+AUDITS = C / "audits.json"
+print("ready:", len(LINES), "lines", flush=True)
+
+_lock = threading.Lock()
+try:
+    QC = json.loads(QCACHE.read_text())
+except Exception:
+    QC = {}
+API_CALLS = {"n": 0}
+
+
+def embed_query(q):
+    key = q.strip()
+    if key in QC:
+        return np.asarray(QC[key], dtype=np.float32), True
+    from param2 import QUERY_INSTRUCTION, embed
+    v = np.asarray(embed([key], instruction=QUERY_INSTRUCTION)[0][:DIM], dtype=np.float32)
+    v /= np.linalg.norm(v)
+    with _lock:
+        API_CALLS["n"] += 1
+        QC[key] = [round(float(x), 6) for x in v]
+        QCACHE.write_text(json.dumps(QC))
+    return v, False
+
+
+def embed_docs(texts):
+    """Embed example lines as documents (no instruction). Cached under 'doc::' keys so audits replay offline."""
+    out, miss = [None] * len(texts), []
+    for i, t in enumerate(texts):
+        k = "doc::" + t.strip()
+        if k in QC:
+            out[i] = np.asarray(QC[k], dtype=np.float32)
+        else:
+            miss.append(i)
+    if miss:
+        from param2 import embed
+        vs = embed([texts[i].strip() for i in miss])
+        with _lock:
+            API_CALLS["n"] += 1
+            for i, v in zip(miss, vs):
+                v = np.asarray(v[:DIM], dtype=np.float32)
+                v /= np.linalg.norm(v)
+                out[i] = v
+                QC["doc::" + texts[i].strip()] = [round(float(x), 6) for x in v]
+            QCACHE.write_text(json.dumps(QC))
+    return np.stack(out), len(miss) == 0
+
+
+def ctx(i, before=2, after=2):
+    cid = CALLID[i]
+    lo, hi = CALL_START[cid], CALL_START[cid] + CALL_LEN[cid] - 1
+    return [dict(line_id=j, role=ROLE[j], text=TEXT[j], hit=j == i) for j in range(max(lo, i - before), min(hi, i + after) + 1)]
+
+
+app = FastAPI()
+
+
+class SearchReq(BaseModel):
+    q: str
+    lang: str | None = None
+    role: str | None = None
+    source: str | None = None
+    k: int = 25
+
+
+@app.get("/")
+def index():
+    return FileResponse(ROOT / "app" / "static" / "index.html")
+
+
+@app.get("/api/stats")
+def stats():
+    return dict(lines=len(LINES), calls=int(LINES.call_id.nunique()),
+                languages=LINES.lang.value_counts().to_dict(), sources=LINES.source.value_counts().to_dict(),
+                cached_queries=len(QC), api_calls_this_session=API_CALLS["n"],
+                provisional=bool(VERD.provisional.any()) if len(VERD) else False)
+
+
+@app.post("/api/search")
+def search(req: SearchReq):
+    if not req.q.strip():
+        raise HTTPException(400, "Type something to search for.")
+    t0 = time.time()
+    try:
+        v, cached = embed_query(req.q)
+    except Exception as e:  # API closed or unreachable
+        raise HTTPException(503, f"This search isn't cached and the embedding API is unavailable ({str(e)[:80]}).")
+    t1 = time.time()
+    s = E @ v
+    m = np.ones(len(s), bool)
+    if req.lang:
+        m &= LANG == req.lang
+    if req.role:
+        m &= ROLE == req.role
+    if req.source:
+        m &= SRC == req.source
+    s = np.where(m, s, -9)
+    top = np.argpartition(-s, req.k)[:req.k]
+    top = top[np.argsort(-s[top])]
+    t2 = time.time()
+    words = [w for w in re.findall(r"\w+", req.q.lower()) if len(w) > 1]
+    kw = int(np.fromiter((all(w in t for w in words) for t in LOWER), bool, len(LOWER)).sum()) if words else 0
+    res = [dict(line_id=int(i), call_id=CALLID[i], lang=LANG[i], role=ROLE[i], source=SRC[i], score=round(float(s[i]), 3),
+                text=TEXT[i], context=ctx(int(i)), verdicts=VERD_BY_LINE.get(int(i), [])) for i in top]
+    langs = pd.Series([r["lang"] for r in res]).value_counts().to_dict()
+    return dict(q=req.q, cached=cached, embed_ms=round((t1 - t0) * 1000, 1), search_ms=round((t2 - t1) * 1000, 1),
+                searched=int(m.sum()), keyword_hits=kw, result_languages=langs, results=res)
+
+
+@app.get("/api/rules")
+def rules():
+    out = []
+    for rid, r in RULES.items():
+        g = VERD[VERD.rule == rid]
+        out.append(dict(rule_id=rid, title=r["title"], reference=r["reference"], verified=r.get("verified", False),
+                        plain_meaning=r["plain_meaning"], granularity=r["granularity"],
+                        flag=int((g.band == "FLAG").sum()), unsure=int((g.band == "UNSURE").sum()),
+                        flag_calls=int(g[g.band == "FLAG"].call_id.nunique()),
+                        by_lang={k: int(v) for k, v in pd.Series(LANG[g.line_id.to_numpy()]).value_counts().items()} if len(g) else {},
+                        n_examples=sum(1 for e in r.get("breach_examples", [])),
+                        examples_pending=sum(1 for e in r.get("breach_examples", []) if e["status"] != "approved")))
+    return out
+
+
+@app.get("/api/rule/{rid}")
+def rule(rid: str, band: str | None = None, limit: int = 50):
+    g = VERD[VERD.rule == rid]
+    if band:
+        g = g[g.band == band]
+    g = g.sort_values("score", ascending=False).head(limit)
+    return [dict(call_id=r.call_id, line_id=int(r.line_id), band=r.band, score=round(float(r.score), 3), lang=LANG[int(r.line_id)],
+                 text=TEXT[int(r.line_id)], context=ctx(int(r.line_id))) for r in g.itertuples()]
+
+
+@app.get("/api/call/{cid}")
+def call(cid: str):
+    if cid not in CALL_START:
+        raise HTTPException(404, "No call with that ID.")
+    lo = CALL_START[cid]
+    lines = [dict(line_id=j, role=ROLE[j], text=TEXT[j], verdicts=VERD_BY_LINE.get(j, [])) for j in range(lo, lo + CALL_LEN[cid])]
+    meta = LINES.iloc[lo][["lang", "source", "scenario", "sector", "call_type", "script"]].to_dict()
+    bands = [v["band"] for l in lines for v in l["verdicts"]]
+    verdict = "FLAG" if "FLAG" in bands else "UNSURE" if "UNSURE" in bands else "CLEAR"
+    return dict(call_id=cid, verdict=verdict, meta={k: (None if pd.isna(v) else v) for k, v in meta.items()}, lines=lines)
+
+
+class AuditReq(BaseModel):
+    title: str = "New rule"
+    examples: list[str]
+    role: str | None = None
+    lang: str | None = None
+    k: int = 40
+
+
+@app.post("/api/audit")
+def audit(req: AuditReq):
+    """Audit every past line against a new rule given only 1-6 example lines. No re-reading of calls."""
+    ex = [e for e in req.examples if e.strip()][:6]
+    if not ex:
+        raise HTTPException(400, "Give at least one example line.")
+    t0 = time.time()
+    try:
+        P, cached = embed_docs(ex)
+    except Exception as e:
+        raise HTTPException(503, f"These examples aren't cached and the embedding API is unavailable ({str(e)[:80]}).")
+    t1 = time.time()
+    s = (E @ P.T).max(1) - NB
+    if len(P) > 1:   # absolute floor from how strongly the examples match each other
+        G = P @ P.T
+        loo = [float(np.delete(G[h], h).max() - np.partition(E[NEG_POOL] @ P[h], -10)[-10:].mean()) for h in range(len(P))]
+        floor = 0.5 * float(np.median(loo))
+    else:
+        floor = 0.15
+    hi = max(float(np.quantile(s[CAL_POOL], 0.9995)), floor)
+    mid = max(float(np.quantile(s[CAL_POOL], 0.995)), 0.5 * floor)
+    m = np.ones(len(s), bool)
+    if req.role:
+        m &= ROLE == req.role
+    if req.lang:
+        m &= LANG == req.lang
+    sm = np.where(m, s, -9)
+    top = np.argpartition(-sm, req.k)[:req.k]
+    top = top[np.argsort(-sm[top])]
+    t2 = time.time()
+    fl, un = (sm > hi), (sm > mid) & (sm <= hi)
+    by_lang = {}
+    for band, mask in (("FLAG", fl), ("UNSURE", un)):
+        for lg, n in pd.Series(CALLID[mask]).groupby(LANG[mask]).nunique().items():
+            by_lang.setdefault(lg, {"FLAG": 0, "UNSURE": 0})[band] = int(n)
+    res = [dict(line_id=int(i), call_id=CALLID[i], lang=LANG[i], role=ROLE[i], score=round(float(sm[i]), 3),
+                band="FLAG" if sm[i] > hi else "UNSURE" if sm[i] > mid else "BELOW", text=TEXT[i], context=ctx(int(i))) for i in top]
+    out = dict(title=req.title, examples=ex, cached=cached, embed_ms=round((t1 - t0) * 1000, 1), score_ms=round((t2 - t1) * 1000, 1),
+               lines_scanned=int(m.sum()), calls_scanned=int(len(set(CALLID[m]))) if req.role or req.lang else len(CALL_START),
+               flag_lines=int(fl.sum()), unsure_lines=int(un.sum()), flag_calls=int(len(set(CALLID[fl]))),
+               unsure_calls=int(len(set(CALLID[un]))), by_lang=by_lang, thresholds=dict(flag=round(hi, 3), unsure=round(mid, 3)),
+               model_tokens=int(sum(len(e) for e in ex) / 2.5) if not cached else 0, results=res)
+    try:
+        hist = json.loads(AUDITS.read_text())
+    except Exception:
+        hist = []
+    hist = [h for h in hist if h["examples"] != ex][-19:] + [dict(title=req.title, examples=ex, t=time.strftime("%Y-%m-%d %H:%M"),
+                                                               flag_calls=out["flag_calls"], unsure_calls=out["unsure_calls"])]
+    AUDITS.write_text(json.dumps(hist, ensure_ascii=False))
+    return out
+
+
+@app.get("/api/audits")
+def audits():
+    try:
+        return json.loads(AUDITS.read_text())[::-1]
+    except Exception:
+        return []
+
+
+@app.get("/api/overview")
+def overview():
+    cv = VERD.groupby("call_id").band.agg(lambda b: "FLAG" if (b == "FLAG").any() else "UNSURE")
+    n_calls = len(CALL_START)
+    matrix = []
+    if len(VERD):
+        g = VERD.assign(lang=LANG[VERD.line_id.to_numpy()]).groupby(["rule", "lang", "band"]).call_id.nunique()
+        matrix = [dict(rule=r, lang=l, band=b, calls=int(n)) for (r, l, b), n in g.items()]
+    def csv(p):
+        p = C / p
+        return [{k: (None if isinstance(v, float) and v != v else v) for k, v in r.items()} for r in pd.read_csv(p).round(3).to_dict("records")] if p.exists() else []
+    early = pd.read_csv(C / "icfd_6k/early.csv").groupby("target_false_alarm").mean(numeric_only=True).round(3).reset_index().to_dict("records") \
+        if (C / "icfd_6k/early.csv").exists() else []
+    return dict(calls=n_calls, lines=len(LINES), languages=int(LINES.lang.nunique()),
+                lang_calls={k: int(v) for k, v in LINES.groupby("lang").call_id.nunique().items()},
+                flag_calls=int((cv == "FLAG").sum()), unsure_calls=int((cv == "UNSURE").sum()),
+                clear_calls=int(n_calls - len(cv)), tokens_per_call=round(TOK_PER_LINE * len(LINES) / n_calls, 1),
+                tokens_per_line=TOK_PER_LINE, matrix=matrix, provisional=bool(VERD.provisional.any()) if len(VERD) else False,
+                early=early, learning=csv("icfd_6k/learning_curve_K20.csv"), qa=csv("qa_labels/results.csv"))
+
+
+@app.get("/api/demo_calls")
+def demo_calls():
+    # curated: clear balance read-outs with no ID check, and bots claiming to be a named person when asked who they are
+    pick = ["te_00769", "hi_00119", "hi_00698", "ta_01253", "gu_00125", "kn_01109"]
+    out = []
+    for cid in pick:
+        g = VERD[VERD.call_id == cid].sort_values("score", ascending=False)
+        if len(g):
+            r = g.iloc[0]
+            out.append(dict(call_id=cid, rule=r.rule, band=r.band, lang=LANG[int(r.line_id)]))
+    return out
+
+
+@app.get("/api/eval")
+def evaluation():
+    def csv(p):
+        p = C / p
+        return [{k: (None if isinstance(v, float) and v != v else v) for k, v in r.items()} for r in pd.read_csv(p).round(3).to_dict("records")] if p.exists() else []
+    return dict(icfd_external=csv("icfd_ext/results.csv"), granularity=csv("icfd_sub/results.csv"),
+                fabric=csv("fabric_results.csv"), planted=csv("bank_planted_provisional.csv"))
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="127.0.0.1", port=8765, log_level="warning")

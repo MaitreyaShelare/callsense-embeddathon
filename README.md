@@ -1,0 +1,113 @@
+# CallSense
+
+**Judge every call for the price of a search.** CallSense checks bank voice-bot calls for rule breaches in 12 Indian languages and Hinglish, using **Param 2 Embedding as the only AI model**. It points at the exact line and rule, and sends only the unclear calls to a person or to the bank's existing LLM judge.
+
+> Draft, 17 Dec 2026, 03:00. Numbers marked *provisional* use breach examples that the team has not yet approved.
+
+## The problem
+
+Banks and NBFCs run voice bots for loan reminders, collections and KYC in many Indian languages. Compliance teams must show that these calls follow the RBI's recovery rules (RBI/2026-27/223, paragraphs 454Y and 454Z) and AI-disclosure guidance. Today the usual tool is an **LLM as a judge**: an LLM reads every call against the rules. That costs money on every call and again on every new rule, so most teams check only a sample.
+
+## What CallSense does
+
+1. **Embeds every line once** with Param 2 Embedding (180k lines, 18,869 calls, 12 languages).
+2. **Judges each rule from a few examples.** A rule is a plain-language description plus 2 to 4 breach and clean example lines. Each line is compared with them, and plain code handles order, times and counts (for example, "was there an identity check before the balance was read out?"). No training and no re-reading of calls are needed.
+3. **Gives three bands.** CLEAR (no LLM needed), FLAG (exact line plus rule as evidence), and UNSURE (send to a person or the bank's LLM judge).
+4. **Lets an officer search by meaning** in any language or script. "aap robot ho ya insaan?" finds a Telugu caller asking "you're a voice assistant, right?". Results come with the speaker and the surrounding lines, beside a plain keyword search for comparison.
+
+## Results
+
+### Can embeddings replace the LLM judge? (ICFD-31k, a published fraud-call benchmark)
+
+| Judge | Training | ICFD test split F1 |
+|---|---|---|
+| Gemma-2, zero-shot LLM judge (published) | none | 35.8 |
+| RoBERTa, fine-tuned (published) | 21k calls | 99.6 |
+| **CallSense, embedding kNN** | **none** (6,000 labelled calls as examples) | **97.9** |
+| **CallSense on 5 fraud types it never saw** (cross-domain split) | none | **92.5** (recall 0.88) |
+
+On a harder, balanced test where the fraud *scenarios* are new (6,000 train calls, scenario held out, 3 folds):
+
+| Target accuracy | Calls decided without an LLM | Accuracy on those calls | Frauds missed |
+|---|---|---|---|
+| 90% | 80% | 91% | 5% |
+| 95% | 50% | 95% | 3% |
+| 98% | 31% | 98% | 1% |
+
+### Beyond ICFD: everyday call-QA questions (bharat-voice, verbalyze)
+
+The labels are the datasets' own; we didn't produce them. The judge is the same no-training kNN. The comparison is a plain keyword (character n-gram) kNN. Scores are macro-F1, because the classes are skewed. Source: `src/qa_labels_eval.py`.
+
+| Question | Dataset | Test | Param 2 | Keyword |
+|---|---|---|---|---|
+| Was the caller handed to a human? (last 3 lines) | bharat-voice | random | **0.92** | 0.82* |
+| same | bharat-voice | Telugu script → romanised | **0.84** | 0.61* |
+| Conversation style (8 kinds) | verbalyze | language never seen | **0.73** | 0.38 |
+| Did the bot reply in the wrong language? | verbalyze | language never seen | **0.86** | 0.63 |
+| Conversation style | verbalyze | random | 0.78 | **0.87** |
+| How did the call end? (5 outcomes) | bharat-voice | random | 0.45 | — |
+| Was the caller upset? | bharat-voice | random | 0.68 | 0.71 |
+
+\*Keyword scores here use the whole call.
+
+**Replaceability depends on the question.**
+- Questions answered by a specific line or the end of the call work. For "handed to a human", 99% of calls are decided at 98% accuracy.
+- Whole-call judgements (outcome, emotion) still need a person or an LLM.
+- Within one language, plain keywords are as good as embeddings on this templated synthetic text. Param 2 pulls ahead when the language or script changes, which is the normal case in India.
+
+### What was too costly before, and is cheap now
+
+- **Audit every past call against a new rule in about 0.15 s.** A new RBI circular or internal rule is described with 2 to 4 example lines in any language. CallSense embeds those few lines (one model call) and scores all 180k stored lines with one matrix multiply. An LLM judge has to re-read every call for every rule change. *Example:* three English, Hindi and Hinglish lines for "caller asks for a human" find Assamese, Telugu, Hindi, Kannada and Malayalam callers asking for a person.
+- **Judge live calls line by line.** Each spoken line costs one ~55-token embedding plus a dot product. On ICFD fraud scenarios the judge never saw (`src/icfd_early.py`, scored causally, 3 folds), **79% of frauds raise an alert mid-call at a 12% false-alarm rate, a median 11 s after the fraud begins** (59 s into a 112 s call). At 6% false alarms, 60% are caught, 19 s after onset. The published fine-tuned RoBERTa streaming model detects at a median of about 30 s.
+- **Check every call, not a sample.** About 525 embedding tokens per call, paid once. The dashboard's cost page compares tokens and compute with an LLM judge, using assumptions you can edit.
+
+### Which unit of text should an embedding judge read?
+
+On fraud scenarios it never saw, **judging single lines beats judging whole calls by 16 F1 points** (0.83 against 0.67): one bad line is averaged away in a whole-call vector. Adding context (an exchange or a 3-turn window) helps on familiar scenarios and slightly hurts on new ones. Combining line, exchange and window scores gives the best result (AUC 0.927). Speaker labels and agent-only lines don't help.
+
+### Other findings
+
+- **Example library size:** about 150 to 300 labelled calls give most of the benefit; the curve flattens after about 1,500.
+- **Rule text with no examples** separates calls with AUC 0.77; combined with examples it helps on new scenarios.
+- **A classification instruction** ("Classify whether this line … is part of a fraud or scam attempt") gives a small, consistent gain (AUC +0.01).
+- **Across languages (FABRIC):** a finance question in any of 6 languages, Hinglish included, finds the same question in any other language 100% of the time, and its English answer 93 to 95% of the time (top 5: 99.5 to 100%).
+- **Bank rules (provisional):** a breach line planted into real calls is separated from clean calls with AUC 0.996 to 1.0 using 2 to 4 examples per rule. This is inflated, because one author wrote all the examples.
+
+### Known limits
+
+- **Negation and denial:** the model barely separates "I am a real person" from "I am an AI assistant" (cosine gap about 0.04), so AI-disclosure breaches always go to UNSURE.
+- **Numbers and topic:** lines about the same topic but legitimate (a real fee, a real identity check, an amount on a bill) are the main source of false alarms.
+- **Identity checks:** similarity can't tell real verification from generic banking help, so CallSense uses a contrast of strong identity steps (date of birth, OTP) and tool-call records.
+- **Data:** the call datasets are synthetic. They contain natural identity-check and AI-disclosure issues, but no collection threats, so those rules are tested with team-written lines.
+
+## Every model call the product makes
+
+| Where | Endpoint | Input | When |
+|---|---|---|---|
+| `src/param2.py` (the only client) | `POST /v1/embeddings` | text lines, no instruction | once per line, at ingestion |
+| same | `POST /v1/embeddings` | search query, with `instruction: "Retrieve text based on user query."` | once per new search; cached in `cache/query_cache.json` |
+| same | `POST /v1/embeddings` | rule texts and example lines (bank judge, and the dashboard's New rule audit) | when a rule is added or changed; audit examples are cached in `cache/query_cache.json` |
+
+Nothing else: no LLM, no other embedding model, no re-ranker (`/v1/rerank` and `/v1/score` are never called), no speech-to-text, no translation. Every call is logged to `cache/model_calls.log`.
+
+## Data and credits
+
+| Dataset | Licence | Use |
+|---|---|---|
+| [verbalyze-dialogues](https://huggingface.co/datasets/ansh-rohilla/verbalyze-dialogues) | MIT | Main call corpus, 16,370 calls in 12 languages (synthetic; never presented as real customer data) |
+| [bharat-voice-conversations](https://huggingface.co/datasets/lokeshe09/bharat-voice-conversations) | CC BY 4.0 | 2,500 Telugu calls in Telugu script and romanised; compliant behaviour and tool-call records |
+| [ICFD-31k](https://huggingface.co/datasets/rishia2220/icfd-31k) (Ahuja, Prateek, Singh, IJCAI-ECAI 2026) | Defensive research and education only; no commercial use without the authors' permission | Benchmark for the judge |
+| [FABRIC](https://huggingface.co/datasets/agenticclass/fabric) (Panuganti) | CC BY 4.0 | Cross-lingual test |
+| RBI/2026-27/223 | Public | Rule text (paragraphs 454Y, 454Z) |
+
+**Team-written lines:** the breach and clean examples in `rules/bank_rules.json` are written by the team and marked `source: team-written`. They are reported separately from dataset lines. Draft lines were prepared with an AI coding tool and reviewed by the team.
+
+## Run it
+
+```bash
+python app/server.py          # http://localhost:8765
+```
+
+Restart safely with `app/restart.sh` (uses a pid file). Dashboard views: Overview, Live monitor, Review queue, New rule audit, Search, Rule library, Benchmarks, Cost and ROI.
+
+Pipeline: `src/build_lines.py` → `src/embed_all.py` → `src/bank_judge.py`. Experiments: `src/icfd_granularity.py`, `src/judge_eval.py`, `src/icfd_external.py`, `src/fabric_eval.py`, `src/bank_planted.py`.

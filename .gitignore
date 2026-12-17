@@ -1,0 +1,14 @@
+# secrets
+.env
+.env.*
+!.env.example
+# large or licensed data (download with the hf CLI; see README)
+datasets/
+cache/
+reference/
+rules/candidates/
+__pycache__/
+*.npy
+*.parquet
+node_modules/
+.wrangler/

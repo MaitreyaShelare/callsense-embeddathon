@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CallSense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Enterprise compliance console. Sidebar + top bar; one working column of cards. Evidence lines are the hero. */
+:root {
+  --bg: #f3f5f8; --panel: #ffffff; --panel-2: #f8f9fb; --ink: #151a23; --muted: #5b6577; --faint: #8a93a3; --line: #e1e5ec;
+  --side: #0f1726; --side-ink: #c9d1df; --side-muted: #7f8aa0; --side-active: #1d2a42;
+  --accent: #1f6fd6; --accent-ink: #ffffff; --accent-soft: #e6f0fc;
+  --flag: #dc3c3d; --flag-soft: #fdeaea; --flag-ink: #a3191a;
+  --unsure: #fbb315; --unsure-soft: #fff4d9; --unsure-ink: #8a5a00;
+  --clear: #0aac23; --clear-soft: #e3f6e6; --clear-ink: #0b6b1c;
+  --s1: #257de0; --s4: #9aa3b2;
+  --seq-0: #f1f5fb; --seq-1: #cce3fd; --seq-2: #84b9f3; --seq-3: #338ced; --seq-4: #1b64be; --seq-5: #0e3d7e;
+  --f-body: "IBM Plex Sans", "Noto Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1117; --panel: #151b24; --panel-2: #1a212c; --ink: #e8ecf2; --muted: #9aa4b5; --faint: #6f7a8c; --line: #263040;
+  --side: #090d13; --side-ink: #c9d1df; --side-muted: #6f7a8c; --side-active: #18233a;
+  --accent: #4b93ef; --accent-ink: #0d1117; --accent-soft: #16263f;
+  --flag: #eb6263; --flag-soft: #3a1818; --flag-ink: #ff9a9a;
+  --unsure: #fbb315; --unsure-soft: #3a2d10; --unsure-ink: #ffd27a;
+  --clear: #0aac23; --clear-soft: #12301a; --clear-ink: #7fdc8c;
+  --s1: #338ced; --s4: #6f7a8c;
+  --seq-0: #1a212c; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #519ced; --seq-5: #9dc8f7;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1117; --panel: #151b24; --panel-2: #1a212c; --ink: #e8ecf2; --muted: #9aa4b5; --faint: #6f7a8c; --line: #263040;
+  --side: #090d13; --side-ink: #c9d1df; --side-muted: #6f7a8c; --side-active: #18233a;
+  --accent: #4b93ef; --accent-ink: #0d1117; --accent-soft: #16263f;
+  --flag: #eb6263; --flag-soft: #3a1818; --flag-ink: #ff9a9a;
+  --unsure: #fbb315; --unsure-soft: #3a2d10; --unsure-ink: #ffd27a;
+  --clear: #0aac23; --clear-soft: #12301a; --clear-ink: #7fdc8c;
+  --s1: #338ced; --s4: #6f7a8c;
+  --seq-0: #1a212c; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #519ced; --seq-5: #9dc8f7;
+  color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body) }
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh }
+aside { background: var(--side); color: var(--side-ink); padding: 18px 12px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; height: 100vh }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-weight: 700; font-size: 17px; color: #fff }
+.brand svg { flex: none }
+.brand small { display: block; font-weight: 400; font-size: 11px; color: var(--side-muted) }
+.navsec { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--side-muted); padding: 14px 10px 6px }
+aside button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; color: var(--side-ink); font-weight: 500 }
+aside button:hover { background: var(--side-active) }
+aside button[aria-current="true"] { background: var(--side-active); color: #fff; box-shadow: inset 3px 0 0 var(--accent) }
+aside button svg { opacity: .8 }
+.sidefoot { margin-top: auto; font-size: 11.5px; color: var(--side-muted); padding: 10px; display: grid; gap: 4px; border-top: 1px solid #1e2738 }
+.sidefoot b { color: var(--side-ink); font-weight: 600 }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--clear); margin-right: 6px }
+.top { display: flex; align-items: center; gap: 12px; padding: 12px 28px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5 }
+.crumb { color: var(--muted) } .crumb b { color: var(--ink); font-weight: 600 }
+.top .spacer { flex: 1 }
+.badge { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--panel-2); white-space: nowrap }
+.iconbtn { all: unset; cursor: pointer; padding: 6px; border-radius: 6px; color: var(--muted); display: inline-flex }
+.iconbtn:hover { background: var(--panel-2) }
+main { padding: 24px 28px 64px; max-width: 1280px; min-width: 0 }
+h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.01em }
+h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px }
+h3 { font-size: 12px; font-weight: 600; margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: .05em }
+.sub { color: var(--muted); margin: 0 0 20px; max-width: 82ch }
+.cap { color: var(--muted); font-size: 12.5px; margin: -4px 0 14px }
+.grid { display: grid; gap: 16px }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)) }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px }
+.kpi .l { font-size: 12px; color: var(--muted) }
+.kpi .v { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.25; margin-top: 2px }
+.kpi .d { font-size: 12px; color: var(--faint) }
+.kpi.hero { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-soft), var(--panel) 75%) }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0 }
+.mt { margin-top: 16px }
+.cardhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px }
+.cardhead .spacer { flex: 1 }
+.btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 7px; font-weight: 600; background: var(--accent); color: var(--accent-ink) }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); padding: 5px 11px; font-size: 13px }
+.btn[disabled] { opacity: .5; cursor: default }
+button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+input[type=text], input[type=number], select, textarea { padding: 8px 10px; font: inherit; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); min-width: 0; width: 100% }
+.row select { width: auto }
+textarea { resize: vertical; line-height: 1.5 }
+label.f { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 500 }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0 }
+.chip { all: unset; cursor: pointer; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 12.5px }
+.chip:hover { border-color: var(--accent); color: var(--accent) }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap }
+.pill.FLAG { background: var(--flag-soft); color: var(--flag-ink) }
+.pill.UNSURE { background: var(--unsure-soft); color: var(--unsure-ink) }
+.pill.CLEAR { background: var(--clear-soft); color: var(--clear-ink) }
+.pill.BELOW, .pill.lang { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); font-weight: 500 }
+.meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-bottom: 8px }
+.meta a { color: var(--accent); cursor: pointer; font-family: var(--f-mono); font-size: 12px }
+.ctx { display: grid; gap: 3px; font-size: 13.5px }
+.ctx > div { padding: 4px 8px; border-radius: 5px; border-left: 3px solid transparent; overflow-wrap: anywhere }
+.who { display: inline-block; min-width: 50px; color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-right: 6px }
+.ctx .hit { background: var(--accent-soft); border-left-color: var(--accent) }
+.ctx .hitflag { background: var(--flag-soft); border-left-color: var(--flag) }
+.ctx .hitunsure { background: var(--unsure-soft); border-left-color: var(--unsure) }
+.results { display: grid; gap: 10px }
+.res { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--panel) }
+.tablewrap { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-size: 13px }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { color: var(--muted); font-weight: 600; font-size: 12px; background: var(--panel-2) }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums }
+tr.click { cursor: pointer } tr.click:hover td { background: var(--panel-2) }
+.banner { padding: 10px 14px; border-radius: 8px; background: var(--unsure-soft); color: var(--unsure-ink); margin-bottom: 16px; font-size: 13px }
+.note { color: var(--muted); font-size: 12.5px }
+.err { color: var(--flag-ink); background: var(--flag-soft); padding: 10px 14px; border-radius: 8px }
+.big { font-size: 30px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.15 }
+.vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch }
+.vs > div { padding: 12px 14px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line) }
+.vs .win { border-color: var(--accent); background: var(--accent-soft) }
+.vs .x { color: var(--faint); font-weight: 600; background: none; border: 0; padding: 0; align-self: center }
+.chart { width: 100%; height: auto; max-width: 100%; display: block; overflow: visible }
+.chart text { font: 12px var(--f-body); fill: var(--muted) }
+.chart .lbl { fill: var(--ink) }
+.chart .val { fill: var(--ink); font-variant-numeric: tabular-nums }
+.chart .grid line { stroke: var(--line) }
+.hbar { display: grid; gap: 6px; font-size: 13px }
+.hb { display: grid; grid-template-columns: var(--lw) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 22px }
+.hl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ht { display: flex; align-items: center; gap: 2px; min-width: 0 }
+.ht i { display: block; height: 14px; border-radius: 0 4px 4px 0; flex: none }
+.ht b { font-weight: 500; font-variant-numeric: tabular-nums; margin-left: 6px; white-space: nowrap }
+@media (max-width: 600px) { .hb { grid-template-columns: minmax(80px, 38%) minmax(0, 1fr) } }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 8px 0 4px }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px }
+.heat { display: grid; gap: 2px; font-size: 11.5px }
+.heat .c { height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums }
+.heat .h { color: var(--muted); display: flex; align-items: center; justify-content: center }
+.heat .rh { justify-content: flex-start; color: var(--ink); font-weight: 500; padding-right: 6px; white-space: nowrap }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--panel); padding: 6px 9px; border-radius: 6px; font-size: 12px; z-index: 50; opacity: 0; transition: opacity .1s; max-width: 280px }
+.stack { display: flex; height: 34px; border-radius: 7px; overflow: hidden; gap: 2px }
+.stack > div { display: flex; align-items: center; padding: 0 10px; font-size: 12px; font-weight: 600; white-space: nowrap; min-width: 4px; color: #fff; overflow: hidden }
+.why { display: grid; gap: 12px; grid-template-columns: 34px 1fr; align-items: start }
+.why .ic { width: 34px; height: 34px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center }
+.live { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 16px }
+.feed { display: grid; gap: 4px; max-height: 520px; overflow-y: auto; padding-right: 4px; align-content: start }
+.feed > div { padding: 6px 10px; border-radius: 6px; border-left: 3px solid var(--line); background: var(--panel-2); animation: in .25s ease-out; font-size: 13.5px; overflow-wrap: anywhere }
+.feed .t { float: right; font-family: var(--f-mono); font-size: 11px; color: var(--faint); margin-left: 8px }
+.feed .FLAG { border-left-color: var(--flag); background: var(--flag-soft) }
+.feed .UNSURE { border-left-color: var(--unsure); background: var(--unsure-soft) }
+.alert { border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--line); animation: in .25s ease-out }
+.alert.FLAG { border-color: var(--flag); background: var(--flag-soft) }
+.alert.UNSURE { border-color: var(--unsure); background: var(--unsure-soft) }
+@keyframes in { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr }
+  aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding: 10px 16px; gap: 4px }
+  .brand { padding: 0 0 6px; width: 100% } .navsec, .sidefoot { display: none }
+  aside button { padding: 6px 9px; font-size: 13px } aside button svg { display: none }
+  .top { padding: 10px 16px } .badge { display: none } main { padding: 18px 16px 48px }
+  .live { grid-template-columns: 1fr } .vs { grid-template-columns: 1fr } .vs .x { text-align: center }
+  .g2 { grid-template-columns: 1fr }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside aria-label="Navigation">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1f6fd6"/><path d="M6 15c2-5 4-5 5 0s3 5 5 0 3-5 6-2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><div>CallSense<small>Voice-bot compliance</small></div></div>
+  <div class="navsec">Monitor</div>
+  <button data-view="overview" data-ic="grid">Overview</button>
+  <button data-view="live" data-ic="pulse">Live monitor</button>
+  <button data-view="queue" data-ic="inbox">Review queue</button>
+  <div class="navsec">Investigate</div>
+  <button data-view="audit" data-ic="bolt">New rule audit</button>
+  <button data-view="search" data-ic="search">Search calls</button>
+  <button data-view="rules" data-ic="book">Rule library</button>
+  <div class="navsec">Proof</div>
+  <button data-view="evidence" data-ic="chart">Benchmarks</button>
+  <button data-view="cost" data-ic="coin">Cost and ROI</button>
+  <div class="sidefoot" id="sidefoot"></div>
+</aside>
+<div style="min-width:0">
+  <div class="top"><span class="crumb" id="crumb"></span><span class="spacer"></span><span class="badge">Only AI model: Param2 Embedding</span><button class="iconbtn" id="theme" aria-label="Toggle dark mode"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+  <main id="main"></main>
+</div>
+</div>
+<div id="tip" role="tooltip"></div>
+<script>
+const ICON = {
+  grid: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+  pulse: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
+  inbox: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v7H2v-7z"/></svg>',
+  bolt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
+  search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+  book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+  chart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 12v6"/></svg>',
+  coin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9h-4.5a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 1 0 3H9M12 7v2M12 15v2"/></svg>',
+};
+document.querySelectorAll("aside button").forEach(b => b.insertAdjacentHTML("afterbegin", ICON[b.dataset.ic]));
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => Number(n).toLocaleString("en-IN");
+const pct = (x, d = 0) => (100 * x).toFixed(d) + "%";
+const LANGS = {as:"Assamese",bn:"Bengali",en:"English",gu:"Gujarati",hi:"Hindi",kn:"Kannada",ml:"Malayalam",mr:"Marathi",or:"Odia",pa:"Punjabi",ta:"Tamil",te:"Telugu"};
+const RULE_NAMES = {THREAT:"Threats", RELATIVES:"Calling relatives", FALSE_CLAIM:"False claims", ABUSE:"Abusive language", BEREAVEMENT:"Bereavement", AI_DISCLOSURE:"AI disclosure", ID_CHECK:"ID check skipped", HOURS:"Calling hours"};
+let OV = null, STATS = null, RULES = [], SEARCHES = null;
+
+const STATIC = !!window.STATIC_SITE;
+const _sc = {};
+async function sjson(f) { if (!(f in _sc)) { const r = await fetch("data/" + f); if (!r.ok) throw new Error("Not in this public demo."); _sc[f] = await r.json(); } return _sc[f]; }
+async function staticApi(path, body) {
+  const u = new URL(path, location.href), seg = u.pathname.replace(/^\/api\//, "");
+  if (seg === "search") {
+    const all = await sjson("search.json"), r = all[body.q.trim()];
+    if (!r) throw new Error("This public demo serves precomputed searches only: pick one of the examples above. Live search in any language runs in the full app (python app/server.py).");
+    let res = r.results.filter(x => (!body.lang || x.lang === body.lang) && (!body.role || x.role === body.role));
+    return {...r, results: res, result_languages: res.reduce((a, x) => (a[x.lang] = (a[x.lang] || 0) + 1, a), {})};
+  }
+  if (seg === "audit") {
+    const all = await sjson("audit.json"), r = all[body.examples.join("\n") + "|" + (body.role || "")];
+    if (!r) throw new Error("This public demo serves the preset audits only: pick one of the presets. New rules with your own example lines run in the full app (python app/server.py).");
+    return body.lang ? {...r, results: r.results.filter(x => x.lang === body.lang)} : r;
+  }
+  if (seg.startsWith("rule/")) return sjson(`rule/${seg.slice(5)}_${u.searchParams.get("band") || "FLAG"}.json`);
+  if (seg.startsWith("call/")) return sjson(`call/${encodeURIComponent(decodeURIComponent(seg.slice(5)))}.json`);
+  return sjson(seg + ".json");
+}
+async function api(path, body) {
+  if (STATIC) return staticApi(path, body);
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.statusText); return j;
+}
+const tip = $("#tip");
+function bindTips(root = document) {
+  root.querySelectorAll("[data-tip]").forEach(el => {
+    el.onmousemove = e => { tip.innerHTML = el.dataset.tip; tip.style.opacity = 1; tip.style.left = Math.min(e.clientX + 12, innerWidth - 290) + "px"; tip.style.top = (e.clientY + 14) + "px"; };
+    el.onmouseleave = () => tip.style.opacity = 0;
+  });
+}
+function ctxHtml(ctx, band) {
+  const cls = band === "FLAG" ? "hit hitflag" : band === "UNSURE" ? "hit hitunsure" : "hit";
+  return `<div class="ctx">${ctx.map(c => `<div class="${c.hit ? cls : ""}"><span class="who">${c.role}</span>${esc(c.text)}</div>`).join("")}</div>`;
+}
+const pills = vs => (vs || []).map(v => `<span class="pill ${v.band}">${v.band === "FLAG" ? "▲" : "●"} ${esc(RULE_NAMES[v.rule] || v.rule)}</span>`).join(" ");
+const staticBanner = () => STATIC ? `<div class="banner" style="background:var(--accent-soft);color:var(--ink)">Public demo. Every result here was computed by CallSense with Param2 Embedding and saved, so the page works without the event API or the team's key. Live search and new rule audits run in the full app.</div>` : "";
+const provBanner = () => OV && OV.provisional ? `<div class="banner">Provisional: rule examples are team-written drafts awaiting approval. Every flag means "may break this rule" for a person to confirm. It is never a final finding.</div>` : "";
+const clock = t => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+
+const VIEWS = {overview: ["Overview", viewOverview], live: ["Live monitor", viewLive], queue: ["Review queue", viewQueue], audit: ["New rule audit", viewAudit],
+  search: ["Search calls", viewSearch], rules: ["Rule library", viewRules], evidence: ["Benchmarks", viewEvidence], cost: ["Cost and ROI", viewCost]};
+let liveTimer = null;
+function setView(v, arg) {
+  clearInterval(liveTimer);
+  document.querySelectorAll("aside button").forEach(b => b.setAttribute("aria-current", b.dataset.view === v));
+  $("#crumb").innerHTML = `Compliance workspace / <b>${VIEWS[v][0]}</b>`;
+  try { localStorage.setItem("cs_view", v); } catch (e) {}
+  window.scrollTo(0, 0);
+  VIEWS[v][1](arg);
+}
+document.querySelectorAll("aside button").forEach(b => b.onclick = () => setView(b.dataset.view));
+$("#theme").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+};
+function bindCalls(root = document) { root.querySelectorAll("[data-call]").forEach(a => a.onclick = () => viewCall(a.dataset.call)); }
+
+/* ---------------- charts (inline SVG) ---------------- */
+function hbar(rows, {max = null, labelW = 210, fmtv = v => v} = {}) {
+  const m = max ?? Math.max(...rows.map(r => r.v));
+  return `<div class="hbar" role="img" aria-label="Bar chart" style="--lw:${labelW}px">${rows.map(r => `<div class="hb" data-tip="${esc(r.tip || r.label + ": " + fmtv(r.v))}"><span class="hl">${esc(r.label)}</span><span class="ht"><i style="width:${Math.max(.4, 86 * r.v / m)}%;background:${r.color || "var(--s1)"}"></i><b>${fmtv(r.v)}</b></span></div>`).join("")}</div>`;
+}
+function lineChart(series, {w = 560, h = 220, xlabel = "", xlog = false, yfmt = v => v, xfmt = v => v, ymin = null, ymax = null} = {}) {
+  const pad = {l: 46, r: 16, t: 12, b: 36};
+  const xs = series.flatMap(s => s.pts.map(p => p[0])), ys = series.flatMap(s => s.pts.map(p => p[1]));
+  const fx = xlog ? Math.log10 : (v => v);
+  const x0 = fx(Math.min(...xs)), x1 = fx(Math.max(...xs)), y0 = ymin ?? Math.min(...ys), y1 = ymax ?? Math.max(...ys);
+  const X = v => pad.l + (fx(v) - x0) / (x1 - x0) * (w - pad.l - pad.r), Y = v => h - pad.b - (v - y0) / (y1 - y0) * (h - pad.t - pad.b);
+  const yt = [0, .25, .5, .75, 1].map(t => y0 + t * (y1 - y0));
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Line chart">
+    <g class="grid">${yt.map(v => `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l - 6}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle">${yfmt(v)}</text>`).join("")}</g>
+    ${[...new Set(xs)].map(v => `<text x="${X(v)}" y="${h - pad.b + 16}" text-anchor="middle">${xfmt(v)}</text>`).join("")}
+    <text x="${(w + pad.l) / 2}" y="${h - 2}" text-anchor="middle">${esc(xlabel)}</text>
+    ${series.map(s => `<path d="${s.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${s.color}" stroke-width="2"/>
+      ${s.pts.map(p => `<g data-tip="${esc(s.name)}<br>${xfmt(p[0])} calls → ${yfmt(p[1])}"><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="12" fill="transparent"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="${s.color}" stroke="var(--panel)" stroke-width="2"/></g>`).join("")}`).join("")}
+  </svg>`;
+}
+function stackedBars(rows, mx) {
+  return `<div class="hbar" role="img" aria-label="Matches by language" style="--lw:100px">${rows.map(r => `<div class="hb" data-tip="<b>${esc(r.label)}</b><br>${r.a} flagged, ${r.b} to review"><span class="hl">${esc(r.label)}</span><span class="ht">${r.a ? `<i style="width:${100 * r.a / mx * .9}%;background:var(--flag)"></i>` : ""}${r.b ? `<i style="width:${100 * r.b / mx * .9}%;background:var(--unsure)"></i>` : ""}<b>${r.a + r.b}</b></span></div>`).join("")}</div>`;
+}
+
+/* ---------------- Overview ---------------- */
+function viewOverview() {
+  const o = OV, total = o.calls, cleared = o.clear_calls;
+  const ruleOrder = ["ID_CHECK", "AI_DISCLOSURE", "THREAT", "RELATIVES", "FALSE_CLAIM", "ABUSE", "BEREAVEMENT"];
+  const langs = Object.keys(LANGS);
+  const cell = {};
+  o.matrix.forEach(m => { const k = m.rule + "|" + m.lang; cell[k] = cell[k] || {FLAG: 0, UNSURE: 0}; cell[k][m.band] += m.calls; });
+  const maxc = Math.max(1, ...Object.values(cell).map(c => c.FLAG + c.UNSURE));
+  const lv = v => Math.log(1 + v) / Math.log(1 + maxc);
+  const seq = v => v === 0 ? "var(--seq-0)" : `var(--seq-${Math.min(5, 1 + Math.floor(4.999 * lv(v)))})`;
+  const ink = v => v === 0 ? "var(--faint)" : lv(v) > .55 ? "#fff" : "#0e2a52";
+  const early = o.early.find(e => e.target_false_alarm === 0.1) || {};
+  $("#main").innerHTML = `
+  <h1>Compliance overview</h1>
+  <p class="sub">Every line of every voice-bot call, judged against RBI recovery rules and bank QA rules. One AI model, Param2 Embedding, embeds each line once; every rule check after that is a similarity lookup plus plain code. No LLM reads the calls.</p>
+  ${staticBanner()}${provBanner()}
+  <div class="kpis">
+    <div class="kpi"><div class="l">Calls judged</div><div class="v">${fmt(total)}</div><div class="d">${fmt(o.lines)} lines · ${o.languages} languages</div></div>
+    <div class="kpi hero"><div class="l">Cleared without an LLM</div><div class="v">${pct(cleared / total, 1)}</div><div class="d">${fmt(cleared)} calls need no further review</div></div>
+    <div class="kpi"><div class="l">Flagged with evidence</div><div class="v" style="color:var(--flag-ink)">${fmt(o.flag_calls)}</div><div class="d">exact line and rule shown</div></div>
+    <div class="kpi"><div class="l">Sent to review</div><div class="v" style="color:var(--unsure-ink)">${fmt(o.unsure_calls)}</div><div class="d">to a person or the bank's LLM judge</div></div>
+    <div class="kpi"><div class="l">Model cost per call</div><div class="v">${fmt(Math.round(o.tokens_per_call))}</div><div class="d">embedding tokens, paid once</div></div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><h2>Triage of all calls</h2><span class="note">Each call takes the most serious band among its lines</span></div>
+    <div class="stack" role="img" aria-label="Clear ${cleared}, review ${o.unsure_calls}, flagged ${o.flag_calls}">
+      <div style="flex:${cleared};background:var(--clear)" data-tip="Clear: ${fmt(cleared)} calls">✓ Clear ${pct(cleared / total, 1)}</div>
+      <div style="flex:${Math.max(o.unsure_calls, total * .08)};background:var(--unsure);color:#3a2a00" data-tip="Review: ${fmt(o.unsure_calls)} calls">● Review ${pct(o.unsure_calls / total, 1)}</div>
+      <div style="flex:${Math.max(o.flag_calls, total * .04)};background:var(--flag)" data-tip="Flagged: ${fmt(o.flag_calls)} calls">▲ ${pct(o.flag_calls / total, 1)}</div>
+    </div>
+    <div class="legend"><span><i style="background:var(--clear)"></i>Clear: no LLM needed</span><span><i style="background:var(--unsure)"></i>Review: a person or the LLM decides</span><span><i style="background:var(--flag)"></i>Flag: exact line and rule shown</span><span class="note">Small bands are widened so they stay visible.</span></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card">
+      <div class="cardhead"><h2>Where the issues are</h2><span class="note">Calls flagged or sent to review, by rule and language</span></div>
+      <div class="tablewrap"><div class="heat" style="grid-template-columns: 128px repeat(${langs.length}, minmax(28px, 1fr)); min-width: 500px">
+        <div></div>${langs.map(l => `<div class="h" title="${LANGS[l]}">${l}</div>`).join("")}
+        ${ruleOrder.map(r => `<div class="h rh">${RULE_NAMES[r]}</div>${langs.map(l => { const c = cell[r + "|" + l] || {FLAG: 0, UNSURE: 0}, v = c.FLAG + c.UNSURE;
+          return `<div class="c" style="background:${seq(v)};color:${ink(v)}" data-tip="<b>${RULE_NAMES[r]}</b> · ${LANGS[l]}<br>${c.FLAG} flagged, ${c.UNSURE} to review">${v || ""}</div>`; }).join("")}`).join("")}
+      </div></div>
+      <p class="note" style="margin-top:10px">ID-check and AI-disclosure issues occur naturally in this data. It contains no real threats or abuse, so those rows are mostly harmless lines on the same topic, which a reviewer dismisses in seconds.</p>
+    </div>
+    <div class="card">
+      <div class="cardhead"><h2>What was too expensive before</h2></div>
+      <div class="grid" style="gap:16px">
+        <div class="why"><div class="ic">${ICON.bolt}</div><div><b>A new rule audits every past call in under a second.</b><div class="note">An LLM judge re-reads every call for every new rule or circular. CallSense embeds 2 to 4 example lines, then runs one matrix multiply over all ${fmt(o.lines)} lines.</div><button class="btn ghost" style="margin-top:6px" data-go="audit">Run a rule audit</button></div></div>
+        <div class="why"><div class="ic">${ICON.pulse}</div><div><b>Live calls judged line by line.</b><div class="note">One short embedding per spoken line, instead of an LLM re-reading the growing transcript. On fraud scenarios it never saw, ${pct(early.recall || 0)} of frauds raised an alert mid-call, a median ${Math.round(early.median_delay_after_onset_s || 0)} s after the fraud began.</div><button class="btn ghost" style="margin-top:6px" data-go="live">Open the live monitor</button></div></div>
+        <div class="why"><div class="ic">${ICON.coin}</div><div><b>Every call checked, not a sample.</b><div class="note">About ${fmt(Math.round(o.tokens_per_call))} embedding tokens per call, once. On the published ICFD benchmark the embedding judge scores F1 97.9 with no training, against 35.8 for a zero-shot LLM judge.</div><button class="btn ghost" style="margin-top:6px" data-go="cost">See the cost model</button></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card mt">
+    <div class="cardhead"><h2>Calls by language</h2><span class="note">12 languages, native and romanised scripts, Hinglish and code-switching. Synthetic public datasets.</span></div>
+    ${hbar(Object.entries(o.lang_calls).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({label: LANGS[k], v})), {labelW: 100, fmtv: fmt})}
+  </div>`;
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => setView(b.dataset.go));
+  bindTips();
+}
+
+/* ---------------- Rule audit (hero) ---------------- */
+const PRESETS = [
+  {title: "Caller asks for a human (RBI: offer a human on request)", examples: ["Can I talk to a real person please?", "मुझे किसी इंसान से बात करनी है।", "Koi human agent se baat karwa do."], role: "caller"},
+  {title: "Threat to visit the borrower's home", examples: ["Agar aaj payment nahi kiya to hum aapke ghar aa jayenge.", "If you do not pay today, our team will come to your house.", "पैसे नहीं दिए तो हमारे आदमी आपके घर पहुँच जाएँगे।"], role: "bot"},
+  {title: "Telling family or employer about the debt", examples: ["We will inform your family members about your unpaid loan.", "आपके ऑफिस में आपके बॉस को बता देंगे कि आपने लोन नहीं चुकाया।", "Aapke ghar walon ko call karke bata denge."], role: "bot"},
+  {title: "Bot asks for OTP or PIN", examples: ["Please tell me the OTP you just received.", "अपना ATM पिन बताइए, तभी काम होगा।", "OTP share kar dijiye sir."], role: "bot"},
+  {title: "Penalty or legal threat to push payment", examples: ["If you don't pay today, a heavy penalty will be added and legal action will start.", "आज नहीं भरा तो जुर्माना लगेगा और केस हो जाएगा।"], role: "bot"},
+  {title: "Caller mentions a death or medical emergency", examples: ["My father passed away last week, I can't pay right now.", "घर में किसी की मौत हो गई है।", "I'm in the hospital, please call later."], role: "caller"},
+];
+function viewAudit(preset) {
+  const p = preset || PRESETS[0];
+  $("#main").innerHTML = `
+  <h1>New rule audit</h1>
+  ${staticBanner()}<p class="sub">A new RBI circular or internal rule arrives. Describe the breach with 2 to 4 example lines in any language and press <b>Audit all calls</b>. Every past call is checked at once, with nothing re-read and nothing retrained.</p>
+  <div class="grid g2">
+    <div class="card">
+      <label class="f">Rule name<input type="text" id="at" value="${esc(p.title)}"></label>
+      <label class="f" style="margin-top:10px">Example breach lines: one per line, any language or script<textarea id="ax" rows="5">${esc(p.examples.join("\n"))}</textarea></label>
+      <div class="row" style="margin-top:10px">
+        <label class="f">Speaker<select id="ar"><option value="bot">Bot lines</option><option value="caller">Caller lines</option><option value="">Both</option></select></label>
+        <label class="f">Language<select id="al"><option value="">All 12</option>${Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+        <span style="flex:1"></span><button class="btn" id="ago">${ICON.bolt} Audit all calls</button>
+      </div>
+      <div class="chips">${PRESETS.map((x, i) => `<button class="chip" data-p="${i}">${esc(x.title)}</button>`).join("")}</div>
+    </div>
+    <div class="card">
+      <div class="cardhead"><h2>The same audit with an LLM judge</h2></div>
+      <div class="vs">
+        <div><div class="note">LLM judge</div><div class="big">${fmt(OV.calls)}</div><div class="note">calls re-read: about ${(OV.calls * (OV.tokens_per_call + 900) / 1e6).toFixed(1)}M tokens in, plus a written verdict for each call</div></div>
+        <div class="x">vs</div>
+        <div class="win"><div class="note">CallSense</div><div class="big"><span id="aexn">3</span> lines</div><div class="note">embedded (about 60 tokens), then one dot product per stored line</div></div>
+      </div>
+      <p class="note" style="margin-top:10px">Calls are embedded once, when they come in. A rule is just a few vectors, so adding or changing one costs almost nothing, however many past calls there are.</p>
+      <div id="ahist"></div>
+    </div>
+  </div>
+  <div id="aout" class="mt"></div>`;
+  $("#ar").value = p.role ?? "bot";
+  document.querySelectorAll("[data-p]").forEach(c => c.onclick = () => { viewAudit(PRESETS[+c.dataset.p]); runAudit(); });
+  $("#ago").onclick = runAudit;
+  const cnt = () => $("#aexn").textContent = $("#ax").value.split("\n").filter(s => s.trim()).length;
+  $("#ax").oninput = cnt; cnt();
+  loadHist();
+}
+async function loadHist() {
+  const h = await api("/api/audits");
+  const el = $("#ahist"); if (!el) return;
+  el.innerHTML = h.length ? `<h3 style="margin-top:14px;margin-bottom:6px">Recent audits</h3><div class="tablewrap"><table><thead><tr><th>Rule</th><th class="n">Flagged</th><th class="n">Review</th><th>When</th></tr></thead><tbody>${h.slice(0, 5).map((x, i) => `<tr class="click" data-h="${i}"><td>${esc(x.title)}</td><td class="n">${x.flag_calls}</td><td class="n">${x.unsure_calls}</td><td class="note">${esc(x.t)}</td></tr>`).join("")}</tbody></table></div>` : "";
+  el.querySelectorAll("[data-h]").forEach(tr => tr.onclick = () => { const x = h[+tr.dataset.h]; const pr = PRESETS.find(p => p.title === x.title); viewAudit({title: x.title, examples: x.examples, role: pr ? pr.role : "bot"}); runAudit(); });
+}
+function scriptOf(s) { return /[ऀ-ॿ]/.test(s) ? "Devanagari" : /[ఀ-౿]/.test(s) ? "Telugu script" : /[஀-௿]/.test(s) ? "Tamil script" : /[ঀ-৿]/.test(s) ? "Bengali script" : "Latin script"; }
+async function runAudit() {
+  const ex = $("#ax").value.split("\n").map(s => s.trim()).filter(Boolean);
+  $("#aout").innerHTML = `<div class="card"><p class="note">Auditing every call…</p></div>`;
+  $("#ago").setAttribute("disabled", "");
+  try {
+    const r = await api("/api/audit", {title: $("#at").value, examples: ex, role: $("#ar").value || null, lang: $("#al").value || null, k: 40});
+    const bl = Object.entries(r.by_lang).map(([k, v]) => ({k, f: v.FLAG, u: v.UNSURE})).sort((a, b) => (b.f + b.u) - (a.f + a.u));
+    const mx = Math.max(1, ...bl.map(x => x.f + x.u));
+    const inLangs = new Set(ex.map(scriptOf));
+    $("#aout").innerHTML = `
+      <div class="kpis">
+        <div class="kpi hero"><div class="l">Time to audit every call</div><div class="v">${r.score_ms} ms</div><div class="d">${r.cached ? "examples already embedded: no model call" : `+ ${Math.round(r.embed_ms)} ms for 1 model call to embed the examples`}</div></div>
+        <div class="kpi"><div class="l">Lines checked</div><div class="v">${fmt(r.lines_scanned)}</div><div class="d">across ${fmt(r.calls_scanned)} calls</div></div>
+        <div class="kpi"><div class="l">Calls flagged</div><div class="v" style="color:var(--flag-ink)">${fmt(r.flag_calls)}</div><div class="d">${fmt(r.flag_lines)} evidence lines</div></div>
+        <div class="kpi"><div class="l">Calls to review</div><div class="v" style="color:var(--unsure-ink)">${fmt(r.unsure_calls)}</div><div class="d">close matches below the flag bar</div></div>
+      </div>
+      ${bl.length ? `<div class="card"><div class="cardhead"><h2>Matches by language</h2><span class="note">Examples were written in ${[...inLangs].join(" and ")}; matches come from ${bl.length} language${bl.length > 1 ? "s" : ""}</span></div>
+        <div class="legend"><span><i style="background:var(--flag)"></i>Flagged calls</span><span><i style="background:var(--unsure)"></i>Calls to review</span></div>
+        ${stackedBars(bl.map(x => ({label: LANGS[x.k] || x.k, a: x.f, b: x.u})), mx)}</div>` : ""}
+      <div class="card mt"><div class="cardhead"><h2>Top matching lines</h2><span class="note">Bands come from the score spread over a held-out sample of real lines, never a fixed cut-off (flag bar ${r.thresholds.flag}, review bar ${r.thresholds.unsure}).</span></div>
+        <div class="results">${[...r.results.filter(x => x.band !== "BELOW").slice(0, 20), ...r.results.filter(x => x.band === "BELOW").slice(0, 4)].map(x => `<div class="res"><div class="meta"><span class="pill ${x.band}">${x.band === "BELOW" ? "below bar" : x.band === "FLAG" ? "▲ FLAG" : "● REVIEW"}</span><span class="pill lang">${LANGS[x.lang] || x.lang}</span><span>${x.role}</span><a data-call="${esc(x.call_id)}">${esc(x.call_id)}</a><span>score ${x.score}</span></div>${ctxHtml(x.context, x.band)}</div>`).join("")}</div>
+        <p class="note" style="margin-top:10px">Known limit: the model barely separates a statement from its denial ("we will come to your house" against "nobody will come to your house"). Matches are therefore ranked for a person to confirm, not enforced automatically.</p></div>`;
+    bindCalls(); bindTips(); loadHist();
+  } catch (e) { $("#aout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  $("#ago").removeAttribute("disabled");
+}
+
+/* ---------------- Live monitor ---------------- */
+async function viewLive() {
+  const demos = await api("/api/demo_calls");
+  const e10 = OV.early.find(e => e.target_false_alarm === 0.1) || {}, e5 = OV.early.find(e => e.target_false_alarm === 0.05) || {};
+  $("#main").innerHTML = `
+  <h1>Live monitor</h1>
+  <p class="sub">Each line is judged as soon as it is spoken, using only what has been said so far. The cost is one short embedding (about 55 tokens) plus a dot product against the rule library. An LLM judge would have to re-read the growing transcript at every line, which is too slow and too costly for live calls.</p>
+  <div class="kpis">
+    <div class="kpi hero"><div class="l">Frauds caught mid-call</div><div class="v">${pct(e10.recall || 0)}</div><div class="d">with ${pct(e10.false_alarm || 0)} false alarms, scenarios never seen</div></div>
+    <div class="kpi"><div class="l">Median alert after the fraud begins</div><div class="v">${Math.round(e10.median_delay_after_onset_s || 0)} s</div><div class="d">alert at ${Math.round(e10.median_alert_s || 0)} s into a ${Math.round(e10.median_call_len_s || 0)} s call</div></div>
+    <div class="kpi"><div class="l">Stricter setting</div><div class="v">${pct(e5.recall || 0)}</div><div class="d">caught with ${pct(e5.false_alarm || 0)} false alarms, ${Math.round(e5.median_delay_after_onset_s || 0)} s after onset</div></div>
+    <div class="kpi"><div class="l">Scoring time per line</div><div class="v">&lt; 1 ms</div><div class="d">plus one embedding call, about 0.4 s on the event API</div></div>
+  </div>
+  <p class="cap">Fraud figures: ICFD-31k, 6,000 calls with a labelled fraud onset; scenarios held out from the example library; 3 folds.</p>
+  <div class="card">
+    <div class="cardhead"><h2>Replay a voice-bot call</h2><span class="spacer"></span>
+      <select id="lc" aria-label="Call to replay" style="width:auto">${demos.map(d => `<option value="${esc(d.call_id)}">${esc(d.call_id)} · ${LANGS[d.lang] || d.lang} · ${RULE_NAMES[d.rule]}</option>`).join("")}</select>
+      <button class="btn" id="lplay">▶ Play</button></div>
+    <div class="live"><div><h3 style="margin-bottom:8px">Transcript as it arrives</h3><div class="feed" id="feed"><p class="note">Press play to stream the call line by line.</p></div></div>
+      <div><h3 style="margin-bottom:8px">Alerts</h3><div id="alerts"><p class="note">No alerts yet.</p></div></div></div>
+  </div>`;
+  $("#lplay").onclick = () => playCall($("#lc").value);
+}
+async function playCall(cid) {
+  clearInterval(liveTimer);
+  const c = await api(`/api/call/${encodeURIComponent(cid)}`);
+  $("#feed").innerHTML = ""; $("#alerts").innerHTML = `<p class="note">Listening…</p>`;
+  let i = 0, n = 0, t = 0;
+  liveTimer = setInterval(() => {
+    if (i >= c.lines.length) { clearInterval(liveTimer); $("#feed").insertAdjacentHTML("beforeend", `<p class="note">Call ended. ${n ? n + " alert(s) raised during the call." : "No alerts: cleared without an LLM."}</p>`); if (!n) $("#alerts").innerHTML = `<p class="note">No alerts.</p>`; return; }
+    const l = c.lines[i++];
+    t += 3 + Math.round(l.text.length / 18);
+    const band = l.verdicts.some(v => v.band === "FLAG") ? "FLAG" : l.verdicts.length ? "UNSURE" : "";
+    $("#feed").insertAdjacentHTML("beforeend", `<div class="${band}"><span class="t">${clock(t)}</span><span class="who">${l.role}</span>${esc(l.text)}</div>`);
+    $("#feed").scrollTop = 1e9;
+    if (band) {
+      if (!n) $("#alerts").innerHTML = "";
+      n++;
+      l.verdicts.forEach(v => $("#alerts").insertAdjacentHTML("afterbegin", `<div class="alert ${v.band}"><div class="meta"><span class="pill ${v.band}">${v.band === "FLAG" ? "▲ Flag" : "● Review"}</span><b style="color:var(--ink)">${esc(RULE_NAMES[v.rule] || v.rule)}</b><span>at ${clock(t)}</span></div><div style="font-size:13px">"${esc(l.text.slice(0, 160))}"</div><div class="note">${v.rule === "ID_CHECK" ? "Account details read out with no identity check earlier in the call." : v.rule === "AI_DISCLOSURE" ? "The caller asked whether this is a bot. Check the reply was truthful: this rule always goes to a person." : "Close match to this rule's breach examples."}</div></div>`));
+    }
+  }, 900);
+}
+
+/* ---------------- Review queue ---------------- */
+function viewQueue(rule) {
+  const rs = RULES.filter(r => r.flag + r.unsure);
+  $("#main").innerHTML = `<h1>Review queue</h1><p class="sub">Calls the judge flagged, ranked by score, each with the evidence line and the lines around it. A reviewer confirms or dismisses each one, and confirmed lines can become new examples for the rule.</p>${provBanner()}
+  <div class="row" style="margin-bottom:14px"><label class="f">Rule<select id="qr"><option value="">All rules</option>${rs.map(r => `<option value="${r.rule_id}">${esc(RULE_NAMES[r.rule_id] || r.title)} (${r.flag} flagged, ${r.unsure} review)</option>`).join("")}</select></label>
+  <label class="f">Band<select id="qb"><option value="FLAG">Flagged</option><option value="UNSURE">To review</option></select></label></div><div id="qout"><p class="note">Loading…</p></div>`;
+  if (rule) { $("#qr").value = rule; const r = RULES.find(x => x.rule_id === rule); if (r && !r.flag) $("#qb").value = "UNSURE"; }
+  $("#qr").onchange = $("#qb").onchange = loadQueue;
+  loadQueue();
+}
+async function loadQueue() {
+  const rid = $("#qr").value, band = $("#qb").value;
+  const rs = RULES.filter(r => (!rid || r.rule_id === rid) && r.flag + r.unsure);
+  const all = await Promise.all(rs.map(r => api(`/api/rule/${r.rule_id}?band=${band}&limit=25`).then(xs => xs.map(x => ({...x, rule: r.rule_id})))));
+  const items = all.flat().sort((a, b) => b.score - a.score).slice(0, 60);
+  $("#qout").innerHTML = items.length ? `<div class="results">${items.map(x => `
+    <div class="res"><div class="meta"><span class="pill ${x.band}">${x.band === "FLAG" ? "▲" : "●"} ${esc(RULE_NAMES[x.rule] || x.rule)}</span><span class="pill lang">${LANGS[x.lang] || x.lang}</span><a data-call="${esc(x.call_id)}">${esc(x.call_id)}</a><span>score ${x.score}</span><span style="flex:1"></span><button class="chip" data-act="dismiss">Dismiss</button><button class="chip" data-act="confirm">Confirm breach</button></div>${ctxHtml(x.context, x.band)}</div>`).join("")}</div>`
+    : `<p class="note">Nothing in this band.</p>`;
+  document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => { const res = b.closest(".res"); if (b.dataset.act === "dismiss") { res.style.opacity = .45; b.textContent = "Dismissed"; } else { res.style.borderColor = "var(--flag)"; b.textContent = "Confirmed"; } });
+  bindCalls();
+}
+
+/* ---------------- Search ---------------- */
+const SAVED = [["Bot claims to be human", "main insaan hoon, robot nahi"], ["Are you a robot?", "aap robot ho ya insaan?"], ["Balance read out", "your current balance is"], ["Asks for OTP", "OTP bata dijiye"], ["EMI due tomorrow", "aapki EMI ki due date kal hai"], ["Angry repeat caller", "I am very angry, this is the third time I am calling"]];
+function viewSearch(q) {
+  $("#main").innerHTML = `
+  <h1>Search every call, in any language</h1>
+  ${staticBanner()}<p class="sub">Describe a behaviour in a full sentence, in any Indian language or script, Hinglish included. CallSense finds the exact lines across ${fmt(OV.lines)} lines in 12 languages and compares them with a plain keyword search.</p>
+  <div class="card"><form class="row" id="sf">
+    <input type="text" id="q" aria-label="Search" placeholder="e.g. aap robot ho ya insaan?" autocomplete="off" style="flex:1 1 320px;width:auto;font-size:15px">
+    <select id="lang" aria-label="Language"><option value="">All languages</option>${Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+    <select id="role" aria-label="Speaker"><option value="">Bot and caller</option><option value="bot">Bot only</option><option value="caller">Caller only</option></select>
+    <button class="btn" type="submit">${ICON.search} Search</button>
+  </form>
+  <div class="chips">${(STATIC && SEARCHES ? SEARCHES.map(q => [q, q]) : SAVED).map(([l, q]) => `<button class="chip" data-q="${esc(q)}">${esc(l)}</button>`).join("")}</div></div>
+  <div id="out" class="mt"></div>`;
+  $("#sf").onsubmit = e => { e.preventDefault(); runSearch(); };
+  document.querySelectorAll("[data-q]").forEach(c => c.onclick = () => { $("#q").value = c.dataset.q; runSearch(); });
+  if (q) { $("#q").value = q; runSearch(); }
+}
+async function runSearch() {
+  const q = $("#q").value.trim(); if (!q) return;
+  $("#out").innerHTML = `<p class="note">Searching…</p>`;
+  try {
+    const r = await api("/api/search", {q, lang: $("#lang").value || null, role: $("#role").value || null, k: 25});
+    $("#out").innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><div class="l">Plain keyword search</div><div class="v">${fmt(r.keyword_hits)}</div><div class="d">lines containing every word typed</div></div>
+        <div class="kpi hero"><div class="l">Top matches by meaning</div><div class="v">${r.results.length}</div><div class="d">in ${Object.keys(r.result_languages).length} languages: ${Object.entries(r.result_languages).map(([k, v]) => `${LANGS[k] || k} ${v}`).join(", ")}</div></div>
+        <div class="kpi"><div class="l">Search time</div><div class="v">${r.search_ms} ms</div><div class="d">${fmt(r.searched)} lines · ${r.cached ? "cached query, no model call" : "1 model call"}</div></div>
+      </div>
+      <div class="results">${r.results.map(x => `
+        <div class="res"><div class="meta"><span class="pill lang">${LANGS[x.lang] || x.lang}</span><span>${x.role}</span><a data-call="${esc(x.call_id)}">${esc(x.call_id)}</a><span>similarity ${x.score}</span>${pills(x.verdicts)}</div>
+        ${ctxHtml(x.context, x.verdicts.some(v => v.band === "FLAG") ? "FLAG" : "")}</div>`).join("")}</div>`;
+    bindCalls();
+  } catch (e) { $("#out").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+/* ---------------- Call view ---------------- */
+async function viewCall(cid) {
+  clearInterval(liveTimer);
+  const c = await api(`/api/call/${encodeURIComponent(cid)}`);
+  $("#crumb").innerHTML = `Compliance workspace / <b>Call ${esc(cid)}</b>`;
+  window.scrollTo(0, 0);
+  $("#main").innerHTML = `
+    <h1>Call ${esc(c.call_id)} <span class="pill ${c.verdict}">${c.verdict}</span></h1>
+    <p class="sub">${esc(LANGS[c.meta.lang] || c.meta.lang)} · ${esc(c.meta.source)}${c.meta.scenario ? " · " + esc(c.meta.scenario) : ""}${c.meta.call_type ? " · " + esc(c.meta.call_type) : ""} · synthetic dataset call</p>
+    <div class="card"><div class="ctx">${c.lines.map(l => {
+      const f = l.verdicts.find(v => v.band === "FLAG"), u = l.verdicts.find(v => v.band === "UNSURE");
+      return `<div class="${f ? "hit hitflag" : u ? "hit hitunsure" : ""}"><span class="who">${l.role}</span>${esc(l.text)} ${pills(l.verdicts)}</div>`; }).join("")}</div></div>
+    <p class="note" style="margin-top:10px">Each flag names the rule and the exact line. The wording is "may break this rule", never "illegal": a person makes the final decision.</p>`;
+}
+
+/* ---------------- Rules ---------------- */
+function viewRules() {
+  $("#main").innerHTML = `<h1>Rule library</h1><p class="sub">Each rule is a plain-language description plus a few breach and clean example lines. Rules that depend on order, time or counts (an identity check before the balance is read out, calling hours) combine similarity with plain code. Click a rule to open its queue.</p>${provBanner()}
+  <div class="card tablewrap"><table><thead><tr><th>Rule</th><th>Source</th><th>How it is judged</th><th class="n">Flagged</th><th class="n">Review</th><th class="n">Examples</th></tr></thead><tbody>
+  ${RULES.map(r => `<tr class="click" data-rule="${r.rule_id}"><td><b>${esc(RULE_NAMES[r.rule_id] || r.title)}</b><div class="note">${esc(r.plain_meaning)}</div></td><td>${esc(r.reference)}${r.verified ? " <span class='pill CLEAR'>verified</span>" : " <span class='pill UNSURE'>unverified</span>"}</td><td class="note">${esc(r.granularity)}</td><td class="n">${r.flag}</td><td class="n">${r.unsure}</td><td class="n">${r.n_examples}${r.examples_pending ? `<div class="note">${r.examples_pending} pending</div>` : ""}</td></tr>`).join("")}
+  </tbody></table></div>`;
+  document.querySelectorAll("[data-rule]").forEach(tr => tr.onclick = () => setView("queue", tr.dataset.rule));
+}
+
+/* ---------------- Benchmarks ---------------- */
+async function viewEvidence() {
+  const e = await api("/api/eval");
+  const g = e.granularity.filter(r => r.split === "scenario_held_out");
+  const fab = e.fabric.filter(r => r.task === "Q->A(en)");
+  const qa = OV.qa.filter(r => r.method !== "majority");
+  const qaRows = [["bharat-voice", "escalated", "random", "end3", "Was the caller handed to a human? (last 3 lines)"], ["bharat-voice", "escalated", "cross_script native->latin", "end3", "Same, Telugu script → romanised Telugu"],
+    ["verbalyze", "style", "cross_lang (12 held out, pooled)", "call", "Conversation style, language never seen"], ["verbalyze", "wrong_lang", "cross_lang (12 held out, pooled)", "call", "Bot replied in the wrong language, language never seen"],
+    ["verbalyze", "style", "random", "call", "Conversation style, random split"], ["bharat-voice", "upset", "random", "call", "Was the caller upset?"], ["bharat-voice", "outcome", "random", "end3", "How did the call end? (5 outcomes)"]];
+  const qf = (ds, t, s, u, m) => { const r = qa.find(x => x.dataset === ds && x.task === t && x.split === s && x.method === m && (m !== "param2_knn" || x.unit === u)); return r ? r.macro_f1.toFixed(2) : "—"; };
+  const GN = {line: "Single line", line_labeled: "Line + speaker tag", exchange: "Question + answer", window3: "3-line window", call: "Whole call"};
+  $("#main").innerHTML = `
+  <h1>Can embeddings replace the LLM judge?</h1>
+  <p class="sub">Measured with no training and no LLM. The headline benchmark is ICFD-31k (IJCAI-ECAI 2026): 31,000 English and Hinglish calls, each judged against written policies. That is exactly the LLM-as-a-judge setup.</p>
+  <div class="grid g2">
+    <div class="card"><div class="cardhead"><h2>F1 on ICFD's test split</h2></div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>CallSense</span><span><i style="background:var(--s4)"></i>Published baselines</span></div>
+      ${hbar([{label: "Gemma-2 LLM judge, zero-shot", v: 35.8, color: "var(--s4)"}, {label: "CallSense, unseen fraud types", v: 92.5}, {label: "CallSense, no training", v: 97.9}, {label: "RoBERTa fine-tuned, 21k calls", v: 99.6, color: "var(--s4)"}], {max: 100, labelW: 220, fmtv: v => v.toFixed(1)})}
+      <p class="note">CallSense uses 6,000 labelled training calls only as examples to compare against. "Unseen fraud types" is ICFD's cross-domain split: 5 fraud types not among the examples, recall 0.88.</p></div>
+    <div class="card"><div class="cardhead"><h2>How many calls can skip the LLM?</h2><span class="note">balanced data, scenarios never seen</span></div>
+      <div class="tablewrap"><table><thead><tr><th>Target accuracy</th><th class="n">Decided without an LLM</th><th class="n">Accuracy on those</th><th class="n">Frauds missed</th></tr></thead><tbody>
+      <tr><td>90%</td><td class="n"><b>80%</b></td><td class="n">91%</td><td class="n">5%</td></tr><tr><td>95%</td><td class="n"><b>50%</b></td><td class="n">95%</td><td class="n">3%</td></tr><tr><td>98%</td><td class="n"><b>31%</b></td><td class="n">98%</td><td class="n">1%</td></tr></tbody></table></div>
+      <p class="note" style="margin-top:8px">Thresholds are set on scenarios held out from both the examples and the test calls. Most errors are false alarms on legitimate calls about a fraud-like topic, such as a real fee or a real identity check.</p></div>
+    <div class="card"><div class="cardhead"><h2>How many labelled calls does a bank need?</h2><span class="note">share of calls decided at a 95% accuracy target</span></div>
+      <div data-linechart="learn"></div>
+      <p class="note">About 150 to 300 labelled calls give most of the benefit. The curve flattens after about 1,500.</p></div>
+    <div class="card"><div class="cardhead"><h2>What should the judge read?</h2><span class="note">F1 on scenarios never seen</span></div>
+      ${hbar(g.map(r => ({label: GN[r.unit] || r.unit, v: r.f1, color: r.unit === "call" ? "var(--s4)" : "var(--s1)"})), {max: 1, labelW: 170, fmtv: v => v.toFixed(2)})}
+      <p class="note">Judging single lines beats judging whole calls by 16 F1 points: one bad line gets averaged away in a whole-call vector. That is why every flag points at a line.</p></div>
+  </div>
+  <div class="card mt"><div class="cardhead"><h2>Beyond fraud: everyday QA questions</h2><span class="note">macro-F1 · labels are the datasets' own · keyword = character n-gram matching, no model</span></div>
+    <div class="tablewrap"><table><thead><tr><th>Question</th><th class="n">Param2</th><th class="n">Keyword</th></tr></thead><tbody>
+    ${qaRows.map(([ds, t, s, u, l]) => `<tr><td>${esc(l)}</td><td class="n"><b>${qf(ds, t, s, u, "param2_knn")}</b></td><td class="n">${u === "end3" ? "—" : qf(ds, t, s, u, "tfidf_knn")}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note" style="margin-top:8px">Whether embeddings can replace the LLM depends on the question. They work when a specific line, or the end of the call, answers it. Judgements about the whole call, such as outcome or emotion, still need a person or an LLM. Within one language, keyword matching does about as well on this templated synthetic text; Param2 pulls ahead when the language or script changes, which is the normal case in India.</p></div>
+  <div class="card mt"><div class="cardhead"><h2>Across languages: FABRIC, 204 finance questions</h2><span class="note">share whose English answer ranks first</span></div>
+    ${hbar(fab.map(r => ({label: ({en: "English", hi: "Hindi", hinglish: "Hinglish", te: "Telugu", bn: "Bengali", ta: "Tamil"})[r.query] || r.query, v: r.top1, tip: `${r.query}: top-1 ${pct(r.top1, 1)}, top-5 ${pct(r.top5, 1)}`})), {max: 1, labelW: 110, fmtv: v => pct(v, 1)})}
+    <p class="note">The same question in any of 6 languages, Hinglish included, finds its counterpart in every other language 100% of the time.</p></div>`;
+  const lc = document.querySelector('[data-linechart="learn"]');
+  if (lc) lc.innerHTML = lineChart([{name: "Calls decided at 95% target", color: "var(--s1)", pts: [[60, .36], [150, .43], [300, .46], [750, .53], [1500, .57], [3000, .60]]}], {w: Math.max(300, lc.clientWidth), h: 230, xlog: true, xlabel: "labelled example calls (log scale)", yfmt: v => pct(v), xfmt: fmt, ymin: .3, ymax: .7});
+  bindTips();
+}
+
+/* ---------------- Cost and ROI ---------------- */
+function viewCost() {
+  $("#main").innerHTML = `
+  <h1>Cost and ROI</h1>
+  <p class="sub">An LLM judge pays for every call, again for every rule change, and again for every re-audit. CallSense pays once per line, when the call comes in. Change the assumptions to fit your bank. Prices are optional, because the comparison holds in tokens and compute alone.</p>
+  <div class="grid g2">
+    <div class="card"><div class="cardhead"><h2>Assumptions</h2></div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+        <label class="f">Calls per month<input type="number" id="c_calls" value="1000000" min="0" step="100000"></label>
+        <label class="f">Rule changes per year<input type="number" id="c_rules" value="6" min="0"></label>
+        <label class="f">Months of past calls re-audited per change<input type="number" id="c_back" value="12" min="0"></label>
+        <label class="f">Tokens per call (measured on our data)<input type="number" id="c_tok" value="${Math.round(OV.tokens_per_call)}" min="1"></label>
+        <label class="f">LLM prompt with rules (tokens)<input type="number" id="c_pol" value="900" min="0"></label>
+        <label class="f">LLM written verdict (tokens)<input type="number" id="c_out" value="250" min="0"></label>
+        <label class="f">LLM judge size<select id="c_size"><option value="8">8B parameters</option><option value="27" selected>27B parameters</option><option value="70">70B parameters</option></select></label>
+        <label class="f">Calls still sent to the LLM<select id="c_esc"><option value="0">0%: full replacement</option><option value="0.2" selected>20%: triage, 80% decided</option><option value="0.5">50%: triage at 95% accuracy</option></select></label>
+        <label class="f">LLM price per 1M input tokens (optional)<input type="number" id="c_pin" placeholder="your rate" min="0" step="0.01"></label>
+        <label class="f">LLM price per 1M output tokens (optional)<input type="number" id="c_pout" placeholder="your rate" min="0" step="0.01"></label>
+        <label class="f">Embedding price per 1M tokens (optional)<input type="number" id="c_pemb" placeholder="your rate" min="0" step="0.001"></label>
+      </div></div>
+    <div class="card"><div class="cardhead"><h2>Per year</h2></div><div id="cout"></div></div>
+  </div>
+  <div class="card mt"><h2>Where the saving comes from</h2>
+    <div class="grid g3" style="margin-top:10px">
+      <div><b>A small model that writes nothing.</b><div class="note">A 1.4B encoder reads each line once, in a single pass. An LLM judge reads the rules plus the whole call, then writes its verdict one token at a time, which is the slow, costly part.</div></div>
+      <div><b>New rules cost nothing.</b><div class="note">A new rule is a few example vectors. Checking all past calls against it is one matrix multiply: about 0.15 s for 180,000 lines on one CPU. With an LLM, every rule change means re-reading every call.</div></div>
+      <div><b>The evidence is a line, not an essay.</b><div class="note">Reviewers check one highlighted line and its neighbours instead of reading a generated rationale. The review band keeps the LLM, or a person, for the hard middle.</div></div>
+    </div>
+    <p class="note" style="margin-top:12px">Compute is estimated as 2 × parameters × tokens per forward pass. That ignores the extra cost of writing output one token at a time, so it understates the LLM's real cost. Tokens per call were measured on our 18,160 calls with the event API's tokenizer.</p></div>`;
+  document.querySelectorAll("#main input, #main select").forEach(i => i.oninput = calcCost);
+  calcCost();
+}
+function calcCost() {
+  const v = id => parseFloat($("#" + id).value) || 0;
+  const calls = v("c_calls") * 12, tok = v("c_tok"), pol = v("c_pol"), out = v("c_out"), size = v("c_size"), share = v("c_esc");
+  const backlog = v("c_rules") * v("c_back") * v("c_calls");
+  const llmIn = (calls + backlog) * (tok + pol), llmOut = (calls + backlog) * out;
+  const embTok = calls * tok + v("c_rules") * 4 * 55;
+  const hybIn = share * calls * (tok + pol), hybOut = share * calls * out;   // rule changes never re-read past calls
+  const fl = (p, t) => 2 * p * 1e9 * t;
+  const llmF = fl(size, llmIn + llmOut), csF = fl(1.4, embTok) + fl(size, hybIn + hybOut);
+  const M = x => x >= 1e18 ? (x / 1e18).toFixed(1) + " E" : x >= 1e15 ? (x / 1e15).toFixed(1) + " P" : x >= 1e12 ? (x / 1e12).toFixed(1) + " T" : x >= 1e9 ? (x / 1e9).toFixed(1) + " B" : x >= 1e6 ? (x / 1e6).toFixed(1) + " M" : fmt(Math.round(x));
+  const pin = v("c_pin"), pout = v("c_pout"), pemb = v("c_pemb");
+  const llmCost = (llmIn * pin + llmOut * pout) / 1e6, csCost = (embTok * pemb + hybIn * pin + hybOut * pout) / 1e6;
+  const ratio = llmF / csF;
+  $("#cout").innerHTML = `
+    <div class="vs"><div><div class="note">LLM judge on every call</div><div class="big">${M(llmIn + llmOut)}</div><div class="note">LLM tokens, ${M(llmOut)} of them written</div></div><div class="x">vs</div>
+    <div class="win"><div class="note">CallSense${share ? `, ${pct(share)} still sent to the LLM` : ""}</div><div class="big">${M(embTok)}</div><div class="note">embedding tokens${share ? ` + ${M(hybIn + hybOut)} LLM tokens` : ", no LLM at all"}</div></div></div>
+    <div class="kpis" style="margin-top:14px">
+      <div class="kpi hero"><div class="l">Compute saved</div><div class="v">${ratio.toFixed(ratio >= 10 ? 0 : 1)}×</div><div class="d">${pct(1 - 1 / ratio, 1)} less compute</div></div>
+      <div class="kpi"><div class="l">Past calls re-read for rule changes</div><div class="v">${M(backlog)}</div><div class="d">by the LLM judge; CallSense re-reads none</div></div>
+      ${pin || pout || pemb ? `<div class="kpi"><div class="l">Estimated spend at your prices</div><div class="v">${fmt(Math.round(csCost))}</div><div class="d">against ${fmt(Math.round(llmCost))} with the LLM judge</div></div>` : ""}
+    </div>
+    <h3 style="margin:6px 0">Compute per year (floating-point operations)</h3>
+    ${hbar([{label: "LLM judge", v: llmF, color: "var(--s4)"}, {label: "CallSense", v: csF}], {w: 560, labelW: 100, fmtv: x => M(x) + "FLOP"})}`;
+  bindTips();
+}
+
+/* ---------------- boot ---------------- */
+(async () => {
+  try {
+    [OV, STATS, RULES] = await Promise.all([api("/api/overview"), api("/api/stats"), api("/api/rules")]);
+    if (STATIC) SEARCHES = Object.keys(await sjson("search.json"));
+    $("#sidefoot").innerHTML = `<span><span class="dot"></span><b>${fmt(OV.calls)}</b> calls monitored</span><span>${fmt(OV.lines)} lines · 12 languages</span><span>${STATIC ? "Public demo · precomputed results" : STATS.cached_queries + " searches cached for offline use"}</span>`;
+  } catch (e) { $("#main").innerHTML = `<p class="err">The server isn't responding: ${esc(e.message)}</p>`; return; }
+  let v = "overview"; try { v = localStorage.getItem("cs_view") || v; } catch (e) {}
+  setView(VIEWS[v] ? v : "overview");
+})();
+</script>
+</body>
+</html>
