@@ -175,18 +175,23 @@ tr.click { cursor: pointer } tr.click:hover td { background: var(--panel-2) }
 /* ---- layout: floating pill nav on top, single working column ---- */
 .app { display: block; min-height: 100vh }
 aside { position: sticky; top: 12px; z-index: 20; height: auto; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 2px;
-  width: fit-content; max-width: calc(100% - 24px); margin: 12px auto 0; padding: 6px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.18) }
+  width: fit-content; max-width: calc(100% - 24px); margin: 14px auto 0; padding: 6px; border-radius: 999px;
+  background: rgba(13, 12, 10, .88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, .11); box-shadow: 0 12px 32px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .07) }
 aside .brand { padding: 0 14px 0 4px; font-size: 16px }
 aside .brand small { display: none }
 .navsec, .sidefoot { display: none }
-aside button { padding: 7px 13px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--side-muted) }
-aside button:hover { background: rgba(255,255,255,.08); color: var(--side-ink) }
-aside button[aria-current="true"] { background: var(--side-active); color: var(--side-ink); box-shadow: none }
-aside button svg { display: none }
+aside button { height: 32px; padding: 0 14px; border-radius: 999px; font-weight: 500; font-size: 13.5px; color: var(--side-muted); gap: 7px; white-space: nowrap; transition: background .15s ease, color .15s ease }
+aside button:hover { background: rgba(255, 255, 255, .09); color: var(--side-ink) }
+aside button[aria-current="true"] { background: rgba(255, 255, 255, .15); color: #fff; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14) }
+aside button svg { display: block; width: 15px; height: 15px; opacity: .75; flex: none; transition: opacity .15s ease }
+aside button:hover svg, aside button[aria-current="true"] svg { opacity: 1 }
+aside .navbadge { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; margin: 0 2px 0 6px; border-radius: 999px; font-size: 12px; color: rgba(255, 249, 237, .74); background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .09); white-space: nowrap }
+aside .navbadge .dot { margin: 0; width: 7px; height: 7px; flex: none }
 aside .navgap { display: none }
-aside .brand { padding: 0 12px 0 2px; width: auto; flex: none; margin: 0; line-height: 1 }
+aside .brand { cursor: pointer; padding: 0 14px 0 2px; margin-right: 4px; width: auto; flex: none; line-height: 1; border-right: 1px solid rgba(255, 255, 255, .12) }
 aside .brand svg { display: block }
-aside #theme2 { margin-left: 2px; padding: 8px !important; border-radius: 999px } aside #theme2 svg { display: block; opacity: 1 }
+aside #theme2 { margin-left: 2px; width: 32px; height: 32px; box-sizing: border-box; padding: 0 !important; justify-content: center; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .06) } aside #theme2:hover { background: rgba(255, 255, 255, .16) } aside #theme2 svg { display: block; opacity: .95; width: 15px; height: 15px }
 aside .iconbtn { color: var(--side-muted) } aside .iconbtn:hover { background: rgba(255,255,255,.08) }
 .top { position: static; background: transparent; border: 0; max-width: 1240px; margin: 0 auto; padding: 18px 24px 0 }
 .top { display: none }
@@ -231,8 +236,8 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .marquee .track span small { font-family: var(--f-body); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-left: 8px }
 @keyframes scroll { to { transform: translateX(-100%) } }
 /* ---- footer ---- */
-.foot { background: #080808; color: #f4eddf; margin-top: 40px; padding: 40px 24px 40px; overflow: hidden }
-.foot .in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; font-size: 13px }
+.foot { background: #080808; color: #f4eddf; margin-top: 64px; padding: 52px 24px 44px; border-top: 1px solid rgba(244,237,223,.08); overflow: hidden }
+.foot .in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; font-size: 13px }
 .foot h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(244,237,223,.55); font-weight: 600 }
 .foot a { color: #f4eddf } .foot p { margin: 0 0 6px; color: rgba(244,237,223,.8) }
 @media (max-width: 860px) {
@@ -258,10 +263,10 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .panel .btn.alt, .hero .ctas .btn.alt { background: #0d0c0a; color: #fff7e9 }
 .kpi.hero { margin: 0; padding: 16px 18px; text-align: left; border-radius: 18px } .kpi.hero::after { display: none }
 /* ---- product sub-nav ---- */
-.subnav { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 34px 0 0; padding-bottom: 12px }
+.subnav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 30px 0 0; padding-bottom: 14px }
 .subnav .pname { font-family: var(--f-hand); font-weight: 700; font-size: 22px; margin-right: 6px }
-.subnav .tabs { display: flex; gap: 4px; flex-wrap: wrap }
-.subnav .tabs button { all: unset; cursor: pointer; padding: 6px 13px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--muted) }
+.subnav .tabs { display: flex; gap: 2px; flex-wrap: wrap; background: var(--panel-2); border: 1px solid var(--line); padding: 4px; border-radius: 22px }
+.subnav .tabs button { all: unset; cursor: pointer; padding: 5px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--muted); white-space: nowrap; transition: background .15s ease, color .15s ease }
 .subnav .tabs button:hover { color: var(--ink) }
 .subnav .tabs button[aria-current="true"] { background: var(--ink); color: var(--bg) }
 .subnav .tabs button:focus-visible, aside button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px }
@@ -317,24 +322,44 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .turns i.caller { background: var(--ink) } .turns i.hot { background: var(--flag) }
 .panel .ctas { display: flex; gap: 10px; flex-wrap: wrap }
 @media (max-width: 860px) { .panel { padding: 32px 24px; border-radius: 26px } .sec { margin-top: 44px } .nums { margin-top: 36px } }
+@media (max-width: 920px) { aside .navbadge { display: none } }
+@media (max-width: 860px) { aside button[data-view] svg { display: none } aside button[data-view] { height: 32px } }
 @media (max-width: 600px) {
-  aside .brand .wm { display: none } aside .brand { padding: 0 6px 0 0 }
-  aside button[data-view] { padding: 7px 11px; font-size: 13.5px; white-space: nowrap }
+  aside .brand .wm { display: none } aside .brand { padding: 0 8px 0 0; margin-right: 2px }
+  aside button[data-view] { padding: 0 11px; font-size: 13.5px; white-space: nowrap }
 }
-@media (max-width: 380px) { aside #theme2 { display: none } aside button[data-view] { padding: 7px 8px; font-size: 12.5px } aside .brand { padding-right: 2px } }
-@media (max-width: 600px) { .subnav .pname { width: 100% } .subnav .tabs { gap: 0 } .subnav .tabs button { padding: 6px 10px; font-size: 13.5px } }
+@media (max-width: 380px) { aside #theme2 { display: none } aside button[data-view] { padding: 0 8px; font-size: 12.5px } aside .brand { padding-right: 2px } }
+@media (max-width: 600px) { .subnav .pname { width: 100% } .subnav .tabs { gap: 0; padding: 3px } .subnav .tabs button { padding: 5px 9px; font-size: 13px } }
+aside .ls { display: none } @media (max-width: 860px) { aside .lf { display: none } aside .ls { display: inline } }
+.about .lead { margin-top: 26px } .about .lead .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+.about .lead .pline { font-family: var(--f-serif); font-size: clamp(26px, 3vw, 40px); line-height: 1.1; letter-spacing: -.015em; margin: 10px 0 0; max-width: 30ch }
+.about .panel { margin-top: 36px }
+.about .why4 { margin-top: 48px }
+.about .why3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 18px }
+.about .why3 b { display: block; font-family: var(--f-serif); font-weight: 400; font-size: 26px; letter-spacing: -.02em; line-height: 1.05 }
+.about .why3 b i { font-style: normal; color: var(--cobalt); margin-right: 8px }
+.about .why3 span { display: block; color: var(--muted); font-size: 15px; margin-top: 8px; max-width: 34ch }
+.about .explore { display: grid; gap: 2px; margin-top: 6px }
+.about .explore button { all: unset; cursor: pointer; display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line) }
+.prod.dark .explore button { border-top-color: rgba(247, 240, 228, .16) }
+.about .explore button b { font-weight: 600 } .about .explore button span { color: var(--muted); font-size: 14px }
+.prod.dark .explore button span { color: rgba(247, 240, 228, .66) }
+.about .explore button:hover b { color: var(--cobalt) } .prod.dark .explore button:hover b { color: #9fc0ff }
+@media (max-width: 860px) { .about .why3 { grid-template-columns: 1fr } .about .explore button { grid-template-columns: 92px 1fr } }
+@media (max-width: 600px) { .subnav .tabs { display: grid; grid-template-columns: repeat(3, 1fr); width: 100% } .subnav .tabs button { text-align: center } }
 .stackh { font-family: var(--f-hand); font-size: 30px; margin: 56px 0 4px; padding-top: 28px; border-top: 1px solid var(--line) }
 </style>
 </head>
 <body>
 <div class="app">
 <aside aria-label="Navigation">
-  <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1d5fe0"/><path d="M22.1 9.9A8.6 8.6 0 1 0 22.1 22.1" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/><circle cx="23.4" cy="16" r="3.3" fill="#ffb547"/></svg><div class="wm"><b>Call</b>Sense<small>Call intelligence</small></div></div>
+  <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="CallSense home"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1d5fe0"/><path d="M22.1 9.9A8.6 8.6 0 1 0 22.1 22.1" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/><circle cx="23.4" cy="16" r="3.3" fill="#ffb547"/></svg><div class="wm"><b>Call</b>Sense<small>Call intelligence</small></div></div>
   <button data-view="overview" data-ic="grid">Overview</button>
-  <button data-view="queue" data-group="judge" data-ic="inbox">Compliance</button>
-  <button data-view="tryscam" data-group="scam" data-ic="pulse">Scam alert</button>
+  <button data-view="aboutjudge" data-group="judge" data-ic="inbox"><span class="lf">Voice AI compliance</span><span class="ls">Compliance</span></button>
+  <button data-view="aboutscam" data-group="scam" data-ic="pulse"><span class="lf">Scam call alert</span><span class="ls">Scam alert</span></button>
   <span class="navgap"></span>
-  <button class="iconbtn" id="theme2" aria-label="Toggle dark mode" style="padding:7px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <span class="navbadge" title="The only AI model in CallSense"><span class="dot"></span>Param2 Embedding</span>
+  <button class="iconbtn" id="theme2" aria-label="Switch to dark mode"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <div class="sidefoot" id="sidefoot"></div>
 </aside>
 <div style="min-width:0">
@@ -437,6 +462,58 @@ const staticBanner = () => STATIC ? `<div class="banner" style="background:var(-
 const provBanner = () => OV && OV.provisional ? `<div class="banner">Draft rule examples. Every flag is for a person to confirm.</div>` : "";
 const clock = t => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
+// About pages: what each product is, why we built it, who it is for, where it fits (from the README)
+function viewAbout(a) {
+  $("#main").innerHTML = `<div class="about">
+  <div class="lead"><div class="eyebrow">${a.eyebrow}</div><p class="pline">${a.pline}</p></div>
+  <section class="panel"><div class="pn">${a.big}</div><div class="pt">${a.bigLabel}</div>
+    <div class="prow"><p>${a.bigNote}</p><div class="ctas"><button class="btn alt" data-go="${a.tryView}">Try it live</button></div></div></section>
+  <div class="why4">${a.four.map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join("")}</div>
+  <div class="sec"><h2 class="htitle">How it works</h2></div>
+  <div class="why3">${a.how.map(([t, d], i) => `<div><b><i>${i + 1}</i>${t}</b><span>${d}</span></div>`).join("")}</div>
+  <div class="prods">
+    <article class="prod"><div class="eyebrow">In numbers</div>
+      <div class="two">${a.nums.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+      <p class="scope">${a.scope}</p></article>
+    <article class="prod dark"><div class="eyebrow">What you can do here</div>
+      <div class="explore">${a.explore.map(([v, t, d]) => `<button data-go="${v}"><b>${t}</b><span>${d}</span></button>`).join("")}</div></article>
+  </div></div>`;
+  document.querySelectorAll("#main [data-go]").forEach(b => b.onclick = () => setView(b.dataset.go));
+}
+const viewAboutJudge = () => viewAbout({
+  eyebrow: "For banks, NBFCs and call-audit vendors",
+  pline: "Every call your voice bot makes, checked against RBI rules, with the exact line as evidence.",
+  big: "97.9", bigLabel: "F1 with no training",
+  bigNote: "On ICFD-31k, a published call-judging benchmark. The published LLM judge scores 35.8; a model fine-tuned on 21,000 calls scores 99.6.",
+  tryView: "try",
+  four: [["What it is", "A judge for bank voice-bot calls. It flags the line and the RBI rule it may break, and sends only unclear calls to a person or your LLM judge."],
+         ["Why we built it", "Banks check calls with an LLM judge. That costs money on every call and again on every rule change, so most teams check only a sample."],
+         ["Who it's for", "Compliance officers at banks and NBFCs, and call-audit vendors. Customers gain too: no threats, and no account details read out to the wrong person."],
+         ["Where it fits", "Loan reminders, collections and KYC calls, in 12 Indian languages and Hinglish. After every call, and again whenever a rule changes."]],
+  how: [["Embed every line once", "Param2 Embedding turns each line of every call into a vector, once."],
+        ["Describe a rule in a few lines", "Two to four example lines in any language. No training. Plain code checks order, such as an identity check before the balance."],
+        ["Clear, flag or unsure", "Most calls are cleared. Flags come with the line and the rule. Unclear calls go to a person or your LLM judge."]],
+  nums: [[pct(OV.clear_calls / OV.calls, 1), "of calls cleared without an LLM"], ["0.15 s", "to re-audit every past call on a new rule"], ["431×", "less compute than an LLM judge on every call"], ["12", "Indian languages, plus Hinglish"]],
+  scope: "A person confirms every flag. Nothing is generated, so nothing is made up.",
+  explore: [["queue", "Review", "Every flag, with the line that triggered it"], ["audit", "Audit", "Add a rule and re-check every past call"], ["search", "Search", "Find any behaviour, in any language"],
+            ["try", "Try live", "Paste a bot call and watch it checked line by line"], ["evidence", "Results", "Benchmarks, and cost against an LLM judge"]]});
+const viewAboutScam = () => viewAbout({
+  eyebrow: "For everyone with a phone",
+  pline: "A warning while the stranger is still on the line.",
+  big: "81%", bigLabel: "of scams caught during the call",
+  bigNote: "A median 12 s after the scam begins, on fraud scenarios it never saw. A fine-tuned streaming model takes about 30 s.",
+  tryView: "tryscam",
+  four: [["What it is", "A live warning during a call. Each line is scored as it is spoken. When the caller asks for an OTP, money or an app, you are warned."],
+         ["Why we built it", "Phone scams reach people in every Indian language, and most warnings, like a bank SMS, arrive after the money has moved. A warning during the call can stop the payment."],
+         ["Who it's for", "Anyone who gets calls from strangers, especially older people and first-time digital payers."],
+         ["Where it fits", "Inside a phone's dialer, a bank app or a telecom network, reading the transcript they already make. Proven on English and Hinglish."]],
+  how: [["Score each line as it arrives", "Alone and with the two lines before it, against 81,662 labelled lines from 6,000 benchmark calls."],
+        ["Never-ask check", "A caller asking for your OTP, CVV, PIN or card number always raises an alert. Banks never ask for these."],
+        ["Alert, unsure or clear", "Pick how careful it should be. Unsure lines ask you to check before you pay."]],
+  nums: [["81%", "of scams caught mid-call"], ["12 s", "after the scam begins, median"], ["3", "alert levels: careful, balanced, sensitive"], ["93%", "of scams reach at least unsure"]],
+  scope: "Speech-to-text is not part of CallSense: it reads the transcript the phone or network already makes. Other Indian languages are the next thing to test.",
+  explore: [["tryscam", "Try live", "Paste a call or pick an example, and watch the risk rise line by line"], ["scamproof", "Results", "Benchmark calls replayed, and the evidence"]]});
+
 // Two products, few tabs: related pages are stacked on one page (stacked), old names redirect (ALIAS).
 async function stacked(fns) {
   const host = $("#main"); host.innerHTML = "";
@@ -449,11 +526,13 @@ async function stacked(fns) {
   }
 }
 const VIEWS = {overview: ["Overview", viewOverview],
+  aboutjudge: ["About", viewAboutJudge, "judge"],
   queue: ["Review", viewQueue, "judge"], audit: ["Audit", a => stacked([() => viewAudit(a), viewRules]), "judge"], search: ["Search", viewSearch, "judge"],
   try: ["Try live", () => viewTry("judge"), "judge"], evidence: ["Results", () => stacked([viewEvidence, viewCost]), "judge"],
+  aboutscam: ["About", viewAboutScam, "scam"],
   tryscam: ["Try live", () => viewTry("scam"), "scam"], scamproof: ["Results", () => stacked([viewScam, viewScamProof]), "scam"],
   live: ["Replay a call", viewLive, "judge", true]};
-const ALIAS = {rules: "audit", cost: "evidence", scam: "tryscam"};
+const ALIAS = {rules: "audit", cost: "evidence", scam: "aboutscam"};
 const GROUPS = {judge: "Voice AI compliance", scam: "Scam call alert"};
 function subnav(g, v) {
   return `<nav class="subnav" aria-label="${GROUPS[g]}"><span class="pname">${GROUPS[g]}</span><div class="tabs">${Object.entries(VIEWS).filter(([, x]) => x[2] === g)
@@ -475,10 +554,21 @@ function setView(v, arg) {
   });
 }
 document.querySelectorAll("aside button[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+$("#brandHome").onclick = () => setView("overview");
+$("#brandHome").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setView("overview"); } };
+const MOON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const SUN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+function syncThemeIcon() {
+  const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  $("#theme2").innerHTML = dark ? SUN_SVG : MOON_SVG;
+  $("#theme2").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+}
+syncThemeIcon();
 $("#theme2").onclick = () => $("#theme").click();
 $("#theme").onclick = () => {
   const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+  syncThemeIcon();
 };
 function bindCalls(root = document) { root.querySelectorAll("[data-call]").forEach(a => a.onclick = () => viewCall(a.dataset.call)); }
 
@@ -531,7 +621,7 @@ function viewOverview() {
   <section class="hero">
     <div class="statement">Judge every call for the price of a search.</div>
     <p>One Indian embedding model. Two products. No LLM.</p>
-    <div class="ctas"><button class="btn" data-go="queue">For banks</button><button class="btn alt" data-go="scam">For everyone</button></div>
+    <div class="ctas"><button class="btn" data-go="aboutjudge">For banks</button><button class="btn alt" data-go="scam">For everyone</button></div>
     <div class="marquee" aria-hidden="true"><div class="track">${track}</div><div class="track">${track}</div></div>
   </section>
   <section class="panel">
@@ -547,7 +637,7 @@ function viewOverview() {
       <p class="pline">Every bot call checked against RBI rules, with the exact line as evidence.</p>
       <div class="two"><div><b>${pct(o.clear_calls / o.calls, 1)}</b><span>of calls cleared<br>without an LLM</span></div><div><b>0.15 s</b><span>to audit every past<br>call on a new rule</span></div></div>
       <p class="scope">12 Indian languages, Hinglish included. A person confirms every flag.</p>
-      <div class="ctas"><button class="btn" data-go="queue">Open compliance</button><button class="btn ghost" data-go="try">Try it live</button></div>
+      <div class="ctas"><button class="btn" data-go="aboutjudge">Open compliance</button><button class="btn ghost" data-go="try">Try it live</button></div>
     </article>
     <article class="prod dark">
       <div class="eyebrow">For everyone</div>
