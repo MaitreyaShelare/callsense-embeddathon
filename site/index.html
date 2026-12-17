@@ -484,8 +484,8 @@ function viewAbout(a) {
 const viewAboutJudge = () => viewAbout({
   eyebrow: "For banks, NBFCs and call-audit vendors",
   pline: "Every call your voice bot makes, checked against RBI rules, with the exact line as evidence.",
-  big: "97.9", bigLabel: "F1 with no training",
-  bigNote: "On ICFD-31k, a published call-judging benchmark. The published LLM judge scores 35.8; a model fine-tuned on 21,000 calls scores 99.6.",
+  big: "88%", bigLabel: "of unseen fraud types caught, no training",
+  bigNote: "On ICFD-31k's fraud types it never saw, the same as a RoBERTa model fine-tuned on 21,000 calls (88.0%). On a balanced test of new scenarios: F1 0.87, against 0.74 for always answering fraud.",
   tryView: "try",
   four: [["What it is", "A judge for bank voice-bot calls. It flags the line and the RBI rule it may break, and sends only unclear calls to a person or your LLM judge."],
          ["Why we built it", "Banks check calls with an LLM judge. That costs money on every call and again on every rule change, so most teams check only a sample."],
@@ -502,7 +502,7 @@ const viewAboutScam = () => viewAbout({
   eyebrow: "For everyone with a phone",
   pline: "A warning while the stranger is still on the line.",
   big: "81%", bigLabel: "of scams caught during the call",
-  bigNote: "A median 12 s after the scam begins, on fraud scenarios it never saw. A fine-tuned streaming model takes about 30 s.",
+  bigNote: "A median 12 s after the scam begins, on fraud scenarios it never saw, with no training. A streaming model fine-tuned on these fraud types catches more (99.8%) and sooner.",
   tryView: "tryscam",
   four: [["What it is", "A live warning during a call. Each line is scored as it is spoken. When the caller asks for an OTP, money or an app, you are warned."],
          ["Why we built it", "Phone scams reach people in every Indian language, and most warnings, like a bank SMS, arrive after the money has moved. A warning during the call can stop the payment."],
@@ -626,9 +626,9 @@ function viewOverview() {
     <div class="marquee" aria-hidden="true"><div class="track">${track}</div><div class="track">${track}</div></div>
   </section>
   <section class="panel">
-    <div class="pn">97.9</div>
-    <div class="pt">F1 with no training</div>
-    <div class="prow"><p>On ICFD-31k, a published call-judging benchmark, the published LLM judge scores 35.8. A model fine-tuned on 21,000 calls scores 99.6. CallSense trains nothing.</p>
+    <div class="pn">88%</div>
+    <div class="pt">of unseen fraud types caught, no training</div>
+    <div class="prow"><p>On ICFD-31k's fraud types it never saw, CallSense catches 88.1% of scams. A RoBERTa model fine-tuned on 21,000 calls catches 88.0%. CallSense trains nothing.</p>
       <div class="ctas"><button class="btn alt" data-go="scamproof">See the results</button><button class="btn alt" data-go="cost">Cost</button></div></div>
   </section>
   <div class="prods">
@@ -801,7 +801,7 @@ async function viewScam() {
   <p class="sub">Warns the person while a stranger is still on the line.</p>
   <div class="kpis">
     <div class="kpi hero"><div class="l">Scams caught during the call</div><div class="v">${pct(e10.recall || 0)}</div><div class="d">${pct(e10.false_alarm || 0)} false alarms on normal calls</div></div>
-    <div class="kpi"><div class="l">Alert after the scam begins</div><div class="v">${Math.round(e10.median_delay_after_onset_s || 0)} s</div><div class="d">median; a fine-tuned model takes about 30 s</div></div>
+    <div class="kpi"><div class="l">Alert after the scam begins</div><div class="v">${Math.round(e10.median_delay_after_onset_s || 0)} s</div><div class="d">median, about a minute into the call</div></div>
     <div class="kpi"><div class="l">Stricter setting</div><div class="v">${pct(e5.recall || 0)}</div><div class="d">caught with ${pct(e5.false_alarm || 0)} false alarms</div></div>
     <div class="kpi"><div class="l">Cost per spoken line</div><div class="v">~55</div><div class="d">embedding tokens, plus one dot product</div></div>
   </div>
@@ -1046,7 +1046,7 @@ async function viewEvidence() {
   <div class="card mt"><div class="cardhead"><h2>Across languages: FABRIC, 204 finance questions</h2><span class="note">share whose English answer ranks first</span></div>
     ${hbar(fab.map(r => ({label: ({en: "English", hi: "Hindi", hinglish: "Hinglish", te: "Telugu", bn: "Bengali", ta: "Tamil"})[r.query] || r.query, v: r.top1, tip: `${r.query}: top-1 ${pct(r.top1, 1)}, top-5 ${pct(r.top5, 1)}`})), {max: 1, labelW: 110, fmtv: v => pct(v, 1)})}
 </div>`;
-  $("#main").insertAdjacentHTML("beforeend", `<p class="note" style="margin-top:14px">The same judge beats a zero-shot LLM judge on ICFD-31k, 97.9 F1 against 35.8. <a data-go2="scamproof" style="cursor:pointer;text-decoration:underline">See the scam results</a>.</p>`);
+  $("#main").insertAdjacentHTML("beforeend", `<p class="note" style="margin-top:14px">On ICFD-31k the same judge catches as many unseen fraud types as a fine-tuned model, with no training. <a data-go2="scamproof" style="cursor:pointer;text-decoration:underline">See the scam results</a>.</p>`);
   document.querySelectorAll("[data-go2]").forEach(a => a.onclick = () => setView(a.dataset.go2));
   bindTips();
 }
@@ -1058,10 +1058,14 @@ async function viewScamProof() {
   <h1>Can embeddings replace the LLM judge?</h1>
   <p class="sub">ICFD-31k scam calls. No training, no LLM.</p>
   <div class="grid g2">
-    <div class="card"><div class="cardhead"><h2>F1 on ICFD's test split</h2></div>
-      <div class="legend"><span><i style="background:var(--s1)"></i>CallSense</span><span><i style="background:var(--s4)"></i>Published baselines</span></div>
-      ${hbar([{label: "Gemma-2 LLM judge, zero-shot", v: 35.8, color: "var(--s4)"}, {label: "CallSense, unseen fraud types", v: 92.5}, {label: "CallSense, no training", v: 97.9}, {label: "RoBERTa fine-tuned, 21k calls", v: 99.6, color: "var(--s4)"}], {max: 100, labelW: 220, fmtv: v => v.toFixed(1)})}
-      <p class="note">No training: 6,000 labelled calls used as examples.</p></div>
+    <div class="card"><div class="cardhead"><h2>Fraud types never seen: F1</h2><span class="note">ICFD-31k cross-domain split, all published results</span></div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>CallSense, no training</span><span><i style="background:var(--s4)"></i>Published</span><span><i style="background:var(--line)"></i>Always answer fraud</span></div>
+      ${hbar([{label: "Always answer fraud", v: 98.0, color: "var(--faint)"}, {label: "Qwen3 1.7B, zero-shot", v: 98.0, color: "var(--s4)"}, {label: "Gemma 3 1B, zero-shot", v: 96.5, color: "var(--s4)"}, {label: "Llama 3.2 1B, zero-shot", v: 93.9, color: "var(--s4)"}, {label: "RoBERTa, fine-tuned", v: 93.0, color: "var(--s4)"}, {label: "CallSense", v: 92.5}, {label: "Granite 4.0 1B, zero-shot", v: 77.9, color: "var(--s4)"}, {label: "Gemma 1.1 2B, zero-shot", v: 50.3, color: "var(--s4)"}], {max: 100, labelW: 200, fmtv: v => v.toFixed(1)})}
+      <p class="note">96% of these calls are fraud, so answering "fraud" every time scores 98.0: F1 here mostly rewards flagging. Frauds caught: CallSense 88.1%, fine-tuned RoBERTa 88.0%. Sources: the ICFD-31k paper and poster.</p></div>
+    <div class="card"><div class="cardhead"><h2>Balanced test, scenarios never seen</h2><span class="note">300 calls, 59% fraud</span></div>
+      <div class="tablewrap"><table><thead><tr><th>Judge</th><th class="n">F1</th><th class="n">Accuracy</th></tr></thead><tbody>
+      <tr><td><b>CallSense, no training</b></td><td class="n"><b>0.87</b></td><td class="n"><b>0.84</b></td></tr><tr><td>Always answer fraud</td><td class="n">0.74</td><td class="n">0.59</td></tr></tbody></table></div>
+      <p class="note" style="margin-top:8px">ICFD's own test split is 99.5% fraud, where always answering fraud scores F1 99.75 (CallSense 97.9, fine-tuned RoBERTa 99.4), so this balanced test is the one that tells judges apart.</p></div>
     <div class="card"><div class="cardhead"><h2>How many calls can skip the LLM?</h2><span class="note">balanced data, scenarios never seen</span></div>
       <div class="tablewrap"><table><thead><tr><th>Target accuracy</th><th class="n">Decided without an LLM</th><th class="n">Accuracy on those</th><th class="n">Frauds missed</th></tr></thead><tbody>
       <tr><td>90%</td><td class="n"><b>80%</b></td><td class="n">91%</td><td class="n">5%</td></tr><tr><td>95%</td><td class="n"><b>50%</b></td><td class="n">95%</td><td class="n">3%</td></tr><tr><td>98%</td><td class="n"><b>31%</b></td><td class="n">98%</td><td class="n">1%</td></tr></tbody></table></div>

@@ -23,20 +23,29 @@ clear, flag (with the line and rule as evidence) or unsure (sent to a person or 
 
 ## The most important result
 
-On ICFD-31k, a published benchmark of exactly the LLM-as-a-judge task, CallSense scores **97.9 F1 with no training**:
-**62 points above the published LLM judge (Gemma-2 zero-shot, 35.8)** and **within 2 points of a model fine-tuned on
-21,000 calls (RoBERTa, 99.6)**. Source: `evaluation/judge_icfd/published_splits.csv`. Lead with this.
+On fraud types it never saw (ICFD-31k cross-domain split), CallSense catches **88.1% of scams with no training**, the
+same as a **RoBERTa model fine-tuned on 21,000 calls (88.0%)**. On a balanced test of new scenarios it scores F1 0.87 and
+accuracy 0.84, against 0.74 and 0.59 for always answering "fraud". Lead with this, together with the cost (about 431×
+less compute than a 27B LLM judge). Sources: `evaluation/judge_icfd/published_splits.csv`,
+`evaluation/judge_icfd/published_baselines.csv`, `evaluation/judge_icfd/zero_shot_llms.csv`.
+
+Do not describe the ICFD test-split F1 (97.9) as beating LLMs: that split is 99.5% fraud, so answering "fraud" every
+time scores 99.75, and the published zero-shot baseline (35.8) is Gemma 1.1 2B, which the authors themselves call a
+compact on-device reference, not a proxy for frontier LLMs. Published zero-shot small LLMs (1 to 2B) score 35.8 to
+81.7 on the test split and up to 98.0 on the cross-domain split (where always-fraud also scores 98.0).
 
 ## Headline results (with sources)
 
 | Claim | Number | Source |
 |---|---|---|
-| ICFD-31k fraud-call benchmark, test split, F1, no training | **97.9** (LLM judge Gemma-2 zero-shot: 35.8; fine-tuned RoBERTa: 99.6) | `evaluation/judge_icfd/published_splits.csv` |
+| ICFD-31k, fraud types never seen: frauds caught, no training | **88.1%** (fine-tuned RoBERTa 88.0%) | `evaluation/judge_icfd/published_splits.csv`, `published_baselines.csv` |
+| Balanced test, scenarios never seen (300 calls) | **F1 0.87, accuracy 0.84** (always answering fraud 0.74, 0.59) | `evaluation/judge_icfd/zero_shot_llms.csv` |
+| ICFD-31k test split F1 (99.5% fraud) | 97.9 (fine-tuned RoBERTa 99.4; always answering fraud 99.75) | same |
 | Same, 5 fraud types never seen (cross-domain split) | **92.5** F1, recall 0.88 | same file |
 | New fraud scenarios: share of calls decided without an LLM | **50% at 95% accuracy**, 80% at 91%, 31% at 98% | `evaluation/judge_icfd/held_out_scenarios_6k.csv` |
 | Bank voice-bot calls cleared without an LLM | **95.7%** of 18,869 calls | dashboard overview, `src/bank_judge.py` |
 | Audit every past call against a new rule | about **0.15 s** (2 to 4 example lines, one matrix multiply over 180k lines) | dashboard, Compliance → Audit |
-| Live scam alert, unseen scenarios | **81% caught, median 12 s** after the scam begins, at 10% false alarms (published streaming RoBERTa: about 30 s) | `evaluation/scam_alert/live_detection_context.csv` |
+| Live scam alert, unseen scenarios | **81% caught, median 12 s** after the scam begins (about a minute into the call), at 10% false alarms; the published streaming RoBERTa, fine-tuned on these fraud types, catches 99.8% at 32 s into the call on average | `evaluation/scam_alert/live_detection_context.csv` |
 | Search: Hindi question finds its English answer (top-1) | **92.6%** vs keyword search 51.0% | `evaluation/search/results.csv`, every query in `answers_outputs.csv` |
 | Same question across 6 languages incl. Hinglish (top-1) | **100%** vs keyword 93.1% | same |
 | Call-QA, language never seen: conversation style / wrong-language reply (macro-F1) | **0.73 / 0.86** vs keyword 0.38 / 0.63 | `evaluation/call_qa/results.csv` |
@@ -46,8 +55,8 @@ On ICFD-31k, a published benchmark of exactly the LLM-as-a-judge task, CallSense
 
 ## What makes it different (worth mentioning)
 
-- Beats the published LLM judge on its own benchmark by about 60 F1 points with no training, within 2 points of a
-  fine-tuned model.
+- Matches a fine-tuned model on fraud types it never saw, with no training at all, and reports every published
+  baseline (including small zero-shot LLMs and the always-fraud reference) next to its own numbers.
 - A new RBI rule is audited across every past call in a fraction of a second; an LLM judge must re-read every call.
 - Line-level judging beats whole-call judging by 16 F1 points on new scenarios (`docs/FINDINGS.md`).
 - Embeddings do the meaning; simple rules written in code do what embeddings can't. Two examples: whether the bot

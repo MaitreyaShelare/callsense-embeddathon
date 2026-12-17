@@ -7,10 +7,11 @@ Prices are left out on purpose: they differ by provider. The dashboard's Cost pa
 
 | | **CallSense** (Param 2 Embedding, no training) | LLM as a judge | Fine-tuned classifier |
 |---|---|---|---|
-| ICFD-31k test split, F1 | **97.9** | 35.8 (Gemma-2, zero-shot, published) | 99.6 (RoBERTa, published) |
+| ICFD-31k, fraud types never seen: frauds caught | **88.1%** | not reported (zero-shot small LLMs 1 to 2B: F1 50.3 to 98.0 on a split that is 96% fraud) | 88.0% (RoBERTa, published) |
+| ICFD-31k test split, F1 (99.5% fraud; always answering fraud scores 99.75) | 97.9 | 35.8 to 81.7 (zero-shot 1 to 2B models, published) | 99.4 (RoBERTa, published) |
 | Labelled data needed | none to train; 2 to 4 example lines per rule; about 150 to 300 labelled calls give most of the benefit | none | 21,000 labelled calls, then training |
 | A new rule | 2 to 4 example lines, then every past call is re-audited in **about 0.15 s** | re-read every past call | label new data and retrain |
-| Live scam detection | **12 s** median after the scam begins | re-read the growing transcript at every line | about 30 s (streaming RoBERTa, published) |
+| Live scam detection | 81% of scams, a median **12 s** after the scam begins (about a minute into the call), on unseen scenarios | re-read the growing transcript at every line | 99.8% of scams, 32 s into the call on average, on fraud types it was trained on (streaming RoBERTa, published) |
 | What a reviewer gets | the exact line and rule | a written verdict, which can be made up | a score |
 | Languages | 12 Indian languages and Hinglish with no per-language work | depends on the LLM | needs labelled data per language |
 

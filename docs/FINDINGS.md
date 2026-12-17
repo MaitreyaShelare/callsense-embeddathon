@@ -6,8 +6,9 @@ The summary is in the [README](../README.md); test queries, outputs and result f
 
 | Judge | Training | ICFD test split F1 |
 |---|---|---|
-| Gemma-2, zero-shot LLM judge (published) | none | 35.8 |
-| RoBERTa, fine-tuned (published) | 21k calls | 99.6 |
+| Gemma 1.1 2B, zero-shot (published; the authors call it a compact on-device reference, not a proxy for frontier LLMs) | none | 35.8 |
+| Always answering fraud (the split is 99.5% fraud) | none | 99.75 |
+| RoBERTa, fine-tuned (published) | 21k calls | 99.4 |
 | **CallSense, embedding kNN** | **none** (6,000 labelled calls as examples) | **97.9** |
 | **CallSense on 5 fraud types it never saw** (cross-domain split) | none | **92.5** (recall 0.88) |
 
@@ -43,7 +44,7 @@ The labels are the datasets' own; we didn't produce them. The judge is the same 
 ## What was too costly before, and is cheap now
 
 - **Audit every past call against a new rule in about 0.15 s.** A new RBI circular or internal rule is described with 2 to 4 example lines in any language. CallSense embeds those few lines (one model call) and scores all 180k stored lines with one matrix multiply. An LLM judge has to re-read every call for every rule change. *Example:* three English, Hindi and Hinglish lines for "caller asks for a human" find Assamese, Telugu, Hindi, Kannada and Malayalam callers asking for a person.
-- **Warn people during a scam call (Scam call alert).** Each spoken line costs one ~55-token embedding plus a dot product. On ICFD fraud scenarios the judge never saw (`src/icfd_early.py`, scored causally, 3 folds), **79% of frauds raise an alert mid-call at a 12% false-alarm rate, a median 11 s after the fraud begins** (59 s into a 112 s call). At 6% false alarms, 60% are caught, 19 s after onset. The published fine-tuned RoBERTa streaming model detects at a median of about 30 s.
+- **Warn people during a scam call (Scam call alert).** Each spoken line costs one ~55-token embedding plus a dot product. On ICFD fraud scenarios the judge never saw (`src/icfd_early.py`, scored causally, 3 folds), **79% of frauds raise an alert mid-call at a 12% false-alarm rate, a median 11 s after the fraud begins** (59 s into a 112 s call). At 6% false alarms, 60% are caught, 19 s after onset. The published streaming RoBERTa, fine-tuned on these fraud types, detects 99.8% of frauds, 32 s into the call on average (time from call start; ours is about a minute into the call, on unseen scenarios and with no training).
 - **Check every call, not a sample.** About 525 embedding tokens per call, paid once. The dashboard's cost page compares tokens and compute with an LLM judge, using assumptions you can edit.
 
 ## Which unit of text should an embedding judge read?

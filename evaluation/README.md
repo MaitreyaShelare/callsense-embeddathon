@@ -48,10 +48,19 @@ fraud or not. Labels are the dataset's. Aggregates only (ICFD licence).
 
 | Judge | Training | ICFD test split F1 |
 |---|---|---|
-| Gemma-2 zero-shot LLM judge (published) | none | 35.8 |
-| RoBERTa fine-tuned (published) | 21k calls | 99.6 |
+| Gemma 1.1 2B zero-shot (published) | none | 35.8 |
+| Always answering fraud (99.5% of the split is fraud) | none | 99.75 |
+| RoBERTa fine-tuned (published) | 21k calls | 99.4 |
 | **CallSense, Param2 kNN** | none (6,000 labelled calls as examples) | **97.9** |
 | **CallSense, 5 fraud types never seen** | none | **92.5** |
+
+Every published result on ICFD-31k (the paper and the authors' poster: 10 trained or fine-tuned models and 5
+zero-shot small LLMs of 1 to 2B parameters), with the "always answer fraud" reference for each split, is in
+`judge_icfd/published_baselines.csv`. ICFD's test and cross-domain splits are 99.5% and 96.1% fraud, so always
+answering fraud scores F1 99.75 and 98.0 there: on those splits F1 mostly rewards flagging. On fraud types never seen,
+CallSense catches 88.1% of frauds and the fine-tuned RoBERTa 88.0%. `judge_icfd/zero_shot_llms.csv` scores CallSense on
+300 calls from each split plus 300 balanced calls (F1 0.87, accuracy 0.84; always-fraud 0.74, 0.59); zero-shot LLM runs on
+the same calls (`src/icfd_llm_baseline.py`) were not completed because the online provider required billing.
 
 Harder, balanced test with fraud scenarios never seen (3 folds): 80% of calls decided without an LLM at 91% accuracy,
 50% at 95%, 31% at 98% (`held_out_scenarios_6k.csv`). Judging single lines beats judging whole calls by 16 F1 points
@@ -78,7 +87,7 @@ on separate normal calls for a target false-alarm rate (3 folds):
 | Line and the two lines before it, mean | **81.0%** | 12.0 s | **67.4%** |
 | Mean + plain-code "never-ask" check (OTP, CVV, PIN, card number, remote-access app) | **81.5%** | | 68.5% |
 
-Published fine-tuned RoBERTa in streaming mode: median detection about 30 s. Below the alert bar, an "unsure" band
+Published streaming RoBERTa, fine-tuned on these fraud types: 99.8% of frauds detected, 32 s into the call on average (ours: about a minute into the call, 12 s after the scam begins, on unseen scenarios). Below the alert bar, an "unsure" band
 (25% level) sends a line to a person or an LLM: 93% of scams reach at least unsure, and 72% of normal calls stay clear.
 
 Recorded negative results: a 3-line window alone is worse (70.9%); an embedding "never-ask" check fails on negation

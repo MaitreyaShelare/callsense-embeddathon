@@ -1,0 +1,41 @@
+task,model,type,f1,precision,recall,accuracy,source
+static (ICFD test split),Gemma 1.1 2B,zero-shot LLM,35.83,93.58,22.16,,IJCAI-26 paper Table 7
+static (ICFD test split),RoBERTa-base,fine-tuned,99.40,99.22,99.59,99.38,IJCAI-26 paper Table 7 and 9 (5-fold CV 99.51 +- 0.07)
+cross-domain (5 unseen fraud types),RoBERTa-base,fine-tuned,92.97,98.49,88.03,87.20,IJCAI-26 paper Table 7 and 9
+streaming (3-s chunks),RoBERTa-base,fine-tuned,95.59,95.50,95.67,,IJCAI-26 paper Table 7; detects 99.82% of frauds; mean time to first fraud prediction 32.2 s from call start
+static,Word SVM,trained classical,98.6,,,,ConfAI 2026 poster
+static,Word + Char SVM,trained classical,98.6,,,,ConfAI 2026 poster
+static,Char SVM,trained classical,98.4,,,,ConfAI 2026 poster
+static,ModernBERT,fine-tuned,98.4,,,,ConfAI 2026 poster
+static,MobileBERT,fine-tuned,98.3,,,,ConfAI 2026 poster
+static,Word + Char LR,trained classical,98.1,,,,ConfAI 2026 poster
+static,DistilBERT,fine-tuned,97.8,,,,ConfAI 2026 poster
+static,Word LR,trained classical,97.7,,,,ConfAI 2026 poster
+static,Char LR,trained classical,97.1,,,,ConfAI 2026 poster
+static,Granite 4.0 1B,zero-shot small LM,81.7,,,,ConfAI 2026 poster
+static,Qwen3 1.7B,zero-shot small LM,74.9,,,,ConfAI 2026 poster
+static,Gemma 3 1B,zero-shot small LM,71.2,,,,ConfAI 2026 poster
+static,Llama 3.2 1B,zero-shot small LM,68.7,,,,ConfAI 2026 poster
+static,Gemma 1.1 2B,zero-shot small LM,48.2,,,,ConfAI 2026 poster (the paper reports 35.83 for the same model)
+cross-domain (5 unseen fraud types),RoBERTa,fine-tuned,93.0,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),Word LR,trained classical,91.3,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),MobileBERT,fine-tuned,91.2,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),Word SVM,trained classical,89.2,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),Word + Char LR,trained classical,89.0,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),DistilBERT,fine-tuned,87.7,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),Char LR,trained classical,87.5,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),Word + Char SVM,trained classical,86.9,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),ModernBERT,fine-tuned,86.9,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),Char SVM,trained classical,83.2,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),Qwen3 1.7B,zero-shot small LM,98.0,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),Gemma 3 1B,zero-shot small LM,96.5,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),Llama 3.2 1B,zero-shot small LM,93.9,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),Granite 4.0 1B,zero-shot small LM,77.9,,,,ConfAI 2026 poster
+cross-domain (5 unseen fraud types),Gemma 1.1 2B,zero-shot small LM,50.3,,,,ConfAI 2026 poster
+streaming,Granite 4.0 1B,zero-shot small LM,81.4,,,,ConfAI 2026 poster
+streaming,Qwen3 1.7B,zero-shot small LM,73.5,,,,ConfAI 2026 poster
+streaming,Gemma 3 1B,zero-shot small LM,70.3,,,,ConfAI 2026 poster
+streaming,Llama 3.2 1B,zero-shot small LM,67.5,,,,ConfAI 2026 poster
+streaming,Gemma 1.1 2B,zero-shot small LM,49.8,,,,ConfAI 2026 poster
+reference: ICFD test split (99.5% fraud),answer fraud for every call,trivial,99.75,99.5,100,99.5,computed on our 1000-call sample of the test split
+reference: cross-domain split (96.1% fraud),answer fraud for every call,trivial,98.01,96.1,100,96.1,computed on our 1000-call sample of the cross-domain split

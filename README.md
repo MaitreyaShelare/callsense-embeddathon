@@ -4,7 +4,7 @@
 
 **Judge every call for the price of a search.** One Indian embedding model, Param 2 Embedding, as the only AI model. No LLM.
 
-**On ICFD-31k, a published call-judging benchmark, CallSense scores 97.9 F1 with no training: 62 points above the published LLM judge (35.8), and within 2 points of a model fine-tuned on 21,000 calls (99.6).**
+**On fraud types it never saw (ICFD-31k cross-domain split), CallSense catches 88.1% of scams with no training, the same as a RoBERTa model fine-tuned on 21,000 calls (88.0%).** Every published result on ICFD-31k, small zero-shot LLMs included, is in [`evaluation/judge_icfd/published_baselines.csv`](evaluation/judge_icfd/published_baselines.csv).
 
 **Live demo:** https://callsense.maitreyashelare.workers.dev (Try it live scores your own transcript with Param2 while the team's server is online; everything else is saved results.)
 
@@ -23,14 +23,16 @@
 
 | Test | CallSense | Compared with |
 |---|---|---|
-| ICFD-31k fraud-call benchmark, test split (F1) | **97.9**, no training | LLM judge (Gemma-2, zero-shot) 35.8; fine-tuned RoBERTa 99.6 |
-| Same, 5 fraud types never seen | **92.5** | |
+| ICFD-31k, fraud types never seen: frauds caught | **88.1%**, no training | fine-tuned RoBERTa 88.0% |
+| Balanced test, scenarios never seen (300 calls) | **F1 0.87, accuracy 0.84** | always answering fraud: 0.74, 0.59 |
+| ICFD-31k test split, F1 (99.5% fraud) | 97.9 | fine-tuned RoBERTa 99.4; always answering fraud 99.75; zero-shot small LLMs (1 to 2B) 35.8 to 81.7 |
+| Same, 5 fraud types never seen: F1 (96% fraud) | 92.5 | fine-tuned RoBERTa 93.0; zero-shot Qwen3 1.7B 98.0; always answering fraud 98.0 |
 | New fraud scenarios: calls decided without an LLM | **50% at 95% accuracy**, 80% at 91% | |
-| Live scam alert on unseen scenarios | **81% caught, 12 s** after it begins (10% false alarms) | fine-tuned RoBERTa streaming: about 30 s |
+| Live scam alert on unseen scenarios | **81% caught, 12 s** after the scam begins (about a minute into the call; 10% false alarms) | a streaming RoBERTa fine-tuned on the same fraud types: 99.8% caught, 32 s into the call on average |
 | Search: Hindi question → English answer, top-1 | **92.6%** | keyword search 51.0% |
 | Same question across 6 languages incl. Hinglish, top-1 | **100%** | keyword search 93.1% |
 
-**Why it's better than an LLM judge:** about **431× less compute** a year when it replaces the judge, 32× when it still sends 20% of calls to one; a new rule re-audits every past call in **0.15 s** instead of re-reading them; scam alerts come **12 s** after the scam begins (fine-tuned streaming model: 30 s); and every flag is a line that was actually said. Details and assumptions: [`docs/COST_AND_SPEED.md`](docs/COST_AND_SPEED.md).
+**Why it's better than an LLM judge:** about **431× less compute** a year when it replaces the judge, 32× when it still sends 20% of calls to one; a new rule re-audits every past call in **0.15 s** instead of re-reading them; scam alerts come a median **12 s** after the scam begins; and every flag is a line that was actually said. Details and assumptions: [`docs/COST_AND_SPEED.md`](docs/COST_AND_SPEED.md).
 
 Test queries, outputs and every result file: [`evaluation/`](evaluation/README.md). Findings, what didn't work and known limits: [`docs/FINDINGS.md`](docs/FINDINGS.md). Main limits in short: about 12% of normal calls raise a false alarm and 1 in 5 scams is missed; the model is weak on negation ("I am a real person" ≈ "I am an AI"), so those go to a person; the bank-rule examples are team-written, so those rules are tested on breach lines planted into real calls.
 

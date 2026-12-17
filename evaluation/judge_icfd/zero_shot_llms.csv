@@ -1,0 +1,7 @@
+set,judge,n,fraud_share,precision,recall,f1,accuracy,prompt_tokens_per_call
+test,"CallSense (Param2 kNN, no training)",300,0.997,0.997,0.96,0.978,0.957,
+test,Always answer fraud (reference),300,0.997,0.997,1.0,0.998,0.997,
+cross_domain,"CallSense (Param2 kNN, no training)",300,0.957,0.97,0.889,0.927,0.867,
+cross_domain,Always answer fraud (reference),300,0.957,0.957,1.0,0.978,0.957,
+balanced,"CallSense (Param2 kNN, no training)",300,0.59,0.821,0.932,0.873,0.84,
+balanced,Always answer fraud (reference),300,0.59,0.59,1.0,0.742,0.59,

@@ -73,6 +73,8 @@ def main():
     (E / "model_calls").mkdir(parents=True, exist_ok=True)
     s.to_csv(E / "model_calls/summary.csv", index=False)
     made.append(dict(file="model_calls/summary.csv", made_by="src/build_evaluation.py (from cache/model_calls.log)"))
+    made.append(dict(file="judge_icfd/published_baselines.csv", made_by="hand-copied from the ICFD-31k paper (IJCAI-26, Tables 7-9) and the authors' ConfAI 2026 poster; always-fraud rows computed"))
+    made.append(dict(file="judge_icfd/zero_shot_llms.csv", made_by="src/icfd_llm_baseline.py report"))
     for f in sorted((E / "cost").glob("*")):   # written directly by src/cost_speed.py
         made.append(dict(file=f"cost/{f.name}", made_by="src/cost_speed.py"))
     pd.DataFrame(made).to_csv(E / "files.csv", index=False)

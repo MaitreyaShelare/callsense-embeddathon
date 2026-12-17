@@ -165,6 +165,7 @@ def report():
     for s in ("test", "cross_domain", "balanced"):
         m = (d.set == s).to_numpy()
         rows.append(dict(set=s, judge="CallSense (Param2 kNN, no training)", **scores(cs.verdict[m], cs.callsense[m]), prompt_tokens_per_call=None))
+        rows.append(dict(set=s, judge="Always answer fraud (reference)", **scores(cs.verdict[m], np.ones(m.sum(), dtype=int)), prompt_tokens_per_call=None))
     for f in sorted(OUT.glob("llm_*.jsonl")):
         name = f.stem[4:].replace("__", "/")
         a = pd.DataFrame([json.loads(x) for x in f.read_text().splitlines()]).drop_duplicates("i").set_index("i")

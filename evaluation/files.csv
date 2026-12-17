@@ -16,6 +16,8 @@ scam_alert/amount_probe.json,src/live_amounts_probe.py
 search/fabric_param2_only.csv,src/fabric_eval.py
 live_demo/samples_scored.csv,src/build_evaluation.py (from site/data/live.json)
 model_calls/summary.csv,src/build_evaluation.py (from cache/model_calls.log)
+judge_icfd/published_baselines.csv,"hand-copied from the ICFD-31k paper (IJCAI-26, Tables 7-9) and the authors' ConfAI 2026 poster; always-fraud rows computed"
+judge_icfd/zero_shot_llms.csv,src/icfd_llm_baseline.py report
 cost/cost_assumptions.json,src/cost_speed.py
 cost/cost_model.csv,src/cost_speed.py
 cost/speed_measured.csv,src/cost_speed.py
