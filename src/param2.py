@@ -2,9 +2,11 @@
 
 Every call goes through `embed()`, and each request is appended to cache/model_calls.log
 (time, number of inputs, instruction, dimensions, tokens) so the README can list them all.
-The key comes from .env and is never printed or logged.
+The key comes from .env (or the environment) and is never printed or logged. Without a key, embed() raises a
+clear error and everything that was already embedded (cache/) keeps working.
 """
 import json
+import os
 import pathlib
 import threading
 import time
@@ -19,21 +21,31 @@ _lock = threading.Lock()
 
 def _env():
     env = {}
-    for line in (ROOT / ".env").read_text().splitlines():
-        if "=" in line and not line.lstrip().startswith("#"):
-            k, v = line.split("=", 1)
-            env[k.strip()] = v.strip().strip('"').strip("'")
+    f = ROOT / ".env"
+    if f.exists():
+        for line in f.read_text().splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip().strip('"').strip("'")
+    for k in ("PARAM2_API_BASE", "PARAM2_API_KEY", "PARAM2_MODEL"):   # the environment overrides .env
+        if k in os.environ:
+            env[k] = os.environ[k]
     return env
 
 
 _E = _env()
 _URL = _E.get("PARAM2_API_BASE", "").rstrip("/") + "/embeddings"   # set PARAM2_API_BASE in .env (event endpoint)
 _MODEL = _E.get("PARAM2_MODEL", "param2-embedding")
-_KEY = _E["PARAM2_API_KEY"]
+_KEY = _E.get("PARAM2_API_KEY", "")
+HAS_KEY = bool(_KEY and _E.get("PARAM2_API_BASE"))
+NO_KEY_MSG = ("No Param2 API key in this copy (set PARAM2_API_KEY and PARAM2_API_BASE in .env), so only saved results work. "
+              "Pick an example or a saved search.")
 
 
 def embed(texts, instruction=None, dimensions=None, retries=5):
     """Return a list of embeddings (lists of float), one per text, in order."""
+    if not HAS_KEY:
+        raise RuntimeError(NO_KEY_MSG)
     body = {"model": _MODEL, "input": list(texts)}
     if instruction:
         body["instruction"] = instruction

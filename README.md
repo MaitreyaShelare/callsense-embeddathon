@@ -50,6 +50,17 @@ Nothing else: no LLM, no other embedding model, no re-ranker (`/v1/rerank` and `
 
 ## Run it
 
+**No API key? It still runs.** Clone the repo, then:
+
+```bash
+pip install -r requirements.txt
+python src/app/server.py            # http://localhost:8765, the full demo with every saved result
+```
+
+With no key and no data it serves the saved demo (every result, the sample transcripts replayed line by line). With
+the data but no key, saved searches, audits and samples work, and anything new says a key is needed. With a key,
+everything is live:
+
 ```bash
 pip install -r requirements.txt     # Python 3.10
 cp .env.example .env                # fill in PARAM2_API_BASE and PARAM2_API_KEY; never commit .env

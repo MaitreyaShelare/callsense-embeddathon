@@ -1,11 +1,14 @@
 """CallSense: search and judge bank voice-bot calls with Param2 Embedding only.
 
-Run: /mnt/data/research/envs/ml/bin/python -I src/app/server.py  (http://localhost:8765)
+Run: python src/app/server.py  (http://localhost:8765; port from CALLSENSE_PORT).
+Works without an API key: with no embedded data in cache/ it serves the saved demo in site/; with data but no key,
+saved searches, audits and sample lines work and new ones explain that a key is needed.
 The only model call is POST /v1/embeddings to embed a search query (src/param2.py logs every call).
 Query embeddings are cached in cache/query_cache.json so cached searches work with no API access.
 Line vectors (cache/lines_emb.npy, 2048-d) are cut to 1024-d and re-normalised at load time.
 """
 import json
+import os
 import pathlib
 import re
 import sys
@@ -24,8 +27,23 @@ sys.path.insert(0, str(ROOT / "src"))
 C = ROOT / "cache"
 DIM = 1024
 QCACHE = C / "query_cache.json"
+from param2 import HAS_KEY, NO_KEY_MSG  # noqa: E402
+PORT = int(os.environ.get("CALLSENSE_PORT", "8765"))
+
+# Demo mode: a fresh clone has no embedded data (cache/ is not in the repo). Then serve the exported demo in site/,
+# which holds every saved result and replays the sample transcripts, so the app runs with no key and no downloads.
+if not ((C / "lines.parquet").exists() and (C / "lines_emb.npy").exists()):
+    from fastapi.staticfiles import StaticFiles
+    app = FastAPI()
+    app.mount("/", StaticFiles(directory=ROOT / "site", html=True), name="site")
+    if __name__ == "__main__":
+        print(f"demo mode (no embedded data in cache/): serving the saved demo from site/. ready at http://localhost:{PORT}", flush=True)
+        uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
+        raise SystemExit(0)
 
 print("loading lines...", flush=True)
+if not HAS_KEY:
+    print("no Param2 API key: saved searches, audits and sample lines work; new ones explain that a key is needed", flush=True)
 LINES = pd.read_parquet(C / "lines.parquet")
 LINES["call_pos"] = LINES.groupby("call_id").cumcount()
 _E = np.load(C / "lines_emb.npy", mmap_mode="r")
@@ -172,13 +190,13 @@ async def public_gate(request, call_next):
     return resp
 
 
-API_STATE = {"ok": True, "t": 0.0}   # last outcome of a live embedding call; after a failure, retried at most every 2 minutes
+API_STATE = {"ok": HAS_KEY, "t": 0.0}   # last outcome of a live embedding call; after a failure, retried at most every 2 minutes
 
 
 @app.get("/api/ping")
 def ping():
     """Tells the page whether new lines can be scored (the event API is up) or only saved lines (cache)."""
-    return {"ok": True, "api": API_STATE["ok"] or time.time() - API_STATE["t"] > 120}
+    return {"ok": True, "api": HAS_KEY and (API_STATE["ok"] or time.time() - API_STATE["t"] > 120)}
 
 
 class SearchReq(BaseModel):
@@ -210,7 +228,7 @@ def search(req: SearchReq):
     try:
         v, cached = embed_query(req.q)
     except Exception as e:  # API closed or unreachable
-        raise HTTPException(503, f"This search isn't cached and the embedding API is unavailable ({str(e)[:80]}).")
+        raise HTTPException(503, NO_KEY_MSG if not HAS_KEY else f"This search isn't cached and the embedding API is unavailable ({str(e)[:80]}).")
     t1 = time.time()
     s = E @ v
     m = np.ones(len(s), bool)
@@ -288,7 +306,7 @@ def audit(req: AuditReq):
     try:
         P, cached = embed_docs(ex)
     except Exception as e:
-        raise HTTPException(503, f"These examples aren't cached and the embedding API is unavailable ({str(e)[:80]}).")
+        raise HTTPException(503, NO_KEY_MSG if not HAS_KEY else f"These examples aren't cached and the embedding API is unavailable ({str(e)[:80]}).")
     t1 = time.time()
     s = (E @ P.T).max(1) - NB
     if len(P) > 1:   # absolute floor from how strongly the examples match each other
@@ -499,6 +517,8 @@ def live(req: LiveReq):
     t0 = time.time()
     todo = [t for t, k in zip(texts, keys) if k not in QC]
     cached = not todo
+    if todo and not HAS_KEY:
+        raise HTTPException(503, NO_KEY_MSG)
     if todo and not API_STATE["ok"] and time.time() - API_STATE["t"] < 120:
         raise HTTPException(503, "Live Param2 scoring is not available right now (the event API has closed). Lines scored before still work: pick an example.")
     try:
@@ -576,4 +596,4 @@ def live(req: LiveReq):
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8765, log_level="warning")
+    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")

@@ -2,6 +2,13 @@
 
 Quick start is in the [README](../README.md#run-it). This page covers the live demo and the scripts.
 
+## Without an API key
+
+`python src/app/server.py` checks what it has. No embedded data in `cache/` (a fresh clone): it serves the saved demo
+in `site/`. Data but no `PARAM2_API_KEY`: the full app runs on saved vectors and cached queries, and a new search,
+audit or live line returns "No Param2 API key in this copy…" instead of an error. `src/param2.py` reads the key from
+`.env` or the environment and refuses to call the API without one. Set `CALLSENSE_PORT` to use another port.
+
 ## Try it live
 
 **Try it live** (both products): paste a transcript or pick a sample; each line is embedded as it arrives (about 0.15 to 0.3 s per line on the event API) and scored. Scam alerts score the line alone and with the two lines before it, take the mean, and compare it with the chosen alert level and the unsure bar (`cache/icfd_6k/live_bars.json`, from `src/icfd_early_context.py`). The live judge remembers the call so far: a bot line that reads out a balance, account number or transactions is flagged if no identity step (date of birth, OTP, registered mobile) came earlier, and the bot's reply to "are you a bot?" goes to a person (same logic as `src/bank_judge.py`, with three extra read-out examples that write amounts as digits and five lines that state other numbers (weather, times) as counter-examples; in a live call the order check filters hard, and real bot lines include many true read-outs, so the read-out bars sit at the 95th (review) / 99th (flag) percentile of real bot lines instead of 99.5th / 99.9th). Known limit: a plain balance line usually reaches review rather than flag, because Param2 scores near-identical banking sentences at only about 0.8 cosine. The samples in `src/app/live_samples.json` were written by the team for the demo and are not used in any evaluation. Dashboard: Overview; **Voice AI compliance** (Review queue, New rule audit, Search calls, Replay a call, Rules, Results, Cost); **Scam call alert** (Live alert, Results). The scam replays show real scores and times from `src/icfd_timelines.py`, without transcript text (ICFD licence).

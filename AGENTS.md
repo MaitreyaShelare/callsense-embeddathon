@@ -92,10 +92,14 @@ result, the sample transcripts and their scores.
 
 ```bash
 git clone https://github.com/MaitreyaShelare/callsense-embeddathon && cd callsense-embeddathon
-python3 -m http.server 8000 -d site      # then open http://localhost:8000
+pip install -r requirements.txt
+python src/app/server.py                 # then open http://localhost:8765 (no key or data needed)
 ```
 
-**B. Full app (needs a Param 2 Embedding API key; first build about 1.5 hours of embedding).**
+Without Python packages, `python3 -m http.server 8000 -d site` serves the same saved demo.
+
+**B. Full app (needs a Param 2 Embedding API key; first build about 1.5 hours of embedding).** Without a key the
+app still starts and uses whatever is saved; it says so instead of failing.
 
 1. Python 3.10, then `pip install -r requirements.txt` (a virtual environment is fine).
 2. `cp .env.example .env`, then ask the person for `PARAM2_API_BASE` and `PARAM2_API_KEY` and write them into `.env`.
