@@ -172,17 +172,24 @@ tr.click { cursor: pointer } tr.click:hover td { background: var(--panel-2) }
 
 /* ---- layout: floating pill nav on top, single working column ---- */
 .app { display: block; min-height: 100vh }
-aside { position: sticky; top: 12px; z-index: 20; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px;
-  max-width: 1240px; margin: 12px auto 0; padding: 8px 10px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.18) }
-aside .brand { padding: 0 14px 0 4px; font-size: 16px }
+aside { position: sticky; top: 14px; z-index: 20; height: auto; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 4px;
+  width: min(1240px, calc(100% - 32px)); margin: 14px auto 0; padding: 7px 10px 7px 16px; border-radius: 999px;
+  background: rgba(13, 12, 10, .88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, .11); box-shadow: 0 12px 32px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .07) }
+aside .brand { cursor: pointer; padding: 0 16px 0 0; margin-right: 4px; font-size: 16px; letter-spacing: -.01em; border-right: 1px solid rgba(255, 255, 255, .12); flex: none }
 aside .brand small { display: none }
 .navsec, .sidefoot { display: none }
-aside button { padding: 7px 13px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--side-muted) }
-aside button:hover { background: rgba(255,255,255,.08); color: var(--side-ink) }
-aside button[aria-current="true"] { background: var(--side-active); color: var(--side-ink); box-shadow: none }
-aside button svg { display: none }
+aside button { height: 32px; padding: 0 14px; border-radius: 999px; font-weight: 500; font-size: 13.5px; color: var(--side-muted); gap: 7px; white-space: nowrap; transition: background .15s ease, color .15s ease, border-color .15s ease }
+aside button:hover { background: rgba(255, 255, 255, .09); color: var(--side-ink) }
+aside button[aria-current="true"] { background: rgba(255, 255, 255, .15); color: #fff; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14) }
+aside button svg { display: block; width: 15px; height: 15px; opacity: .75; transition: opacity .15s ease; flex: none }
+aside button:hover svg, aside button[aria-current="true"] svg { opacity: 1 }
 aside .navgap { flex: 1 }
-aside .iconbtn { color: var(--side-muted) } aside .iconbtn:hover { background: rgba(255,255,255,.08) }
+aside .navbadge { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 12px; color: rgba(255, 249, 237, .74); background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .09); white-space: nowrap; margin-right: 4px }
+aside .navbadge .dot { margin-right: 0; width: 7px; height: 7px; flex: none }
+aside .themebtn { height: 32px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: rgba(255, 249, 237, .88); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); gap: 6px; flex: none }
+aside .themebtn:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .24); color: #fff }
+aside .themebtn svg { width: 14px; height: 14px; opacity: .9 }
 .top { position: static; background: transparent; border: 0; max-width: 1240px; margin: 0 auto; padding: 18px 24px 0 }
 .top { display: none }
 main { max-width: 1240px; margin: 0 auto; padding: 10px 24px 72px }
@@ -226,17 +233,20 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .marquee .track span small { font-family: var(--f-body); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-left: 8px }
 @keyframes scroll { to { transform: translateX(-100%) } }
 /* ---- footer ---- */
-.foot { background: #080808; color: #f4eddf; margin-top: 40px; padding: 40px 24px 0; overflow: hidden }
-.foot .in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; font-size: 13px }
+.foot { background: #080808; color: #f4eddf; margin-top: 64px; padding: 52px 24px 20px; border-top: 1px solid rgba(244,237,223,.08); overflow: hidden }
+.foot .in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; font-size: 13px; padding-bottom: 36px; border-bottom: 1px solid rgba(244,237,223,.1) }
 .foot h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(244,237,223,.55); font-weight: 600 }
 .foot a { color: #f4eddf } .foot p { margin: 0 0 6px; color: rgba(244,237,223,.8) }
-.foot .word { font-family: var(--f-hand); font-weight: 700; font-size: clamp(64px, 17vw, 250px); line-height: .8; letter-spacing: -.02em; text-align: center; margin: 30px 0 -0.12em;
-  background: radial-gradient(100% 160% at 30% 0%, #2a6cf0, #05245e 55%, #f4eddf 120%); -webkit-background-clip: text; background-clip: text; color: transparent }
+.foot .word { font-family: var(--f-hand); font-weight: 700; font-size: clamp(52px, 13.5vw, 190px); line-height: 1.08; letter-spacing: -.02em; text-align: center; max-width: 1240px; margin: 28px auto 0; padding: .08em .04em .06em; user-select: none;
+  background: linear-gradient(135deg, #4b8bff 0%, #1f5ad1 45%, rgba(244,237,223,.85) 100%); -webkit-background-clip: text; background-clip: text; color: transparent }
+@media (max-width: 920px) { aside .navbadge { display: none } }
 @media (max-width: 860px) {
-  aside { margin: 8px 8px 0; top: 8px; border-radius: 16px; padding: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } aside .brand { width: auto; padding-bottom: 0; flex: none } aside button { flex: none } aside .navgap { display: none }
-  aside button { padding: 6px 10px; font-size: 13px }
+  aside { width: calc(100% - 16px); margin: 8px auto 0; top: 8px; border-radius: 16px; padding: 6px 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none }
+  aside .brand { width: auto; padding: 0 12px 0 2px; margin-right: 2px; flex: none } aside button[data-view] { flex: none; padding: 0 10px; font-size: 13px } aside button[data-view] svg { display: none } aside .navgap { display: none }
+  aside .themebtn { width: 32px; padding: 0; justify-content: center; margin-left: auto } aside .themebtn span { display: none }
   h1 { font-size: 34px } .hero { padding: 28px 22px 0; border-radius: 24px } .marquee { margin: 0 -22px }
   .top { padding: 14px 16px 0 } main { padding: 8px 16px 56px }
+  .foot { margin-top: 44px; padding: 36px 16px 16px } .foot .in { padding-bottom: 24px } .foot .word { margin-top: 20px }
 }
 
 .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin: 56px 0 24px }
@@ -255,10 +265,10 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .panel .btn.alt, .hero .ctas .btn.alt { background: #0d0c0a; color: #fff7e9 }
 .kpi.hero { margin: 0; padding: 16px 18px; text-align: left; border-radius: 18px } .kpi.hero::after { display: none }
 /* ---- product sub-nav ---- */
-.subnav { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 34px 0 0; padding-bottom: 12px }
-.subnav .pname { font-family: var(--f-hand); font-weight: 700; font-size: 22px; margin-right: 6px }
-.subnav .tabs { display: flex; gap: 4px; flex-wrap: wrap }
-.subnav .tabs button { all: unset; cursor: pointer; padding: 6px 13px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--muted) }
+.subnav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 30px 0 0; padding-bottom: 14px }
+.subnav .pname { font-family: var(--f-hand); font-weight: 700; font-size: 22px; margin-right: 4px }
+.subnav .tabs { display: flex; gap: 2px; flex-wrap: wrap; background: var(--panel-2); border: 1px solid var(--line); padding: 4px; border-radius: 999px }
+.subnav .tabs button { all: unset; cursor: pointer; padding: 5px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--muted); white-space: nowrap; transition: background .15s ease, color .15s ease }
 .subnav .tabs button:hover { color: var(--ink) }
 .subnav .tabs button[aria-current="true"] { background: var(--ink); color: var(--bg) }
 .subnav .tabs button:focus-visible, aside button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px }
@@ -319,12 +329,13 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 <body>
 <div class="app">
 <aside aria-label="Navigation">
-  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1f6fd6"/><path d="M6 15c2-5 4-5 5 0s3 5 5 0 3-5 6-2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><div>CallSense<small>Call intelligence</small></div></div>
+  <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="CallSense home"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1f6fd6"/><path d="M6 15c2-5 4-5 5 0s3 5 5 0 3-5 6-2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><div>CallSense<small>Call intelligence</small></div></div>
   <button data-view="overview" data-ic="grid">Overview</button>
   <button data-view="queue" data-group="judge" data-ic="inbox">Voice AI compliance</button>
   <button data-view="scam" data-group="scam" data-ic="pulse">Scam call alert</button>
   <span class="navgap"></span>
-  <button class="iconbtn" id="theme2" aria-label="Toggle dark mode" style="padding:7px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <span class="navbadge" title="Only AI model: Param2 Embedding"><span class="dot"></span>Param2 Embedding</span>
+  <button class="themebtn" id="theme2" aria-label="Toggle dark mode"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Dark</span></button>
   <div class="sidefoot" id="sidefoot"></div>
 </aside>
 <div style="min-width:0">
@@ -451,10 +462,22 @@ function setView(v, arg) {
   });
 }
 document.querySelectorAll("aside button[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+$("#brandHome").onclick = () => setView("overview");
+$("#brandHome").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setView("overview"); } };
+const MOON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const SUN_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+function syncThemeIcon() {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const isDark = cur === "dark";
+  $("#theme2").innerHTML = (isDark ? SUN_SVG : MOON_SVG) + `<span>${isDark ? "Light" : "Dark"}</span>`;
+  $("#theme2").setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+}
+syncThemeIcon();
 $("#theme2").onclick = () => $("#theme").click();
 $("#theme").onclick = () => {
   const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+  syncThemeIcon();
 };
 function bindCalls(root = document) { root.querySelectorAll("[data-call]").forEach(a => a.onclick = () => viewCall(a.dataset.call)); }
 
