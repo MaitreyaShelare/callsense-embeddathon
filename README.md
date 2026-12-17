@@ -40,6 +40,7 @@ Assamese, Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, 
 | same | `POST /v1/embeddings` | search query, with `instruction: "Retrieve text based on user query."` | once per new search (cached) |
 | same | `POST /v1/embeddings` | one transcript line (Try it live, `POST /api/live`); for scam alerts also the 3-line window ending at it, in the same request | once per spoken line (cached) |
 | same | `POST /v1/embeddings` | rule texts and example lines (rule library, New rule audit) | when a rule is added or changed (cached) |
+| same, from the evaluation scripts only (not the product) | `POST /v1/embeddings` | ICFD-31k and FABRIC texts; rule texts with the query instruction; ICFD lines with the instruction `Classify whether this line from a phone call is part of a fraud or scam attempt` (`src/icfd_instr.py`) | once, to build the benchmarks |
 
 Nothing else: no LLM, no other embedding model, no re-ranker (`/v1/rerank` and `/v1/score` are never called), no speech-to-text, no translation. Every call is logged to `cache/model_calls.log`; a summary is in [`evaluation/model_calls/`](evaluation/model_calls/summary.csv). AI coding tools were used to write the code, as the rules allow; none runs inside the product.
 
@@ -55,7 +56,7 @@ python src/build_lines.py && python src/embed_all.py && python src/bank_judge.py
 python src/app/server.py            # dashboard at http://localhost:8765
 ```
 
-Live demo, public tunnel, what happens when the API closes, and all scripts: [`docs/RUNNING.md`](docs/RUNNING.md).
+Embedding all 180k call lines takes about 1.5 hours on the event API (about 31 million tokens for everything in this repo, including the benchmarks); every later step reuses the saved vectors. The public demo needs none of this. Live demo, public tunnel, what happens when the API closes, and all scripts: [`docs/RUNNING.md`](docs/RUNNING.md).
 
 ## Data and credits
 
@@ -71,4 +72,4 @@ Team-written lines (rule examples in `rules/bank_rules.json`, demo samples in `s
 
 ## Repository
 
-`src/` all code (`src/app/` is the dashboard) · `evaluation/` test queries, outputs, results · `docs/` details · `extra/` screenshots · `rules/` rule library · `site/` the public demo, exported from the app
+`src/` all code (`src/app/` is the dashboard) · `evaluation/` test queries, outputs, results · `docs/` details · `extra/` screenshots · `rules/` rule library · `site/` the public demo, exported from the app (build output, not edited by hand) · [`AGENTS.md`](AGENTS.md) a guide for AI agents working on the repo

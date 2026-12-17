@@ -8,3 +8,4 @@ pydantic==2.12.5
 scipy==1.15.3        # rank correlation in one probe
 scikit-learn==1.7.2  # keyword (TF-IDF) baselines in the evaluation only; no model is trained on the embeddings
 httpx==0.28.1        # FastAPI test client
+huggingface_hub==1.21.0  # the hf command, to download the datasets
