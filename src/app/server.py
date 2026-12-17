@@ -385,7 +385,7 @@ def evaluation():
         p = C / p
         return [{k: (None if isinstance(v, float) and v != v else v) for k, v in r.items()} for r in pd.read_csv(p).round(3).to_dict("records")] if p.exists() else []
     return dict(icfd_external=csv("icfd_ext/results.csv"), granularity=csv("icfd_sub/results.csv"),
-                fabric=csv("fabric_results.csv"), planted=csv("bank_planted_provisional.csv"))
+                fabric=csv("fabric_results.csv"), planted=csv("bank_planted_approved.csv"))
 
 
 # ---------------- Live: score one spoken line at a time (one embedding call per new line) ----------------

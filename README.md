@@ -26,7 +26,7 @@
 | Search: Hindi question → English answer, top-1 | **92.6%** | keyword search 51.0% |
 | Same question across 6 languages incl. Hinglish, top-1 | **100%** | keyword search 93.1% |
 
-Test queries, outputs and every result file: [`evaluation/`](evaluation/README.md). Findings, what didn't work and known limits: [`docs/FINDINGS.md`](docs/FINDINGS.md). Main limits in short: about 12% of normal calls raise a false alarm and 1 in 5 scams is missed; the model is weak on negation ("I am a real person" ≈ "I am an AI"), so those go to a person; results using the team-written bank-rule lines are marked provisional until the team approves them.
+Test queries, outputs and every result file: [`evaluation/`](evaluation/README.md). Findings, what didn't work and known limits: [`docs/FINDINGS.md`](docs/FINDINGS.md). Main limits in short: about 12% of normal calls raise a false alarm and 1 in 5 scams is missed; the model is weak on negation ("I am a real person" ≈ "I am an AI"), so those go to a person; the bank-rule examples are team-written, so those rules are tested on breach lines planted into real calls.
 
 ## Languages tested
 

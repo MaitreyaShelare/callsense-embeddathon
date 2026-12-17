@@ -55,9 +55,10 @@ handed to a human 0.92 (keyword 0.82); Telugu script → romanised 0.84 (0.61); 
 seen 0.73 (0.38); wrong-language reply 0.86 (0.63). Where Param2 does not win: style within one language 0.78 against
 0.87, call outcome 0.45, upset caller 0.68 against 0.71. Whole-call judgements still need a person or an LLM.
 
-`bot_judge/planted_breaches_PROVISIONAL.csv`: RBI recovery-rule breaches (threats, calling relatives, false claims,
-abuse, bereavement) planted into real calls. **Provisional:** the breach lines were written by one team member and are
-pending review, so held-out lines resemble the examples and the numbers (AUC 0.996 to 1.0) are optimistic.
+`bot_judge/planted_breaches.csv`: RBI recovery-rule breaches (threats, calling relatives, false claims, abuse,
+bereavement, AI disclosure) planted into real calls, with team-written example lines approved by the team: AUC 0.994
+to 1.0. **Read with care:** one author wrote all the lines, so held-out lines resemble the examples and the numbers are
+optimistic. The call datasets contain no real threats, so these rules can only be tested this way for now.
 
 ## 3. Scam call alert: how early, how often? (`scam_alert/`)
 

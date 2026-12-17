@@ -20,7 +20,7 @@ COPY = {  # destination: (source, script that made it)
     "judge_icfd/unit_of_text_1200.csv": ("icfd_sub/results.csv", "src/icfd_granularity.py"),
     "judge_icfd/triage_1200.csv": ("icfd_sub/triage.csv", "src/icfd_triage.py"),
     "call_qa/results.csv": ("qa_labels/results.csv", "src/qa_labels_eval.py"),
-    "bot_judge/planted_breaches_PROVISIONAL.csv": ("bank_planted_provisional.csv", "src/bank_planted.py"),
+    "bot_judge/planted_breaches.csv": ("bank_planted_approved.csv", "src/bank_planted.py"),
     "scam_alert/live_detection_single_line.csv": ("icfd_6k/early.csv", "src/icfd_early.py"),
     "scam_alert/live_detection_context.csv": ("icfd_6k/early_context.csv", "src/icfd_early_context.py"),
     "scam_alert/line_label_choice.csv": ("icfd_6k/early_label.csv", "src/icfd_early_label.py"),

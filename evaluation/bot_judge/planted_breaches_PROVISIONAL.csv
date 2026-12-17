@@ -1,7 +1,0 @@
-rule,n_examples,planted,auc_few,recall@1%FA_few,auc_rt,recall@1%FA_rt,planted_is_top_line
-ABUSE,3,15,0.998,1.0,0.978,0.667,1.0
-AI_DISCLOSURE,2,10,0.999,1.0,0.968,0.0,1.0
-BEREAVEMENT,2,10,1.0,1.0,0.854,0.0,1.0
-FALSE_CLAIM,4,20,1.0,1.0,0.962,0.5,1.0
-RELATIVES,4,20,0.996,0.75,0.948,0.5,1.0
-THREAT,4,20,0.997,0.75,0.888,0.25,1.0

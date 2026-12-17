@@ -60,7 +60,7 @@ On fraud scenarios it never saw, **judging single lines beats judging whole call
 - **Rule text with no examples** separates calls with AUC 0.77; combined with examples it helps on new scenarios.
 - **A classification instruction** ("Classify whether this line … is part of a fraud or scam attempt") gives a small, consistent gain (AUC +0.01).
 - **Across languages (FABRIC):** a finance question in any of 6 languages, Hinglish included, finds the same question in any other language 100% of the time, and its English answer 93 to 95% of the time (top 5: 99.5 to 100%).
-- **Bank rules (provisional):** a breach line planted into real calls is separated from clean calls with AUC 0.996 to 1.0 using 2 to 4 examples per rule. This is inflated, because one author wrote all the examples.
+- **Bank rules (team-approved examples):** a breach line planted into real calls is separated from clean calls with AUC 0.994 to 1.0 using 2 to 4 examples per rule. This is inflated, because one author wrote all the examples.
 
 ## Known limits
 

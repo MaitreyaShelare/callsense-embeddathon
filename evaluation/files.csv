@@ -5,7 +5,7 @@ judge_icfd/learning_curve.csv,src/judge_eval.py
 judge_icfd/unit_of_text_1200.csv,src/icfd_granularity.py
 judge_icfd/triage_1200.csv,src/icfd_triage.py
 call_qa/results.csv,src/qa_labels_eval.py
-bot_judge/planted_breaches_PROVISIONAL.csv,src/bank_planted.py
+bot_judge/planted_breaches.csv,src/bank_planted.py
 scam_alert/live_detection_single_line.csv,src/icfd_early.py
 scam_alert/live_detection_context.csv,src/icfd_early_context.py
 scam_alert/line_label_choice.csv,src/icfd_early_label.py
