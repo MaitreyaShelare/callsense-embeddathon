@@ -400,7 +400,8 @@ async function liveUrl() {
   try {
     const {url} = await sjson("live_api.json");
     const r = await fetch(url + "/api/ping", {signal: AbortSignal.timeout(6000)});
-    liveUrl.v = r.ok ? url : null;
+    const j = r.ok ? await r.json() : {};
+    liveUrl.v = r.ok ? url : null; liveUrl.api = j.api !== false;
   } catch (e) { liveUrl.v = null; }
   return liveUrl.v;
 }
@@ -759,9 +760,9 @@ async function viewTry(mode) {
     tryLevel = b.dataset.lev; document.querySelectorAll("[data-lev]").forEach(x => x.classList.toggle("on", x === b));
     if (tryRedraw) tryRedraw();
   });
-  if (STATIC) liveUrl().then(u => { const b = $("#livebn"); if (b) b.textContent = u
-    ? "Live: edit the transcript or paste your own, and each line is scored by Param2 as it arrives. The samples replay their saved scores."
-    : "Live scoring is offline right now. The samples replay with their saved scores."; });
+  if (STATIC) liveUrl().then(u => { const b = $("#livebn"); if (b) b.textContent = u && liveUrl.api
+    ? "Live: edit the transcript or paste your own, and each line is scored by Param2 as it arrives. The examples replay their saved Param2 scores."
+    : "Live Param2 scoring has ended with the event API. Pick an example: each replays the scores Param2 gave it, line by line."; });
 }
 let tryLevel = "balanced", tryRedraw = null;
 async function runTry(mode) {

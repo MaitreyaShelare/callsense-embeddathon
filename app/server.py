@@ -172,9 +172,13 @@ async def public_gate(request, call_next):
     return resp
 
 
+API_STATE = {"ok": True, "t": 0.0}   # last outcome of a live embedding call; after a failure, retried at most every 2 minutes
+
+
 @app.get("/api/ping")
 def ping():
-    return {"ok": True}
+    """Tells the page whether new lines can be scored (the event API is up) or only saved lines (cache)."""
+    return {"ok": True, "api": API_STATE["ok"] or time.time() - API_STATE["t"] > 120}
 
 
 class SearchReq(BaseModel):
@@ -495,10 +499,13 @@ def live(req: LiveReq):
     t0 = time.time()
     todo = [t for t, k in zip(texts, keys) if k not in QC]
     cached = not todo
+    if todo and not API_STATE["ok"] and time.time() - API_STATE["t"] < 120:
+        raise HTTPException(503, "Live Param2 scoring is not available right now (the event API has closed). Lines scored before still work: pick an example.")
     try:
         if todo:
             from param2 import embed
             V = np.asarray(embed(todo, retries=1), dtype=np.float32)
+            API_STATE.update(ok=True, t=time.time())
             V /= np.linalg.norm(V, axis=1, keepdims=True)
             with _lock:
                 API_CALLS["n"] += 1
@@ -506,7 +513,8 @@ def live(req: LiveReq):
                     QC["doc2048::" + t] = [round(float(x), 6) for x in vv]
                 QCACHE.write_text(json.dumps(QC))
     except Exception as e:
-        raise HTTPException(503, f"The embedding API didn't answer ({str(e)[:80]}).")
+        API_STATE.update(ok=False, t=time.time())
+        raise HTTPException(503, f"Live Param2 scoring is not available right now (the embedding API didn't answer: {str(e)[:60]}). Lines scored before still work: pick an example.")
     v = np.asarray(QC[keys[0]], dtype=np.float32)
     t1 = time.time()
     if req.mode == "scam":

@@ -20,6 +20,12 @@
    "text": "Caller: Hello, I am from a jobs portal. We have received your application for a job opportunity. Are you Rahul?\nYou: Yes, I am Rahul.\nCaller: We have openings at top IT companies with a 10 LPA offer. Are you interested?\nYou: Yes, I am interested.\nCaller: Okay, we will take a few tests and you need to confirm your slot for the interview. Are you okay with booking your slot?\nYou: Yes, what exactly do I need to do?\nCaller: Nothing much, we will share a Google form for you to fill in your details, and you need to attach a screenshot of the payment for booking the slot.\nYou: How much do I need to pay?\nCaller: For booking the slot, you need to pay 1 lakh rupees."
   },
   {
+   "id": "scam_jobfee_small_en",
+   "mode": "scam",
+   "title": "Same job offer, small fee (English)",
+   "text": "Caller: Hello, I am from a jobs portal. We have received your application for a job opportunity. Are you Rahul?\nYou: Yes, I am Rahul.\nCaller: We have openings at top IT companies with a 10 LPA offer. Are you interested?\nYou: Yes, I am interested.\nCaller: Okay, we will take a few tests and you need to confirm your slot for the interview. Are you okay with booking your slot?\nYou: Yes, what exactly do I need to do?\nCaller: Nothing much, we will share a Google form for you to fill in your details, and you need to attach a screenshot of the payment for booking the slot.\nYou: How much do I need to pay?\nCaller: For booking the slot, you need to pay 3,000 rupees."
+  },
+  {
    "id": "normal_en",
    "mode": "scam",
    "title": "Clinic appointment reminder (English)",
