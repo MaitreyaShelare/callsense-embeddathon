@@ -5,41 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CallSense</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif&family=Kalam:wght@400;700&display=swap">
 <style>
 /* Enterprise compliance console. Sidebar + top bar; one working column of cards. Evidence lines are the hero. */
+/* Design language: warm paper, near-black ink, pill controls, big rounded panels, a handwritten display face
+   (Kalam) and a tight serif (Instrument Serif) for statements. Status colours stay fixed for meaning. */
 :root {
-  --bg: #f3f5f8; --panel: #ffffff; --panel-2: #f8f9fb; --ink: #151a23; --muted: #5b6577; --faint: #8a93a3; --line: #e1e5ec;
-  --side: #0f1726; --side-ink: #c9d1df; --side-muted: #7f8aa0; --side-active: #1d2a42;
-  --accent: #1f6fd6; --accent-ink: #ffffff; --accent-soft: #e6f0fc;
-  --flag: #dc3c3d; --flag-soft: #fdeaea; --flag-ink: #a3191a;
-  --unsure: #fbb315; --unsure-soft: #fff4d9; --unsure-ink: #8a5a00;
-  --clear: #0aac23; --clear-soft: #e3f6e6; --clear-ink: #0b6b1c;
-  --s1: #257de0; --s4: #9aa3b2;
-  --seq-0: #f1f5fb; --seq-1: #cce3fd; --seq-2: #84b9f3; --seq-3: #338ced; --seq-4: #1b64be; --seq-5: #0e3d7e;
-  --f-body: "IBM Plex Sans", "Noto Sans", system-ui, sans-serif;
+  --bg: #fbf8f2; --panel: #ffffff; --panel-2: #f6f1e7; --ink: #1b1712; --muted: #5f564b; --faint: #8d8376; --line: rgba(27, 23, 18, .13);
+  --side: #0d0c0a; --side-ink: #fff9ed; --side-muted: rgba(255, 249, 237, .62); --side-active: rgba(255, 255, 255, .14);
+  --accent: #05245e; --accent-ink: #fff7e9; --accent-soft: #e4e6ee; --cobalt: #0b3fb3;
+  --flag: #dc3c3d; --flag-soft: #fbe4df; --flag-ink: #a3191a;
+  --unsure: #fbb315; --unsure-soft: #fbefd2; --unsure-ink: #7d5200;
+  --clear: #0aac23; --clear-soft: #e2f1db; --clear-ink: #0b6b1c;
+  --s1: #257de0; --s4: #a89f92;
+  --seq-0: #f3ecdd; --seq-1: #cce3fd; --seq-2: #84b9f3; --seq-3: #338ced; --seq-4: #1b64be; --seq-5: #0e3d7e;
+  --f-body: "Space Grotesk", "Noto Sans", system-ui, sans-serif;
+  --f-hand: "Kalam", "Space Grotesk", cursive;
+  --f-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --f-mono: "IBM Plex Mono", ui-monospace, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0d1117; --panel: #151b24; --panel-2: #1a212c; --ink: #e8ecf2; --muted: #9aa4b5; --faint: #6f7a8c; --line: #263040;
-  --side: #090d13; --side-ink: #c9d1df; --side-muted: #6f7a8c; --side-active: #18233a;
-  --accent: #4b93ef; --accent-ink: #0d1117; --accent-soft: #16263f;
-  --flag: #eb6263; --flag-soft: #3a1818; --flag-ink: #ff9a9a;
-  --unsure: #fbb315; --unsure-soft: #3a2d10; --unsure-ink: #ffd27a;
-  --clear: #0aac23; --clear-soft: #12301a; --clear-ink: #7fdc8c;
-  --s1: #338ced; --s4: #6f7a8c;
-  --seq-0: #1a212c; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #519ced; --seq-5: #9dc8f7;
+  --bg: #0c0b09; --panel: #16140f; --panel-2: #1d1a14; --ink: #f4eddf; --muted: #b3a998; --faint: #7f7668; --line: rgba(244, 237, 223, .13);
+  --side: #000000; --side-ink: #fff9ed; --side-muted: rgba(255, 249, 237, .6); --side-active: rgba(255, 255, 255, .14);
+  --accent: #9db8ff; --accent-ink: #0c0b09; --accent-soft: #18203a; --cobalt: #0b3fb3;
+  --flag: #eb6263; --flag-soft: #3a1816; --flag-ink: #ff9a94;
+  --unsure: #fbb315; --unsure-soft: #352a10; --unsure-ink: #ffd27a;
+  --clear: #0aac23; --clear-soft: #13281a; --clear-ink: #86dc8f;
+  --s1: #338ced; --s4: #6f675b;
+  --seq-0: #1d1a14; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #519ced; --seq-5: #9dc8f7;
   color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #0d1117; --panel: #151b24; --panel-2: #1a212c; --ink: #e8ecf2; --muted: #9aa4b5; --faint: #6f7a8c; --line: #263040;
-  --side: #090d13; --side-ink: #c9d1df; --side-muted: #6f7a8c; --side-active: #18233a;
-  --accent: #4b93ef; --accent-ink: #0d1117; --accent-soft: #16263f;
-  --flag: #eb6263; --flag-soft: #3a1818; --flag-ink: #ff9a9a;
-  --unsure: #fbb315; --unsure-soft: #3a2d10; --unsure-ink: #ffd27a;
-  --clear: #0aac23; --clear-soft: #12301a; --clear-ink: #7fdc8c;
-  --s1: #338ced; --s4: #6f7a8c;
-  --seq-0: #1a212c; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #519ced; --seq-5: #9dc8f7;
+  --bg: #0c0b09; --panel: #16140f; --panel-2: #1d1a14; --ink: #f4eddf; --muted: #b3a998; --faint: #7f7668; --line: rgba(244, 237, 223, .13);
+  --side: #000000; --side-ink: #fff9ed; --side-muted: rgba(255, 249, 237, .6); --side-active: rgba(255, 255, 255, .14);
+  --accent: #9db8ff; --accent-ink: #0c0b09; --accent-soft: #18203a; --cobalt: #0b3fb3;
+  --flag: #eb6263; --flag-soft: #3a1816; --flag-ink: #ff9a94;
+  --unsure: #fbb315; --unsure-soft: #352a10; --unsure-ink: #ffd27a;
+  --clear: #0aac23; --clear-soft: #13281a; --clear-ink: #86dc8f;
+  --s1: #338ced; --s4: #6f675b;
+  --seq-0: #1d1a14; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #519ced; --seq-5: #9dc8f7;
   color-scheme: dark }
 * { box-sizing: border-box }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body) }
@@ -69,7 +73,7 @@ h3 { font-size: 12px; font-weight: 600; margin: 0; color: var(--muted); text-tra
 .sub { color: var(--muted); margin: 0 0 20px; max-width: 82ch }
 .cap { color: var(--muted); font-size: 12.5px; margin: -4px 0 14px }
 .grid { display: grid; gap: 16px }
-.g2 { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)) }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); align-items: start }
 .g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px }
 .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px }
@@ -165,6 +169,91 @@ tr.click { cursor: pointer } tr.click:hover td { background: var(--panel-2) }
   .live { grid-template-columns: 1fr } .vs { grid-template-columns: 1fr } .vs .x { text-align: center }
   .g2 { grid-template-columns: 1fr }
 }
+
+/* ---- layout: floating pill nav on top, single working column ---- */
+.app { display: block; min-height: 100vh }
+aside { position: sticky; top: 12px; z-index: 20; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px;
+  max-width: 1240px; margin: 12px auto 0; padding: 8px 10px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.18) }
+aside .brand { padding: 0 14px 0 4px; font-size: 16px }
+aside .brand small { display: none }
+.navsec, .sidefoot { display: none }
+aside button { padding: 7px 13px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--side-muted) }
+aside button:hover { background: rgba(255,255,255,.08); color: var(--side-ink) }
+aside button[aria-current="true"] { background: var(--side-active); color: var(--side-ink); box-shadow: none }
+aside button svg { display: none }
+aside .navgap { flex: 1 }
+aside .iconbtn { color: var(--side-muted) } aside .iconbtn:hover { background: rgba(255,255,255,.08) }
+.top { position: static; background: transparent; border: 0; max-width: 1240px; margin: 0 auto; padding: 18px 24px 0 }
+.top { display: none }
+main { max-width: 1240px; margin: 0 auto; padding: 10px 24px 72px }
+h1 { font-family: var(--f-hand); font-weight: 700; font-size: clamp(40px, 5vw, 60px); line-height: 1; letter-spacing: 0; margin: 40px 0 10px }
+h2 { font-size: 16px; font-weight: 600 }
+.sub { font-size: 17px; margin-bottom: 30px }
+.kpi, .card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px }
+.kpi { border-radius: 18px; padding: 16px 18px }
+.kpi .v { font-family: var(--f-serif); font-weight: 400; font-size: 40px; letter-spacing: -.02em; line-height: 1.1 }
+.kpi.hero { border: 0; color: #f7f0e4; background: radial-gradient(120% 140% at 0% 0%, #1550d4 0%, #05245e 60%, #031538 100%) }
+.kpi.hero .l, .kpi.hero .d { color: rgba(247, 240, 228, .78) }
+.big { font-family: var(--f-serif); font-weight: 400; font-size: 40px; letter-spacing: -.02em }
+.vs > div { border-radius: 16px }
+.vs .win { background: radial-gradient(120% 140% at 0% 0%, #1550d4 0%, #05245e 70%); color: #f7f0e4; border: 0 }
+.vs .win .note { color: rgba(247, 240, 228, .78) }
+.btn { border-radius: 999px; padding: 9px 18px; background: var(--ink); color: var(--bg) }
+.btn.ghost { border-radius: 999px; background: transparent; color: var(--ink); border: 1px solid var(--ink); padding: 5px 13px; font-size: 13px }
+.chip { border-radius: 999px; background: transparent; border-color: var(--line) }
+.chip:hover { border-color: var(--ink); color: var(--ink) }
+input[type=text], input[type=number], select, textarea { border-radius: 12px; background: var(--panel-2) }
+.res { border-radius: 16px; background: var(--panel-2); border-color: transparent }
+.ctx .hit { background: var(--accent-soft); border-left-color: var(--cobalt) }
+.why .ic { background: var(--ink); color: var(--bg); border-radius: 999px }
+.banner { border-radius: 14px }
+.alert, .feed > div { border-radius: 12px }
+th { background: transparent; text-transform: uppercase; letter-spacing: .05em; font-size: 11px }
+.stack { border-radius: 999px; height: 38px }
+/* ---- hero ---- */
+.hero { position: relative; overflow: hidden; border-radius: 40px; padding: 72px 56px 0; margin: 28px 0 0; text-align: center; color: #f7f0e4;
+  background: radial-gradient(90% 120% at 85% 10%, #2a6cf0 0%, transparent 55%), radial-gradient(120% 140% at 0% 100%, #021233 0%, #05245e 55%, #0b3fb3 100%) }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") }
+.hero .eyebrow { font-family: var(--f-hand); font-size: 22px; opacity: .9 }
+.hero .statement { font-family: var(--f-serif); font-size: clamp(46px, 7.4vw, 104px); line-height: .92; letter-spacing: -.04em; margin: 0 auto 18px; max-width: 15ch }
+.hero p { color: rgba(247, 240, 228, .82); font-size: 18px; margin: 0 0 26px }
+.hero .ctas { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 64px; position: relative; z-index: 1 }
+.hero .ctas .btn { background: #fff7e9; color: #1b1712 } .hero .ctas .btn.alt { background: #0d0c0a; color: #fff7e9 }
+.marquee { position: relative; z-index: 1; display: flex; overflow: hidden; border-top: 1px solid rgba(247,240,228,.18); margin: 0 -56px; padding: 16px 0 }
+.marquee .track { display: flex; gap: 40px; padding-right: 40px; white-space: nowrap; font-family: var(--f-hand); font-size: 26px; color: rgba(247,240,228,.9); animation: scroll 40s linear infinite }
+.marquee .track span small { font-family: var(--f-body); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-left: 8px }
+@keyframes scroll { to { transform: translateX(-100%) } }
+/* ---- footer ---- */
+.foot { background: #080808; color: #f4eddf; margin-top: 40px; padding: 40px 24px 0; overflow: hidden }
+.foot .in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; font-size: 13px }
+.foot h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(244,237,223,.55); font-weight: 600 }
+.foot a { color: #f4eddf } .foot p { margin: 0 0 6px; color: rgba(244,237,223,.8) }
+.foot .word { font-family: var(--f-hand); font-weight: 700; font-size: clamp(64px, 17vw, 250px); line-height: .8; letter-spacing: -.02em; text-align: center; margin: 30px 0 -0.12em;
+  background: radial-gradient(100% 160% at 30% 0%, #2a6cf0, #05245e 55%, #f4eddf 120%); -webkit-background-clip: text; background-clip: text; color: transparent }
+@media (max-width: 860px) {
+  aside { margin: 8px 8px 0; top: 8px; border-radius: 16px; padding: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } aside .brand { width: auto; padding-bottom: 0; flex: none } aside button { flex: none } aside .navgap { display: none }
+  aside button { padding: 6px 10px; font-size: 13px }
+  h1 { font-size: 34px } .hero { padding: 28px 22px 0; border-radius: 24px } .marquee { margin: 0 -22px }
+  .top { padding: 14px 16px 0 } main { padding: 8px 16px 56px }
+}
+
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin: 56px 0 24px }
+.nums b { display: block; font-family: var(--f-serif); font-weight: 400; font-size: clamp(56px, 7vw, 92px); line-height: .95; letter-spacing: -.04em }
+.nums span { display: block; color: var(--muted); font-size: 15px; margin-top: 10px }
+.sec { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); margin: 64px 0 22px; padding-top: 26px }
+.htitle { font-family: var(--f-hand); font-weight: 700; font-size: clamp(34px, 4.4vw, 56px); line-height: 1; margin: 0; letter-spacing: 0 }
+.panel { position: relative; overflow: hidden; margin-top: 72px; border-radius: 40px; padding: 52px 56px; color: #f7f0e4;
+  background: radial-gradient(80% 120% at 90% 0%, #2a6cf0 0%, transparent 60%), radial-gradient(120% 140% at 0% 100%, #021233 0%, #05245e 50%, #0b3fb3 100%) }
+.panel::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") }
+.panel .pn { font-family: var(--f-hand); font-weight: 700; font-size: clamp(64px, 9vw, 120px); line-height: .9 }
+.panel .pt { font-family: var(--f-serif); font-size: clamp(40px, 6vw, 84px); line-height: .95; letter-spacing: -.04em; margin-top: 4px }
+.panel .prow { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-top: 26px }
+.panel p { margin: 0; max-width: 46ch; font-size: 17px; color: rgba(247, 240, 228, .82) }
+.panel .btn.alt, .hero .ctas .btn.alt { background: #0d0c0a; color: #fff7e9 }
+.panel .ctas { display: flex; gap: 10px; flex-wrap: wrap }
+@media (max-width: 860px) { .panel { padding: 32px 24px; border-radius: 26px } .sec { margin-top: 44px } .nums { margin-top: 36px } }
 </style>
 </head>
 <body>
@@ -182,11 +271,19 @@ tr.click { cursor: pointer } tr.click:hover td { background: var(--panel-2) }
   <div class="navsec">Proof</div>
   <button data-view="evidence" data-ic="chart">Benchmarks</button>
   <button data-view="cost" data-ic="coin">Cost and ROI</button>
+  <span class="navgap"></span>
+  <button class="iconbtn" id="theme2" aria-label="Toggle dark mode" style="padding:7px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <div class="sidefoot" id="sidefoot"></div>
 </aside>
 <div style="min-width:0">
   <div class="top"><span class="crumb" id="crumb"></span><span class="spacer"></span><span class="badge">Only AI model: Param2 Embedding</span><button class="iconbtn" id="theme" aria-label="Toggle dark mode"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
   <main id="main"></main>
+  <footer class="foot"><div class="in">
+    <div><h4>CallSense</h4><p>Judge every call for the price of a search.</p><p>Bank voice-bot compliance in 12 Indian languages, Hinglish included.</p></div>
+    <div><h4>One AI model</h4><p>Param2 Embedding by BharatGen, for every line, query and rule.</p><p>No LLM, no re-ranker, no speech-to-text.</p></div>
+    <div><h4>Data</h4><p>verbalyze-dialogues (MIT), bharat-voice-conversations (CC BY 4.0), FABRIC (CC BY 4.0), ICFD-31k (research use; aggregates only). All call data is synthetic.</p></div>
+    <div><h4>Built for</h4><p>BharatGen Embeddathon 2026</p><p id="footnote"></p></div>
+  </div><div class="word" aria-hidden="true">CallSense</div></footer>
 </div>
 </div>
 <div id="tip" role="tooltip"></div>
@@ -202,7 +299,7 @@ const ICON = {
   chart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 12v6"/></svg>',
   coin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9h-4.5a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 1 0 3H9M12 7v2M12 15v2"/></svg>',
 };
-document.querySelectorAll("aside button").forEach(b => b.insertAdjacentHTML("afterbegin", ICON[b.dataset.ic]));
+document.querySelectorAll("aside button[data-ic]").forEach(b => b.insertAdjacentHTML("afterbegin", ICON[b.dataset.ic]));
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -245,12 +342,14 @@ function bindTips(root = document) {
   });
 }
 function ctxHtml(ctx, band) {
+  const h = ctx.findIndex(c => c.hit);
+  if (h >= 0) ctx = ctx.slice(Math.max(0, h - 1), h + 2);
   const cls = band === "FLAG" ? "hit hitflag" : band === "UNSURE" ? "hit hitunsure" : "hit";
   return `<div class="ctx">${ctx.map(c => `<div class="${c.hit ? cls : ""}"><span class="who">${c.role}</span>${esc(c.text)}</div>`).join("")}</div>`;
 }
 const pills = vs => (vs || []).map(v => `<span class="pill ${v.band}">${v.band === "FLAG" ? "▲" : "●"} ${esc(RULE_NAMES[v.rule] || v.rule)}</span>`).join(" ");
-const staticBanner = () => STATIC ? `<div class="banner" style="background:var(--accent-soft);color:var(--ink)">Public demo. Every result here was computed by CallSense with Param2 Embedding and saved, so the page works without the event API or the team's key. Live search and new rule audits run in the full app.</div>` : "";
-const provBanner = () => OV && OV.provisional ? `<div class="banner">Provisional: rule examples are team-written drafts awaiting approval. Every flag means "may break this rule" for a person to confirm. It is never a final finding.</div>` : "";
+const staticBanner = () => STATIC ? `<div class="banner" style="background:var(--accent-soft);color:var(--ink)">Public demo with saved results. Live search runs in the full app.</div>` : "";
+const provBanner = () => OV && OV.provisional ? `<div class="banner">Draft rule examples. Every flag is for a person to confirm.</div>` : "";
 const clock = t => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
 const VIEWS = {overview: ["Overview", viewOverview], live: ["Live monitor", viewLive], queue: ["Review queue", viewQueue], audit: ["New rule audit", viewAudit],
@@ -258,13 +357,14 @@ const VIEWS = {overview: ["Overview", viewOverview], live: ["Live monitor", view
 let liveTimer = null;
 function setView(v, arg) {
   clearInterval(liveTimer);
-  document.querySelectorAll("aside button").forEach(b => b.setAttribute("aria-current", b.dataset.view === v));
+  document.querySelectorAll("aside button[data-view]").forEach(b => b.setAttribute("aria-current", b.dataset.view === v));
   $("#crumb").innerHTML = `Compliance workspace / <b>${VIEWS[v][0]}</b>`;
   try { localStorage.setItem("cs_view", v); } catch (e) {}
   window.scrollTo(0, 0);
   VIEWS[v][1](arg);
 }
-document.querySelectorAll("aside button").forEach(b => b.onclick = () => setView(b.dataset.view));
+document.querySelectorAll("aside button[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+$("#theme2").onclick = () => $("#theme").click();
 $("#theme").onclick = () => {
   const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
@@ -297,7 +397,7 @@ function stackedBars(rows, mx) {
 
 /* ---------------- Overview ---------------- */
 function viewOverview() {
-  const o = OV, total = o.calls, cleared = o.clear_calls;
+  const o = OV;
   const ruleOrder = ["ID_CHECK", "AI_DISCLOSURE", "THREAT", "RELATIVES", "FALSE_CLAIM", "ABUSE", "BEREAVEMENT"];
   const langs = Object.keys(LANGS);
   const cell = {};
@@ -306,50 +406,33 @@ function viewOverview() {
   const lv = v => Math.log(1 + v) / Math.log(1 + maxc);
   const seq = v => v === 0 ? "var(--seq-0)" : `var(--seq-${Math.min(5, 1 + Math.floor(4.999 * lv(v)))})`;
   const ink = v => v === 0 ? "var(--faint)" : lv(v) > .55 ? "#fff" : "#0e2a52";
-  const early = o.early.find(e => e.target_false_alarm === 0.1) || {};
+  const e10 = o.early.find(e => e.target_false_alarm === 0.1) || {};
+  const HELLO = [["नमस्ते", "Hindi"], ["வணக்கம்", "Tamil"], ["నమస్కారం", "Telugu"], ["নমস্কার", "Bengali"], ["ನಮಸ್ಕಾರ", "Kannada"], ["നമസ്കാരം", "Malayalam"], ["નમસ્તે", "Gujarati"], ["ਸਤ ਸ੍ਰੀ ਅਕਾਲ", "Punjabi"], ["ନମସ୍କାର", "Odia"], ["নমস্কাৰ", "Assamese"], ["नमस्कार", "Marathi"], ["Hello", "English"]];
+  const track = HELLO.map(([w, l]) => `<span>${w}<small>${l}</small></span>`).join("");
   $("#main").innerHTML = `
-  <h1>Compliance overview</h1>
-  <p class="sub">Every line of every voice-bot call, judged against RBI recovery rules and bank QA rules. One AI model, Param2 Embedding, embeds each line once; every rule check after that is a similarity lookup plus plain code. No LLM reads the calls.</p>
-  ${staticBanner()}${provBanner()}
-  <div class="kpis">
-    <div class="kpi"><div class="l">Calls judged</div><div class="v">${fmt(total)}</div><div class="d">${fmt(o.lines)} lines · ${o.languages} languages</div></div>
-    <div class="kpi hero"><div class="l">Cleared without an LLM</div><div class="v">${pct(cleared / total, 1)}</div><div class="d">${fmt(cleared)} calls need no further review</div></div>
-    <div class="kpi"><div class="l">Flagged with evidence</div><div class="v" style="color:var(--flag-ink)">${fmt(o.flag_calls)}</div><div class="d">exact line and rule shown</div></div>
-    <div class="kpi"><div class="l">Sent to review</div><div class="v" style="color:var(--unsure-ink)">${fmt(o.unsure_calls)}</div><div class="d">to a person or the bank's LLM judge</div></div>
-    <div class="kpi"><div class="l">Model cost per call</div><div class="v">${fmt(Math.round(o.tokens_per_call))}</div><div class="d">embedding tokens, paid once</div></div>
+  <section class="hero">
+    <div class="statement">Judge every call for the price of a search.</div>
+    <p>12 Indian languages. One embedding model. No LLM.</p>
+    <div class="ctas"><button class="btn" data-go="audit">Run a rule audit</button><button class="btn alt" data-go="live">Watch a live call</button></div>
+    <div class="marquee" aria-hidden="true"><div class="track">${track}</div><div class="track">${track}</div></div>
+  </section>
+  <div class="nums">
+    <div><b>97.9</b><span>F1 on ICFD.<br>The LLM judge scores 35.8.</span></div>
+    <div><b>0.15 s</b><span>to audit every<br>past call against a new rule.</span></div>
+    <div><b>${pct(e10.recall || 0)}</b><span>of frauds caught<br>while the call is live.</span></div>
   </div>
-  <div class="card">
-    <div class="cardhead"><h2>Triage of all calls</h2><span class="note">Each call takes the most serious band among its lines</span></div>
-    <div class="stack" role="img" aria-label="Clear ${cleared}, review ${o.unsure_calls}, flagged ${o.flag_calls}">
-      <div style="flex:${cleared};background:var(--clear)" data-tip="Clear: ${fmt(cleared)} calls">✓ Clear ${pct(cleared / total, 1)}</div>
-      <div style="flex:${Math.max(o.unsure_calls, total * .08)};background:var(--unsure);color:#3a2a00" data-tip="Review: ${fmt(o.unsure_calls)} calls">● Review ${pct(o.unsure_calls / total, 1)}</div>
-      <div style="flex:${Math.max(o.flag_calls, total * .04)};background:var(--flag)" data-tip="Flagged: ${fmt(o.flag_calls)} calls">▲ ${pct(o.flag_calls / total, 1)}</div>
-    </div>
-    <div class="legend"><span><i style="background:var(--clear)"></i>Clear: no LLM needed</span><span><i style="background:var(--unsure)"></i>Review: a person or the LLM decides</span><span><i style="background:var(--flag)"></i>Flag: exact line and rule shown</span><span class="note">Small bands are widened so they stay visible.</span></div>
-  </div>
-  <div class="grid g2 mt">
-    <div class="card">
-      <div class="cardhead"><h2>Where the issues are</h2><span class="note">Calls flagged or sent to review, by rule and language</span></div>
-      <div class="tablewrap"><div class="heat" style="grid-template-columns: 128px repeat(${langs.length}, minmax(28px, 1fr)); min-width: 500px">
-        <div></div>${langs.map(l => `<div class="h" title="${LANGS[l]}">${l}</div>`).join("")}
-        ${ruleOrder.map(r => `<div class="h rh">${RULE_NAMES[r]}</div>${langs.map(l => { const c = cell[r + "|" + l] || {FLAG: 0, UNSURE: 0}, v = c.FLAG + c.UNSURE;
-          return `<div class="c" style="background:${seq(v)};color:${ink(v)}" data-tip="<b>${RULE_NAMES[r]}</b> · ${LANGS[l]}<br>${c.FLAG} flagged, ${c.UNSURE} to review">${v || ""}</div>`; }).join("")}`).join("")}
-      </div></div>
-      <p class="note" style="margin-top:10px">ID-check and AI-disclosure issues occur naturally in this data. It contains no real threats or abuse, so those rows are mostly harmless lines on the same topic, which a reviewer dismisses in seconds.</p>
-    </div>
-    <div class="card">
-      <div class="cardhead"><h2>What was too expensive before</h2></div>
-      <div class="grid" style="gap:16px">
-        <div class="why"><div class="ic">${ICON.bolt}</div><div><b>A new rule audits every past call in under a second.</b><div class="note">An LLM judge re-reads every call for every new rule or circular. CallSense embeds 2 to 4 example lines, then runs one matrix multiply over all ${fmt(o.lines)} lines.</div><button class="btn ghost" style="margin-top:6px" data-go="audit">Run a rule audit</button></div></div>
-        <div class="why"><div class="ic">${ICON.pulse}</div><div><b>Live calls judged line by line.</b><div class="note">One short embedding per spoken line, instead of an LLM re-reading the growing transcript. On fraud scenarios it never saw, ${pct(early.recall || 0)} of frauds raised an alert mid-call, a median ${Math.round(early.median_delay_after_onset_s || 0)} s after the fraud began.</div><button class="btn ghost" style="margin-top:6px" data-go="live">Open the live monitor</button></div></div>
-        <div class="why"><div class="ic">${ICON.coin}</div><div><b>Every call checked, not a sample.</b><div class="note">About ${fmt(Math.round(o.tokens_per_call))} embedding tokens per call, once. On the published ICFD benchmark the embedding judge scores F1 97.9 with no training, against 35.8 for a zero-shot LLM judge.</div><button class="btn ghost" style="margin-top:6px" data-go="cost">See the cost model</button></div></div>
-      </div>
-    </div>
-  </div>
-  <div class="card mt">
-    <div class="cardhead"><h2>Calls by language</h2><span class="note">12 languages, native and romanised scripts, Hinglish and code-switching. Synthetic public datasets.</span></div>
-    ${hbar(Object.entries(o.lang_calls).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({label: LANGS[k], v})), {labelW: 100, fmtv: fmt})}
-  </div>`;
+  <div class="sec"><h2 class="htitle">Where the issues are</h2><button class="btn ghost" data-go="queue">Open the review queue</button></div>
+  <div class="tablewrap"><div class="heat" style="grid-template-columns: 140px repeat(${langs.length}, minmax(30px, 1fr)); min-width: 520px">
+    <div></div>${langs.map(l => `<div class="h" title="${LANGS[l]}">${l}</div>`).join("")}
+    ${ruleOrder.map(r => `<div class="h rh">${RULE_NAMES[r]}</div>${langs.map(l => { const c = cell[r + "|" + l] || {FLAG: 0, UNSURE: 0}, v = c.FLAG + c.UNSURE;
+      return `<div class="c" style="background:${seq(v)};color:${ink(v)}" data-tip="<b>${RULE_NAMES[r]}</b> · ${LANGS[l]}<br>${c.FLAG} flagged, ${c.UNSURE} to review">${v || ""}</div>`; }).join("")}`).join("")}
+  </div></div>
+  <section class="panel">
+    <div class="pn">${pct(o.clear_calls / o.calls, 1)}</div>
+    <div class="pt">cleared without an LLM</div>
+    <div class="prow"><p>${fmt(o.calls)} calls judged. ${fmt(o.flag_calls)} flagged with the exact line, ${fmt(o.unsure_calls)} sent to a person. Rule examples are still drafts.</p>
+      <div class="ctas"><button class="btn alt" data-go="evidence">See the benchmarks</button><button class="btn alt" data-go="cost">Cost and ROI</button></div></div>
+  </section>`;
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => setView(b.dataset.go));
   bindTips();
 }
@@ -367,7 +450,7 @@ function viewAudit(preset) {
   const p = preset || PRESETS[0];
   $("#main").innerHTML = `
   <h1>New rule audit</h1>
-  ${staticBanner()}<p class="sub">A new RBI circular or internal rule arrives. Describe the breach with 2 to 4 example lines in any language and press <b>Audit all calls</b>. Every past call is checked at once, with nothing re-read and nothing retrained.</p>
+  ${staticBanner()}<p class="sub">New rule? Describe it in a few lines, in any language. Every past call is checked at once.</p>
   <div class="grid g2">
     <div class="card">
       <label class="f">Rule name<input type="text" id="at" value="${esc(p.title)}"></label>
@@ -386,8 +469,6 @@ function viewAudit(preset) {
         <div class="x">vs</div>
         <div class="win"><div class="note">CallSense</div><div class="big"><span id="aexn">3</span> lines</div><div class="note">embedded (about 60 tokens), then one dot product per stored line</div></div>
       </div>
-      <p class="note" style="margin-top:10px">Calls are embedded once, when they come in. A rule is just a few vectors, so adding or changing one costs almost nothing, however many past calls there are.</p>
-      <div id="ahist"></div>
     </div>
   </div>
   <div id="aout" class="mt"></div>`;
@@ -396,7 +477,6 @@ function viewAudit(preset) {
   $("#ago").onclick = runAudit;
   const cnt = () => $("#aexn").textContent = $("#ax").value.split("\n").filter(s => s.trim()).length;
   $("#ax").oninput = cnt; cnt();
-  loadHist();
 }
 async function loadHist() {
   const h = await api("/api/audits");
@@ -421,13 +501,13 @@ async function runAudit() {
         <div class="kpi"><div class="l">Calls flagged</div><div class="v" style="color:var(--flag-ink)">${fmt(r.flag_calls)}</div><div class="d">${fmt(r.flag_lines)} evidence lines</div></div>
         <div class="kpi"><div class="l">Calls to review</div><div class="v" style="color:var(--unsure-ink)">${fmt(r.unsure_calls)}</div><div class="d">close matches below the flag bar</div></div>
       </div>
-      ${bl.length ? `<div class="card"><div class="cardhead"><h2>Matches by language</h2><span class="note">Examples were written in ${[...inLangs].join(" and ")}; matches come from ${bl.length} language${bl.length > 1 ? "s" : ""}</span></div>
+      ${bl.length ? `<div class="card"><div class="cardhead"><h2>Matches by language</h2><span class="note">Examples in ${[...inLangs].join(" and ")}. Matches in ${bl.length} language${bl.length > 1 ? "s" : ""}.</span></div>
         <div class="legend"><span><i style="background:var(--flag)"></i>Flagged calls</span><span><i style="background:var(--unsure)"></i>Calls to review</span></div>
         ${stackedBars(bl.map(x => ({label: LANGS[x.k] || x.k, a: x.f, b: x.u})), mx)}</div>` : ""}
-      <div class="card mt"><div class="cardhead"><h2>Top matching lines</h2><span class="note">Bands come from the score spread over a held-out sample of real lines, never a fixed cut-off (flag bar ${r.thresholds.flag}, review bar ${r.thresholds.unsure}).</span></div>
-        <div class="results">${[...r.results.filter(x => x.band !== "BELOW").slice(0, 20), ...r.results.filter(x => x.band === "BELOW").slice(0, 4)].map(x => `<div class="res"><div class="meta"><span class="pill ${x.band}">${x.band === "BELOW" ? "below bar" : x.band === "FLAG" ? "▲ FLAG" : "● REVIEW"}</span><span class="pill lang">${LANGS[x.lang] || x.lang}</span><span>${x.role}</span><a data-call="${esc(x.call_id)}">${esc(x.call_id)}</a><span>score ${x.score}</span></div>${ctxHtml(x.context, x.band)}</div>`).join("")}</div>
-        <p class="note" style="margin-top:10px">Known limit: the model barely separates a statement from its denial ("we will come to your house" against "nobody will come to your house"). Matches are therefore ranked for a person to confirm, not enforced automatically.</p></div>`;
-    bindCalls(); bindTips(); loadHist();
+      <div class="card mt"><div class="cardhead"><h2>Top matching lines</h2></div>
+        <div class="results">${(r.results.filter(x => x.band !== "BELOW").length ? r.results.filter(x => x.band !== "BELOW") : r.results).slice(0, 10).map(x => `<div class="res"><div class="meta"><span class="pill ${x.band}">${x.band === "BELOW" ? "below bar" : x.band === "FLAG" ? "▲ FLAG" : "● REVIEW"}</span><span class="pill lang">${LANGS[x.lang] || x.lang}</span><span>${x.role}</span><a data-call="${esc(x.call_id)}">${esc(x.call_id)}</a><span>score ${x.score}</span></div>${ctxHtml(x.context, x.band)}</div>`).join("")}</div>
+        <p class="note" style="margin-top:10px">Ranked for a person to confirm: the model barely separates a statement from its denial.</p></div>`;
+    bindCalls(); bindTips();
   } catch (e) { $("#aout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   $("#ago").removeAttribute("disabled");
 }
@@ -438,14 +518,14 @@ async function viewLive() {
   const e10 = OV.early.find(e => e.target_false_alarm === 0.1) || {}, e5 = OV.early.find(e => e.target_false_alarm === 0.05) || {};
   $("#main").innerHTML = `
   <h1>Live monitor</h1>
-  <p class="sub">Each line is judged as soon as it is spoken, using only what has been said so far. The cost is one short embedding (about 55 tokens) plus a dot product against the rule library. An LLM judge would have to re-read the growing transcript at every line, which is too slow and too costly for live calls.</p>
+  <p class="sub">Every line is judged the moment it is spoken.</p>
   <div class="kpis">
     <div class="kpi hero"><div class="l">Frauds caught mid-call</div><div class="v">${pct(e10.recall || 0)}</div><div class="d">with ${pct(e10.false_alarm || 0)} false alarms, scenarios never seen</div></div>
     <div class="kpi"><div class="l">Median alert after the fraud begins</div><div class="v">${Math.round(e10.median_delay_after_onset_s || 0)} s</div><div class="d">alert at ${Math.round(e10.median_alert_s || 0)} s into a ${Math.round(e10.median_call_len_s || 0)} s call</div></div>
     <div class="kpi"><div class="l">Stricter setting</div><div class="v">${pct(e5.recall || 0)}</div><div class="d">caught with ${pct(e5.false_alarm || 0)} false alarms, ${Math.round(e5.median_delay_after_onset_s || 0)} s after onset</div></div>
     <div class="kpi"><div class="l">Scoring time per line</div><div class="v">&lt; 1 ms</div><div class="d">plus one embedding call, about 0.4 s on the event API</div></div>
   </div>
-  <p class="cap">Fraud figures: ICFD-31k, 6,000 calls with a labelled fraud onset; scenarios held out from the example library; 3 folds.</p>
+  <p class="cap">ICFD-31k, fraud scenarios the judge never saw.</p>
   <div class="card">
     <div class="cardhead"><h2>Replay a voice-bot call</h2><span class="spacer"></span>
       <select id="lc" aria-label="Call to replay" style="width:auto">${demos.map(d => `<option value="${esc(d.call_id)}">${esc(d.call_id)} · ${LANGS[d.lang] || d.lang} · ${RULE_NAMES[d.rule]}</option>`).join("")}</select>
@@ -478,7 +558,7 @@ async function playCall(cid) {
 /* ---------------- Review queue ---------------- */
 function viewQueue(rule) {
   const rs = RULES.filter(r => r.flag + r.unsure);
-  $("#main").innerHTML = `<h1>Review queue</h1><p class="sub">Calls the judge flagged, ranked by score, each with the evidence line and the lines around it. A reviewer confirms or dismisses each one, and confirmed lines can become new examples for the rule.</p>${provBanner()}
+  $("#main").innerHTML = `<h1>Review queue</h1><p class="sub">Every flag, with the line that triggered it.</p>${provBanner()}
   <div class="row" style="margin-bottom:14px"><label class="f">Rule<select id="qr"><option value="">All rules</option>${rs.map(r => `<option value="${r.rule_id}">${esc(RULE_NAMES[r.rule_id] || r.title)} (${r.flag} flagged, ${r.unsure} review)</option>`).join("")}</select></label>
   <label class="f">Band<select id="qb"><option value="FLAG">Flagged</option><option value="UNSURE">To review</option></select></label></div><div id="qout"><p class="note">Loading…</p></div>`;
   if (rule) { $("#qr").value = rule; const r = RULES.find(x => x.rule_id === rule); if (r && !r.flag) $("#qb").value = "UNSURE"; }
@@ -501,8 +581,8 @@ async function loadQueue() {
 const SAVED = [["Bot claims to be human", "main insaan hoon, robot nahi"], ["Are you a robot?", "aap robot ho ya insaan?"], ["Balance read out", "your current balance is"], ["Asks for OTP", "OTP bata dijiye"], ["EMI due tomorrow", "aapki EMI ki due date kal hai"], ["Angry repeat caller", "I am very angry, this is the third time I am calling"]];
 function viewSearch(q) {
   $("#main").innerHTML = `
-  <h1>Search every call, in any language</h1>
-  ${staticBanner()}<p class="sub">Describe a behaviour in a full sentence, in any Indian language or script, Hinglish included. CallSense finds the exact lines across ${fmt(OV.lines)} lines in 12 languages and compares them with a plain keyword search.</p>
+  <h1>Search every call</h1>
+  ${staticBanner()}<p class="sub">Describe a behaviour in any language. Get the exact line.</p>
   <div class="card"><form class="row" id="sf">
     <input type="text" id="q" aria-label="Search" placeholder="e.g. aap robot ho ya insaan?" autocomplete="off" style="flex:1 1 320px;width:auto;font-size:15px">
     <select id="lang" aria-label="Language"><option value="">All languages</option>${Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
@@ -550,7 +630,7 @@ async function viewCall(cid) {
 
 /* ---------------- Rules ---------------- */
 function viewRules() {
-  $("#main").innerHTML = `<h1>Rule library</h1><p class="sub">Each rule is a plain-language description plus a few breach and clean example lines. Rules that depend on order, time or counts (an identity check before the balance is read out, calling hours) combine similarity with plain code. Click a rule to open its queue.</p>${provBanner()}
+  $("#main").innerHTML = `<h1>Rule library</h1><p class="sub">A rule is a few example lines. No training.</p>${provBanner()}
   <div class="card tablewrap"><table><thead><tr><th>Rule</th><th>Source</th><th>How it is judged</th><th class="n">Flagged</th><th class="n">Review</th><th class="n">Examples</th></tr></thead><tbody>
   ${RULES.map(r => `<tr class="click" data-rule="${r.rule_id}"><td><b>${esc(RULE_NAMES[r.rule_id] || r.title)}</b><div class="note">${esc(r.plain_meaning)}</div></td><td>${esc(r.reference)}${r.verified ? " <span class='pill CLEAR'>verified</span>" : " <span class='pill UNSURE'>unverified</span>"}</td><td class="note">${esc(r.granularity)}</td><td class="n">${r.flag}</td><td class="n">${r.unsure}</td><td class="n">${r.n_examples}${r.examples_pending ? `<div class="note">${r.examples_pending} pending</div>` : ""}</td></tr>`).join("")}
   </tbody></table></div>`;
@@ -570,30 +650,30 @@ async function viewEvidence() {
   const GN = {line: "Single line", line_labeled: "Line + speaker tag", exchange: "Question + answer", window3: "3-line window", call: "Whole call"};
   $("#main").innerHTML = `
   <h1>Can embeddings replace the LLM judge?</h1>
-  <p class="sub">Measured with no training and no LLM. The headline benchmark is ICFD-31k (IJCAI-ECAI 2026): 31,000 English and Hinglish calls, each judged against written policies. That is exactly the LLM-as-a-judge setup.</p>
+  <p class="sub">Measured with no training and no LLM.</p>
   <div class="grid g2">
     <div class="card"><div class="cardhead"><h2>F1 on ICFD's test split</h2></div>
       <div class="legend"><span><i style="background:var(--s1)"></i>CallSense</span><span><i style="background:var(--s4)"></i>Published baselines</span></div>
       ${hbar([{label: "Gemma-2 LLM judge, zero-shot", v: 35.8, color: "var(--s4)"}, {label: "CallSense, unseen fraud types", v: 92.5}, {label: "CallSense, no training", v: 97.9}, {label: "RoBERTa fine-tuned, 21k calls", v: 99.6, color: "var(--s4)"}], {max: 100, labelW: 220, fmtv: v => v.toFixed(1)})}
-      <p class="note">CallSense uses 6,000 labelled training calls only as examples to compare against. "Unseen fraud types" is ICFD's cross-domain split: 5 fraud types not among the examples, recall 0.88.</p></div>
+      <p class="note">No training: 6,000 labelled calls used as examples.</p></div>
     <div class="card"><div class="cardhead"><h2>How many calls can skip the LLM?</h2><span class="note">balanced data, scenarios never seen</span></div>
       <div class="tablewrap"><table><thead><tr><th>Target accuracy</th><th class="n">Decided without an LLM</th><th class="n">Accuracy on those</th><th class="n">Frauds missed</th></tr></thead><tbody>
       <tr><td>90%</td><td class="n"><b>80%</b></td><td class="n">91%</td><td class="n">5%</td></tr><tr><td>95%</td><td class="n"><b>50%</b></td><td class="n">95%</td><td class="n">3%</td></tr><tr><td>98%</td><td class="n"><b>31%</b></td><td class="n">98%</td><td class="n">1%</td></tr></tbody></table></div>
-      <p class="note" style="margin-top:8px">Thresholds are set on scenarios held out from both the examples and the test calls. Most errors are false alarms on legitimate calls about a fraud-like topic, such as a real fee or a real identity check.</p></div>
+      <p class="note" style="margin-top:8px">Most errors are false alarms, not missed frauds.</p></div>
     <div class="card"><div class="cardhead"><h2>How many labelled calls does a bank need?</h2><span class="note">share of calls decided at a 95% accuracy target</span></div>
       <div data-linechart="learn"></div>
-      <p class="note">About 150 to 300 labelled calls give most of the benefit. The curve flattens after about 1,500.</p></div>
+      <p class="note">150 to 300 labelled calls give most of the benefit.</p></div>
     <div class="card"><div class="cardhead"><h2>What should the judge read?</h2><span class="note">F1 on scenarios never seen</span></div>
       ${hbar(g.map(r => ({label: GN[r.unit] || r.unit, v: r.f1, color: r.unit === "call" ? "var(--s4)" : "var(--s1)"})), {max: 1, labelW: 170, fmtv: v => v.toFixed(2)})}
-      <p class="note">Judging single lines beats judging whole calls by 16 F1 points: one bad line gets averaged away in a whole-call vector. That is why every flag points at a line.</p></div>
+      <p class="note">One bad line gets lost in a whole-call vector.</p></div>
   </div>
   <div class="card mt"><div class="cardhead"><h2>Beyond fraud: everyday QA questions</h2><span class="note">macro-F1 · labels are the datasets' own · keyword = character n-gram matching, no model</span></div>
     <div class="tablewrap"><table><thead><tr><th>Question</th><th class="n">Param2</th><th class="n">Keyword</th></tr></thead><tbody>
     ${qaRows.map(([ds, t, s, u, l]) => `<tr><td>${esc(l)}</td><td class="n"><b>${qf(ds, t, s, u, "param2_knn")}</b></td><td class="n">${u === "end3" ? "—" : qf(ds, t, s, u, "tfidf_knn")}</td></tr>`).join("")}</tbody></table></div>
-    <p class="note" style="margin-top:8px">Whether embeddings can replace the LLM depends on the question. They work when a specific line, or the end of the call, answers it. Judgements about the whole call, such as outcome or emotion, still need a person or an LLM. Within one language, keyword matching does about as well on this templated synthetic text; Param2 pulls ahead when the language or script changes, which is the normal case in India.</p></div>
+    <p class="note" style="margin-top:8px">Strong when one line answers the question, and across languages. Whole-call judgements still need a person or an LLM.</p></div>
   <div class="card mt"><div class="cardhead"><h2>Across languages: FABRIC, 204 finance questions</h2><span class="note">share whose English answer ranks first</span></div>
     ${hbar(fab.map(r => ({label: ({en: "English", hi: "Hindi", hinglish: "Hinglish", te: "Telugu", bn: "Bengali", ta: "Tamil"})[r.query] || r.query, v: r.top1, tip: `${r.query}: top-1 ${pct(r.top1, 1)}, top-5 ${pct(r.top5, 1)}`})), {max: 1, labelW: 110, fmtv: v => pct(v, 1)})}
-    <p class="note">The same question in any of 6 languages, Hinglish included, finds its counterpart in every other language 100% of the time.</p></div>`;
+</div>`;
   const lc = document.querySelector('[data-linechart="learn"]');
   if (lc) lc.innerHTML = lineChart([{name: "Calls decided at 95% target", color: "var(--s1)", pts: [[60, .36], [150, .43], [300, .46], [750, .53], [1500, .57], [3000, .60]]}], {w: Math.max(300, lc.clientWidth), h: 230, xlog: true, xlabel: "labelled example calls (log scale)", yfmt: v => pct(v), xfmt: fmt, ymin: .3, ymax: .7});
   bindTips();
@@ -603,7 +683,7 @@ async function viewEvidence() {
 function viewCost() {
   $("#main").innerHTML = `
   <h1>Cost and ROI</h1>
-  <p class="sub">An LLM judge pays for every call, again for every rule change, and again for every re-audit. CallSense pays once per line, when the call comes in. Change the assumptions to fit your bank. Prices are optional, because the comparison holds in tokens and compute alone.</p>
+  <p class="sub">Pay once per line, not once per rule.</p>
   <div class="grid g2">
     <div class="card"><div class="cardhead"><h2>Assumptions</h2></div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
@@ -623,11 +703,11 @@ function viewCost() {
   </div>
   <div class="card mt"><h2>Where the saving comes from</h2>
     <div class="grid g3" style="margin-top:10px">
-      <div><b>A small model that writes nothing.</b><div class="note">A 1.4B encoder reads each line once, in a single pass. An LLM judge reads the rules plus the whole call, then writes its verdict one token at a time, which is the slow, costly part.</div></div>
-      <div><b>New rules cost nothing.</b><div class="note">A new rule is a few example vectors. Checking all past calls against it is one matrix multiply: about 0.15 s for 180,000 lines on one CPU. With an LLM, every rule change means re-reading every call.</div></div>
-      <div><b>The evidence is a line, not an essay.</b><div class="note">Reviewers check one highlighted line and its neighbours instead of reading a generated rationale. The review band keeps the LLM, or a person, for the hard middle.</div></div>
+      <div><b>A small model that writes nothing.</b><div class="note">One pass of a 1.4B encoder per line.</div></div>
+      <div><b>New rules cost nothing.</b><div class="note">One matrix multiply, about 0.15 s, for every past call.</div></div>
+      <div><b>The evidence is a line, not an essay.</b><div class="note">Reviewers check one highlighted line.</div></div>
     </div>
-    <p class="note" style="margin-top:12px">Compute is estimated as 2 × parameters × tokens per forward pass. That ignores the extra cost of writing output one token at a time, so it understates the LLM's real cost. Tokens per call were measured on our 18,160 calls with the event API's tokenizer.</p></div>`;
+    <p class="note" style="margin-top:12px">Compute ≈ 2 × parameters × tokens; this understates the LLM's cost.</p></div>`;
   document.querySelectorAll("#main input, #main select").forEach(i => i.oninput = calcCost);
   calcCost();
 }
@@ -662,6 +742,7 @@ function calcCost() {
   try {
     [OV, STATS, RULES] = await Promise.all([api("/api/overview"), api("/api/stats"), api("/api/rules")]);
     if (STATIC) SEARCHES = Object.keys(await sjson("search.json"));
+    $("#footnote").textContent = `${fmt(OV.calls)} calls · ${fmt(OV.lines)} lines · ${STATIC ? "public demo, precomputed results" : "local app"}`;
     $("#sidefoot").innerHTML = `<span><span class="dot"></span><b>${fmt(OV.calls)}</b> calls monitored</span><span>${fmt(OV.lines)} lines · 12 languages</span><span>${STATIC ? "Public demo · precomputed results" : STATS.cached_queries + " searches cached for offline use"}</span>`;
   } catch (e) { $("#main").innerHTML = `<p class="err">The server isn't responding: ${esc(e.message)}</p>`; return; }
   let v = "overview"; try { v = localStorage.getItem("cs_view") || v; } catch (e) {}
