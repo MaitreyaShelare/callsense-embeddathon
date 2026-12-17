@@ -137,7 +137,7 @@ tr.click { cursor: pointer } tr.click:hover td { background: var(--panel-2) }
 .hb { display: grid; grid-template-columns: var(--lw) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 22px }
 .hl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .ht { display: flex; align-items: center; gap: 2px; min-width: 0 }
-.ht i { display: block; height: 14px; border-radius: 0 4px 4px 0; flex: none }
+.ht i { display: block; height: 14px; border-radius: 0 4px 4px 0; flex: 0 1 auto; min-width: 2px }
 .ht b { font-weight: 500; font-variant-numeric: tabular-nums; margin-left: 6px; white-space: nowrap }
 @media (max-width: 600px) { .hb { grid-template-columns: minmax(80px, 38%) minmax(0, 1fr) } }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 8px 0 4px }
@@ -174,8 +174,8 @@ tr.click { cursor: pointer } tr.click:hover td { background: var(--panel-2) }
 
 /* ---- layout: floating pill nav on top, single working column ---- */
 .app { display: block; min-height: 100vh }
-aside { position: sticky; top: 12px; z-index: 20; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px;
-  max-width: 1240px; margin: 12px auto 0; padding: 8px 10px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.18) }
+aside { position: sticky; top: 12px; z-index: 20; height: auto; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 2px;
+  width: fit-content; max-width: calc(100% - 24px); margin: 12px auto 0; padding: 6px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.18) }
 aside .brand { padding: 0 14px 0 4px; font-size: 16px }
 aside .brand small { display: none }
 .navsec, .sidefoot { display: none }
@@ -183,7 +183,10 @@ aside button { padding: 7px 13px; border-radius: 999px; font-weight: 600; font-s
 aside button:hover { background: rgba(255,255,255,.08); color: var(--side-ink) }
 aside button[aria-current="true"] { background: var(--side-active); color: var(--side-ink); box-shadow: none }
 aside button svg { display: none }
-aside .navgap { flex: 1 }
+aside .navgap { display: none }
+aside .brand { padding: 0 12px 0 2px; width: auto; flex: none; margin: 0; line-height: 1 }
+aside .brand svg { display: block }
+aside #theme2 { margin-left: 2px; padding: 8px !important; border-radius: 999px } aside #theme2 svg { display: block; opacity: 1 }
 aside .iconbtn { color: var(--side-muted) } aside .iconbtn:hover { background: rgba(255,255,255,.08) }
 .top { position: static; background: transparent; border: 0; max-width: 1240px; margin: 0 auto; padding: 18px 24px 0 }
 .top { display: none }
@@ -233,7 +236,7 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .foot h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(244,237,223,.55); font-weight: 600 }
 .foot a { color: #f4eddf } .foot p { margin: 0 0 6px; color: rgba(244,237,223,.8) }
 @media (max-width: 860px) {
-  aside { margin: 8px 8px 0; top: 8px; border-radius: 16px; padding: 6px; flex-wrap: nowrap; overflow: visible } aside .brand { width: auto; padding-bottom: 0; flex: none } aside button { flex: none } aside .navgap { display: none }
+  aside { margin: 8px auto 0; top: 8px; border-radius: 999px; padding: 5px; flex-wrap: nowrap; overflow: visible } aside .brand { width: auto; padding-bottom: 0; flex: none } aside button { flex: none } aside .navgap { display: none }
   aside button { padding: 6px 10px; font-size: 13px }
   h1 { font-size: 34px } .hero { padding: 28px 22px 0; border-radius: 24px } .marquee { margin: 0 -22px }
   .top { padding: 14px 16px 0 } main { padding: 8px 16px 56px }
@@ -314,15 +317,13 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .turns i.caller { background: var(--ink) } .turns i.hot { background: var(--flag) }
 .panel .ctas { display: flex; gap: 10px; flex-wrap: wrap }
 @media (max-width: 860px) { .panel { padding: 32px 24px; border-radius: 26px } .sec { margin-top: 44px } .nums { margin-top: 36px } }
-/* nav labels: full on wide screens, short on small ones; no sideways scrolling */
-aside .ls { display: none }
-@media (max-width: 860px) { aside .lf { display: none } aside .ls { display: inline } }
 @media (max-width: 600px) {
-  aside { flex-wrap: wrap; row-gap: 6px; padding: 8px }
-  aside .brand { flex: 1 1 calc(100% - 48px); order: 0; padding-left: 4px }
-  aside #theme2 { order: 1; flex: none }
-  aside button[data-view] { order: 2; flex: 1 1 28%; justify-content: center; text-align: center; white-space: nowrap; padding: 8px 4px; font-size: 13.5px }
+  aside .brand .wm { display: none } aside .brand { padding: 0 6px 0 0 }
+  aside button[data-view] { padding: 7px 11px; font-size: 13.5px; white-space: nowrap }
 }
+@media (max-width: 380px) { aside #theme2 { display: none } aside button[data-view] { padding: 7px 8px; font-size: 12.5px } aside .brand { padding-right: 2px } }
+@media (max-width: 600px) { .subnav .pname { width: 100% } .subnav .tabs { gap: 0 } .subnav .tabs button { padding: 6px 10px; font-size: 13.5px } }
+.stackh { font-family: var(--f-hand); font-size: 30px; margin: 56px 0 4px; padding-top: 28px; border-top: 1px solid var(--line) }
 </style>
 </head>
 <body>
@@ -330,8 +331,8 @@ aside .ls { display: none }
 <aside aria-label="Navigation">
   <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1d5fe0"/><path d="M22.1 9.9A8.6 8.6 0 1 0 22.1 22.1" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/><circle cx="23.4" cy="16" r="3.3" fill="#ffb547"/></svg><div class="wm"><b>Call</b>Sense<small>Call intelligence</small></div></div>
   <button data-view="overview" data-ic="grid">Overview</button>
-  <button data-view="queue" data-group="judge" data-ic="inbox"><span class="lf">Voice AI compliance</span><span class="ls">Compliance</span></button>
-  <button data-view="scam" data-group="scam" data-ic="pulse"><span class="lf">Scam call alert</span><span class="ls">Scam alert</span></button>
+  <button data-view="queue" data-group="judge" data-ic="inbox">Compliance</button>
+  <button data-view="tryscam" data-group="scam" data-ic="pulse">Scam alert</button>
   <span class="navgap"></span>
   <button class="iconbtn" id="theme2" aria-label="Toggle dark mode" style="padding:7px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <div class="sidefoot" id="sidefoot"></div>
@@ -437,17 +438,31 @@ const staticBanner = () => STATIC ? `<div class="banner" style="background:var(-
 const provBanner = () => OV && OV.provisional ? `<div class="banner">Draft rule examples. Every flag is for a person to confirm.</div>` : "";
 const clock = t => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
+// Two products, few tabs: related pages are stacked on one page (stacked), old names redirect (ALIAS).
+async function stacked(fns) {
+  const host = $("#main"); host.innerHTML = "";
+  for (let i = 0; i < fns.length; i++) {
+    const sec = document.createElement("section"); host.appendChild(sec);
+    host.id = "main_host"; sec.id = "main";
+    try { await fns[i](); } finally { sec.removeAttribute("id"); host.id = "main"; }
+    const h = i && sec.querySelector("h1");
+    if (h) { const h2 = document.createElement("h2"); h2.className = "stackh"; h2.innerHTML = h.innerHTML; h.replaceWith(h2); }
+  }
+}
 const VIEWS = {overview: ["Overview", viewOverview],
-  queue: ["Review queue", viewQueue, "judge"], audit: ["New rule audit", viewAudit, "judge"], search: ["Search calls", viewSearch, "judge"],
-  try: ["Try it live", () => viewTry("judge"), "judge"], live: ["Replay a call", viewLive, "judge"], rules: ["Rules", viewRules, "judge"], evidence: ["Results", viewEvidence, "judge"], cost: ["Cost", viewCost, "judge"],
-  scam: ["Live alert", viewScam, "scam"], tryscam: ["Try it live", () => viewTry("scam"), "scam"], scamproof: ["Results", viewScamProof, "scam"]};
+  queue: ["Review", viewQueue, "judge"], audit: ["Audit", a => stacked([() => viewAudit(a), viewRules]), "judge"], search: ["Search", viewSearch, "judge"],
+  try: ["Try live", () => viewTry("judge"), "judge"], evidence: ["Results", () => stacked([viewEvidence, viewCost]), "judge"],
+  tryscam: ["Try live", () => viewTry("scam"), "scam"], scamproof: ["Results", () => stacked([viewScam, viewScamProof]), "scam"],
+  live: ["Replay a call", viewLive, "judge", true]};
+const ALIAS = {rules: "audit", cost: "evidence", scam: "tryscam"};
 const GROUPS = {judge: "Voice AI compliance", scam: "Scam call alert"};
 function subnav(g, v) {
   return `<nav class="subnav" aria-label="${GROUPS[g]}"><span class="pname">${GROUPS[g]}</span><div class="tabs">${Object.entries(VIEWS).filter(([, x]) => x[2] === g)
-    .map(([k, x]) => `<button data-sub="${k}" aria-current="${k === v}">${x[0]}</button>`).join("")}</div></nav>`;
+    .filter(([, x]) => !x[3]).map(([k, x]) => `<button data-sub="${k}" aria-current="${k === v}">${x[0]}</button>`).join("")}</div></nav>`;
 }
 let liveTimer = null;
 function setView(v, arg) {
+  v = ALIAS[v] || v; if (!VIEWS[v]) v = "overview";
   clearInterval(liveTimer); setView.tok = (setView.tok || 0) + 1;
   const g = VIEWS[v][2];
   document.querySelectorAll("aside button[data-view]").forEach(b => b.setAttribute("aria-current", b.dataset.view === v || (!!g && b.dataset.group === g)));
@@ -692,7 +707,7 @@ async function viewScam() {
   const d = await api("/api/scam_timelines");
   const e10 = OV.early.find(e => e.target_false_alarm === 0.1) || {}, e5 = OV.early.find(e => e.target_false_alarm === 0.05) || {};
   $("#main").innerHTML = `
-  <h1>Live alert</h1>
+  <h1>Results</h1>
   <p class="sub">Warns the person while a stranger is still on the line.</p>
   <div class="kpis">
     <div class="kpi hero"><div class="l">Scams caught during the call</div><div class="v">${pct(e10.recall || 0)}</div><div class="d">${pct(e10.false_alarm || 0)} false alarms on normal calls</div></div>

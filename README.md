@@ -45,7 +45,7 @@ Assamese, Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, 
 | `src/param2.py` (the only client) | `POST /v1/embeddings` | text lines, no instruction | once per line, at ingestion |
 | same | `POST /v1/embeddings` | search query, with `instruction: "Retrieve text based on user query."` | once per new search (cached) |
 | same | `POST /v1/embeddings` | one transcript line (Try it live, `POST /api/live`); for scam alerts also the 3-line window ending at it, in the same request | once per spoken line (cached) |
-| same | `POST /v1/embeddings` | rule texts and example lines (rule library, New rule audit) | when a rule is added or changed (cached) |
+| same | `POST /v1/embeddings` | rule texts and example lines (rule library, Compliance → Audit) | when a rule is added or changed (cached) |
 | same, from the evaluation scripts only (not the product) | `POST /v1/embeddings` | ICFD-31k and FABRIC texts; rule texts with the query instruction; ICFD lines with the instruction `Classify whether this line from a phone call is part of a fraud or scam attempt` (`src/icfd_instr.py`) | once, to build the benchmarks |
 
 Nothing else: no LLM, no other embedding model, no re-ranker (`/v1/rerank` and `/v1/score` are never called), no speech-to-text, no translation. Every call is logged to `cache/model_calls.log`; a summary is in [`evaluation/model_calls/`](evaluation/model_calls/summary.csv). AI coding tools were used to write the code, as the rules allow; none runs inside the product.

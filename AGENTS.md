@@ -35,7 +35,7 @@ On ICFD-31k, a published benchmark of exactly the LLM-as-a-judge task, CallSense
 | Same, 5 fraud types never seen (cross-domain split) | **92.5** F1, recall 0.88 | same file |
 | New fraud scenarios: share of calls decided without an LLM | **50% at 95% accuracy**, 80% at 91%, 31% at 98% | `evaluation/judge_icfd/held_out_scenarios_6k.csv` |
 | Bank voice-bot calls cleared without an LLM | **95.7%** of 18,869 calls | dashboard overview, `src/bank_judge.py` |
-| Audit every past call against a new rule | about **0.15 s** (2 to 4 example lines, one matrix multiply over 180k lines) | dashboard New rule audit |
+| Audit every past call against a new rule | about **0.15 s** (2 to 4 example lines, one matrix multiply over 180k lines) | dashboard, Compliance → Audit |
 | Live scam alert, unseen scenarios | **81% caught, median 12 s** after the scam begins, at 10% false alarms (published streaming RoBERTa: about 30 s) | `evaluation/scam_alert/live_detection_context.csv` |
 | Search: Hindi question finds its English answer (top-1) | **92.6%** vs keyword search 51.0% | `evaluation/search/results.csv`, every query in `answers_outputs.csv` |
 | Same question across 6 languages incl. Hinglish (top-1) | **100%** vs keyword 93.1% | same |
