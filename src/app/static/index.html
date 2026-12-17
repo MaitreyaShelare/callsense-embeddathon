@@ -279,21 +279,57 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .uc .two span { display: block; color: var(--muted); font-size: 14px; margin-top: 8px }
 @media (max-width: 860px) { .uc { grid-template-columns: 1fr; gap: 22px } .subnav { margin-top: 22px } }
 .prods { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 28px }
-.prod { position: relative; overflow: hidden; border-radius: 36px; padding: 40px 40px 36px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px }
-.prod.dark { background: #0d0c0a; color: #f7f0e4; border-color: #0d0c0a }
+.prod { position: relative; overflow: hidden; border-radius: 36px; padding: 40px 40px 36px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px;
+  transition: transform .4s cubic-bezier(.22, 1, .36, 1), box-shadow .4s cubic-bezier(.22, 1, .36, 1), border-color .35s ease, opacity .55s cubic-bezier(.22, 1, .36, 1) }
+.prod.anim-ready { opacity: 0; transform: translateY(20px) }
+.prod.anim-ready.is-in { opacity: 1; transform: translateY(0) }
+.prod::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(380px circle at var(--mx, 80%) var(--my, 18%), rgba(11, 63, 179, .09), transparent 70%) }
+.prod:hover { transform: translateY(-4px); border-color: rgba(11, 63, 179, .28); box-shadow: 0 20px 44px -18px rgba(5, 36, 94, .18) }
+.prod:hover::before { opacity: 1 }
+.prod > * { position: relative; z-index: 1 }
+.prod.dark { background: #0d0c0a; color: #f7f0e4; border-color: rgba(255, 249, 237, .08) }
+.prod.dark::before { background: radial-gradient(400px circle at var(--mx, 80%) var(--my, 18%), rgba(56, 132, 255, .2), transparent 70%) }
+.prod.dark:hover { border-color: rgba(157, 184, 255, .32); box-shadow: 0 24px 52px -18px rgba(0, 0, 0, .6) }
+.prod-top { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .prod .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
 .prod .htitle { font-size: clamp(40px, 4.6vw, 60px) }
 .prod .pline { font-family: var(--f-serif); font-size: clamp(22px, 2.2vw, 28px); line-height: 1.15; letter-spacing: -.01em; margin: 0; max-width: 24ch }
 .prod .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 14px 0 4px }
-.prod .two b { display: block; font-family: var(--f-serif); font-weight: 400; font-size: clamp(48px, 5.4vw, 76px); line-height: .95; letter-spacing: -.04em }
+.prod .two b { display: block; font-family: var(--f-serif); font-weight: 400; font-size: clamp(48px, 5.4vw, 76px); line-height: .95; letter-spacing: -.04em; font-variant-numeric: tabular-nums }
 .prod .two span { display: block; color: var(--muted); font-size: 14px; margin-top: 8px }
 .prod .scope { margin: auto 0 6px; font-size: 14px; color: var(--muted); max-width: 46ch; padding-top: 10px; border-top: 1px solid var(--line) }
-.prod .btn { align-self: flex-start }
+.prod .btn { align-self: flex-start; transition: transform .2s cubic-bezier(.22, 1, .36, 1), background .2s ease, border-color .2s ease }
+.prod .btn:hover { transform: translateY(-1px) }
 .prod.dark .eyebrow, .prod.dark .two span, .prod.dark .scope { color: rgba(247, 240, 228, .66) }
 .prod.dark .scope { border-top-color: rgba(247, 240, 228, .16) }
 .prod.dark .btn { background: #fff7e9; color: #1b1712 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prod.dark { background: radial-gradient(120% 140% at 0% 0%, #1550d4 0%, #05245e 60%, #031538 100%); border-color: transparent } }
-:root[data-theme="dark"] .prod.dark { background: radial-gradient(120% 140% at 0% 0%, #1550d4 0%, #05245e 60%, #031538 100%); border-color: transparent }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prod.dark { background: radial-gradient(120% 140% at 0% 0%, #1550d4 0%, #05245e 60%, #031538 100%); border-color: rgba(157, 184, 255, .14) } }
+:root[data-theme="dark"] .prod.dark { background: radial-gradient(120% 140% at 0% 0%, #1550d4 0%, #05245e 60%, #031538 100%); border-color: rgba(157, 184, 255, .14) }
+/* ---- card ambient micro-visuals ---- */
+.audit-scan { position: relative; display: grid; gap: 4px; width: 46px; padding: 6px 8px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; flex: none }
+.audit-scan i { display: block; height: 3px; border-radius: 999px; background: var(--line) }
+.audit-scan i:nth-child(1) { width: 72% }
+.audit-scan i:nth-child(2) { width: 100%; animation: auditLine 3.4s ease-in-out infinite }
+.audit-scan i:nth-child(3) { width: 58% }
+.audit-scan::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px;
+  background: linear-gradient(180deg, transparent, rgba(11, 63, 179, .24), transparent); animation: auditSweep 3.4s cubic-bezier(.4, 0, .2, 1) infinite }
+.prod:hover .audit-scan i:nth-child(2), .prod:hover .audit-scan::after { animation-duration: 1.9s }
+@keyframes auditSweep { 0% { transform: translateY(-6px); opacity: 0 } 20% { opacity: 1 } 65% { transform: translateY(24px); opacity: .9 } 85%, 100% { transform: translateY(28px); opacity: 0 } }
+@keyframes auditLine { 0%, 28% { background: var(--line) } 48%, 74% { background: var(--clear) } 100% { background: var(--line) } }
+.call-pulse { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 249, 237, .07); border: 1px solid rgba(255, 249, 237, .12); flex: none }
+.call-pulse .ring { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--flag) }
+.call-pulse .ring::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid var(--flag); animation: radarRing 2.6s cubic-bezier(.22, 1, .36, 1) infinite }
+.call-pulse .waves { display: inline-flex; align-items: center; gap: 2px; height: 14px }
+.call-pulse .waves i { display: block; width: 2px; height: 6px; border-radius: 999px; background: rgba(247, 240, 228, .75); animation: waveBar 1.4s ease-in-out infinite }
+.call-pulse .waves i:nth-child(2) { animation-delay: .18s; height: 11px }
+.call-pulse .waves i:nth-child(3) { animation-delay: .36s; height: 14px }
+.call-pulse .waves i:nth-child(4) { animation-delay: .54s; height: 9px }
+.call-pulse .waves i:nth-child(5) { animation-delay: .72s; height: 5px }
+.prod.dark:hover .call-pulse .ring::after { animation-duration: 1.5s }
+.prod.dark:hover .call-pulse .waves i { animation-duration: .85s; background: #fff }
+@keyframes radarRing { 0% { transform: scale(.7); opacity: .9 } 75%, 100% { transform: scale(2.1); opacity: 0 } }
+@keyframes waveBar { 0%, 100% { transform: scaleY(.45); opacity: .55 } 50% { transform: scaleY(1); opacity: 1 } }
 .why4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px }
 .why4 b { display: block; font-family: var(--f-serif); font-weight: 400; font-size: 34px; letter-spacing: -.02em; line-height: 1 }
 .why4 span { display: block; color: var(--muted); font-size: 15px; margin-top: 10px; max-width: 30ch }
@@ -632,18 +668,18 @@ function viewOverview() {
   </section>
   <div class="prods">
     <article class="prod">
-      <div class="eyebrow">For banks and NBFCs</div>
+      <div class="prod-top"><div class="eyebrow">For banks and NBFCs</div><div class="audit-scan" aria-hidden="true"><i></i><i></i><i></i></div></div>
       <h2 class="htitle">Voice AI compliance</h2>
       <p class="pline">Every bot call checked against RBI rules, with the exact line as evidence.</p>
-      <div class="two"><div><b>${pct(o.clear_calls / o.calls, 1)}</b><span>of calls cleared<br>without an LLM</span></div><div><b>0.15 s</b><span>to audit every past<br>call on a new rule</span></div></div>
+      <div class="two"><div><b data-count="${(100 * o.clear_calls / o.calls).toFixed(1)}" data-dec="1" data-suf="%">${pct(o.clear_calls / o.calls, 1)}</b><span>of calls cleared<br>without an LLM</span></div><div><b data-count="0.15" data-dec="2" data-suf=" s">0.15 s</b><span>to audit every past<br>call on a new rule</span></div></div>
       <p class="scope">12 Indian languages, Hinglish included. A person confirms every flag.</p>
       <div class="ctas"><button class="btn" data-go="aboutjudge">Open compliance</button><button class="btn ghost" data-go="try">Try it live</button></div>
     </article>
     <article class="prod dark">
-      <div class="eyebrow">For everyone</div>
+      <div class="prod-top"><div class="eyebrow">For everyone</div><div class="call-pulse" aria-hidden="true"><span class="ring"></span><span class="waves"><i></i><i></i><i></i><i></i><i></i></span></div></div>
       <h2 class="htitle">Scam call alert</h2>
       <p class="pline">A warning on your phone while a stranger is still on the line.</p>
-      <div class="two"><div><b>${pct(e10.recall || 0)}</b><span>of scams caught<br>during the call</span></div><div><b>${Math.round(e10.median_delay_after_onset_s || 0)} s</b><span>after the scam begins,<br>median</span></div></div>
+      <div class="two"><div><b data-count="${Math.round(100 * (e10.recall || 0))}" data-dec="0" data-suf="%">${pct(e10.recall || 0)}</b><span>of scams caught<br>during the call</span></div><div><b data-count="${Math.round(e10.median_delay_after_onset_s || 0)}" data-dec="0" data-suf=" s">${Math.round(e10.median_delay_after_onset_s || 0)} s</b><span>after the scam begins,<br>median</span></div></div>
       <p class="scope">Proven on English and Hinglish calls, built for every Indian language. Reads the transcript the phone or network already makes.</p>
       <div class="ctas"><button class="btn" data-go="scam">Open the alert</button><button class="btn ghost" data-go="tryscam">Try it live</button></div>
     </article>
@@ -657,7 +693,40 @@ function viewOverview() {
   </div>
   `;
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => setView(b.dataset.go));
+  initProdCards();
   bindTips();
+}
+function initProdCards() {
+  const cards = [...document.querySelectorAll(".prod")];
+  if (!cards.length) return;
+  cards.forEach(c => c.onpointermove = e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    c.style.setProperty("--my", (e.clientY - r.top) + "px");
+  });
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const countUp = card => card.querySelectorAll("[data-count]").forEach(el => {
+    const target = parseFloat(el.dataset.count), dec = +el.dataset.dec, suf = el.dataset.suf || "";
+    if (!Number.isFinite(target) || reduce) return;
+    const t0 = performance.now(), dur = 700;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - t, 3);
+      el.textContent = (target * k).toFixed(dec) + suf;
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  if (reduce || !("IntersectionObserver" in window)) return;
+  cards.forEach(c => c.classList.add("anim-ready"));
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const idx = cards.indexOf(en.target);
+      io.unobserve(en.target);
+      setTimeout(() => { en.target.classList.add("is-in"); countUp(en.target); }, idx * 120);
+    });
+  }, {threshold: 0.16});
+  cards.forEach(c => io.observe(c));
 }
 
 /* ---------------- Rule audit (hero) ---------------- */
