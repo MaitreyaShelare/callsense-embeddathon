@@ -1,5 +1,7 @@
 # CallSense
 
+**Live demo:** https://callsense.maitreyashelare.workers.dev (precomputed results; live search and new rule audits run in the full app, see *Run it*).
+
 **Judge every call for the price of a search.** CallSense checks bank voice-bot calls for rule breaches in 12 Indian languages and Hinglish, using **Param 2 Embedding as the only AI model**. It points at the exact line and rule, and sends only the unclear calls to a person or to the bank's existing LLM judge.
 
 > Draft, 17 Dec 2026, 03:00. Numbers marked *provisional* use breach examples that the team has not yet approved.
