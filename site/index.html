@@ -393,7 +393,20 @@ aside .ls { display: none } @media (max-width: 860px) { aside .lf { display: non
 :root { --spot: rgba(11, 63, 179, .08) }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --spot: rgba(120, 160, 255, .14) } }
 :root[data-theme="dark"] { --spot: rgba(120, 160, 255, .14) }
-@media (prefers-reduced-motion: reduce) { .fx-in-ready { opacity: 1; transform: none } .fx-hover:hover { transform: none } }
+/* big gradient panels: lift + a light that follows the pointer (::after is their texture, ::before is free) */
+.hero::before, .panel::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: radial-gradient(460px circle at var(--mx, 70%) var(--my, 30%), rgba(170, 205, 255, .26), rgba(170, 205, 255, .08) 45%, transparent 70%) }
+.hero.fx-hover:hover::before, .panel.fx-hover:hover::before { opacity: 1 }
+.hero.fx-hover:hover, .panel.fx-hover:hover { transform: translateY(-3px); box-shadow: 0 30px 60px -30px rgba(5, 36, 94, .55) }
+/* buttons and chips everywhere */
+.btn, .chip { transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease, background-color .2s ease, color .2s ease, border-color .2s ease }
+.btn:not([disabled]):hover { transform: translateY(-2px); box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .5) }
+.btn:not([disabled]):active { transform: translateY(0) scale(.97); box-shadow: none }
+.btn.ghost:not([disabled]):hover { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.prod.dark .btn.ghost:not([disabled]):hover { background: #f7f0e4; color: #1b1712; border-color: #f7f0e4 }
+.hero .ctas .btn:hover, .panel .btn:hover { box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .6) }
+.chip:hover { transform: translateY(-1px) }
+@media (prefers-reduced-motion: reduce) { .fx-in-ready { opacity: 1; transform: none } .fx-hover:hover, .btn:hover, .chip:hover { transform: none } }
 .stackh { font-family: var(--f-hand); font-size: 30px; margin: 56px 0 4px; padding-top: 28px; border-top: 1px solid var(--line) }
 </style>
 </head>
@@ -714,7 +727,7 @@ function viewOverview() {
 // Motion for every page (from Sheshank's card effects): reveal on scroll, hover lift with a pointer spotlight,
 // and count-up numbers. Runs after each view renders; off when the visitor prefers reduced motion.
 const FX_REVEAL = "#main h1, #main .sub, #main .hero, #main .panel, #main .prod, #main .card, #main .why4 > div, #main .why3 > div, #main .about .lead, #main .sec, #main .stackh, #main .kpis";
-const FX_HOVER = "#main .card, #main .prod, #main .kpi, #main .why4 > div, #main .why3 > div";
+const FX_HOVER = "#main .card, #main .prod, #main .kpi, #main .why4 > div, #main .why3 > div, #main .hero, #main .panel";
 const FX_COUNT = "#main .prod .two b, #main .panel .pn, #main .kpi .v";
 function countUp(el) {
   if (el.children.length || el.dataset.counted) return;
