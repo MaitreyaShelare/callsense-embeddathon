@@ -281,8 +281,6 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .prods { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 28px }
 .prod { position: relative; overflow: hidden; border-radius: 36px; padding: 40px 40px 36px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px;
   transition: transform .4s cubic-bezier(.22, 1, .36, 1), box-shadow .4s cubic-bezier(.22, 1, .36, 1), border-color .35s ease, opacity .55s cubic-bezier(.22, 1, .36, 1) }
-.prod.anim-ready { opacity: 0; transform: translateY(20px) }
-.prod.anim-ready.is-in { opacity: 1; transform: translateY(0) }
 .prod::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s ease;
   background: radial-gradient(380px circle at var(--mx, 80%) var(--my, 18%), rgba(11, 63, 179, .09), transparent 70%) }
 .prod:hover { transform: translateY(-4px); border-color: rgba(11, 63, 179, .28); box-shadow: 0 20px 44px -18px rgba(5, 36, 94, .18) }
@@ -384,6 +382,18 @@ aside .ls { display: none } @media (max-width: 860px) { aside .lf { display: non
 @media (max-width: 860px) { .about .why3 { grid-template-columns: 1fr } .about .explore button { grid-template-columns: 92px 1fr } }
 @media (max-width: 600px) { .subnav .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); width: 100% } .subnav .tabs button { text-align: center } }
 .cmp table td, .cmp table th { font-size: 13px; vertical-align: top } .cmp tr.us td { background: var(--accent-soft); font-weight: 600 } .cmp tr.ref td { color: var(--muted) }
+/* ---- motion on every page ---- */
+.fx-in-ready { opacity: 0; transform: translateY(18px) }
+.fx-in-ready.is-in { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.22, 1, .36, 1), transform .6s cubic-bezier(.22, 1, .36, 1) }
+.fx-hover { transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s cubic-bezier(.22, 1, .36, 1), border-color .3s ease, background-color .3s ease }
+.card.fx-hover:hover, .kpi.fx-hover:hover { transform: translateY(-3px); border-color: rgba(11, 63, 179, .26); box-shadow: 0 18px 40px -20px rgba(5, 36, 94, .22);
+  background-image: radial-gradient(360px circle at var(--mx, 70%) var(--my, 20%), var(--spot), transparent 70%) }
+.why4 > div.fx-hover, .why3 > div.fx-hover { border-radius: 18px; padding: 14px; margin: -14px }
+.why4 > div.fx-hover:hover, .why3 > div.fx-hover:hover { transform: translateY(-3px); background-image: radial-gradient(300px circle at var(--mx, 50%) var(--my, 30%), var(--spot), transparent 70%) }
+:root { --spot: rgba(11, 63, 179, .08) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --spot: rgba(120, 160, 255, .14) } }
+:root[data-theme="dark"] { --spot: rgba(120, 160, 255, .14) }
+@media (prefers-reduced-motion: reduce) { .fx-in-ready { opacity: 1; transform: none } .fx-hover:hover { transform: none } }
 .stackh { font-family: var(--f-hand); font-size: 30px; margin: 56px 0 4px; padding-top: 28px; border-top: 1px solid var(--line) }
 </style>
 </head>
@@ -586,9 +596,11 @@ function setView(v, arg) {
   try { localStorage.setItem("cs_view", v); } catch (e) {}
   window.scrollTo(0, 0);
   Promise.resolve(VIEWS[v][1](arg)).then(() => {
-    if (!g) return;
-    $("#main").insertAdjacentHTML("afterbegin", subnav(g, v));
-    document.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => setView(b.dataset.sub));
+    if (g) {
+      $("#main").insertAdjacentHTML("afterbegin", subnav(g, v));
+      document.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => setView(b.dataset.sub));
+    }
+    initFx();
   });
 }
 document.querySelectorAll("aside button[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
@@ -695,41 +707,50 @@ function viewOverview() {
   </div>
   `;
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => setView(b.dataset.go));
-  initProdCards();
   bindTips();
 }
 
-function initProdCards() {
-  const cards = [...document.querySelectorAll(".prod")];
-  if (!cards.length) return;
-  cards.forEach(c => c.onpointermove = e => {
-    const r = c.getBoundingClientRect();
-    c.style.setProperty("--mx", (e.clientX - r.left) + "px");
-    c.style.setProperty("--my", (e.clientY - r.top) + "px");
+// Motion for every page (from Sheshank's card effects): reveal on scroll, hover lift with a pointer spotlight,
+// and count-up numbers. Runs after each view renders; off when the visitor prefers reduced motion.
+const FX_REVEAL = "#main h1, #main .sub, #main .hero, #main .panel, #main .prod, #main .card, #main .why4 > div, #main .why3 > div, #main .about .lead, #main .sec, #main .stackh, #main .kpis";
+const FX_HOVER = "#main .card, #main .prod, #main .kpi, #main .why4 > div, #main .why3 > div";
+const FX_COUNT = "#main .prod .two b, #main .panel .pn, #main .kpi .v";
+function countUp(el) {
+  if (el.children.length || el.dataset.counted) return;
+  const m = (el.dataset.count ? [null, el.dataset.count, el.dataset.suf || ""] : el.textContent.trim().match(/^([0-9][0-9,]*(?:\.[0-9]+)?)(\s*\S{0,3})$/));
+  if (!m) return;
+  const raw = m[1], suf = m[2], target = parseFloat(String(raw).replace(/,/g, "")), dec = (String(raw).split(".")[1] || "").length, comma = String(raw).includes(",");
+  if (!Number.isFinite(target)) return;
+  el.dataset.counted = "1";
+  const fmtN = v => comma ? Math.round(v).toLocaleString("en-IN") : v.toFixed(dec), t0 = performance.now(), dur = 750;
+  const step = now => { const t = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - t, 3); el.textContent = fmtN(target * k) + suf; if (t < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function initFx() {
+  document.querySelectorAll(FX_HOVER).forEach(c => {
+    c.classList.add("fx-hover");
+    c.onpointermove = e => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px"); };
   });
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const countUp = card => card.querySelectorAll("[data-count]").forEach(el => {
-    const target = parseFloat(el.dataset.count), dec = +el.dataset.dec, suf = el.dataset.suf || "";
-    if (!Number.isFinite(target) || reduce) return;
-    const t0 = performance.now(), dur = 700;
-    const step = now => {
-      const t = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - t, 3);
-      el.textContent = (target * k).toFixed(dec) + suf;
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  });
-  if (reduce || !("IntersectionObserver" in window)) return;
-  cards.forEach(c => c.classList.add("anim-ready"));
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (!en.isIntersecting) return;
-      const idx = cards.indexOf(en.target);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  if (initFx.io) initFx.io.disconnect();
+  const els = [...document.querySelectorAll(FX_REVEAL)].filter(e => !e.closest(".fx-in-ready"));
+  let batch = 0;
+  const io = initFx.io = new IntersectionObserver(entries => {
+    const vis = entries.filter(en => en.isIntersecting);
+    vis.forEach((en, k) => {
       io.unobserve(en.target);
-      setTimeout(() => { en.target.classList.add("is-in"); countUp(en.target); }, idx * 120);
+      const el = en.target;
+      setTimeout(() => {
+        el.classList.add("is-in");
+        el.querySelectorAll(FX_COUNT.replace(/#main /g, "")).forEach(countUp);
+        if (el.matches(FX_COUNT.replace(/#main /g, ""))) countUp(el);
+        // drop the reveal classes when done, so the hover lift is not overridden
+        setTimeout(() => el.classList.remove("fx-in-ready", "is-in"), 700);
+      }, Math.min(k, 6) * 70);
     });
-  }, {threshold: 0.16});
-  cards.forEach(c => io.observe(c));
+    batch++;
+  }, {threshold: 0.12});
+  els.forEach(e => { e.classList.add("fx-in-ready"); io.observe(e); });
 }
 
 /* ---------------- Rule audit (hero) ---------------- */
