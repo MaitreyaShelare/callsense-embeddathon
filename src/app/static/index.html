@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CallSense</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='cs-g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%230b2f8f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M8.5 2.5h15a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-8.2l-6.1 5.2a.6.6 0 0 1-1-.46V24.5h-.7a6 6 0 0 1-6-6v-10a6 6 0 0 1 6-6z' fill='url%28%23cs-g%29'/%3E%3Crect x='8' y='11' width='2.8' height='5' rx='1.4' fill='%23fbf8f2'/%3E%3Crect x='12.4' y='7.5' width='2.8' height='12' rx='1.4' fill='%23fbf8f2'/%3E%3Crect x='16.8' y='9' width='2.8' height='9' rx='1.4' fill='%23ffb547'/%3E%3Crect x='21.2' y='11.5' width='2.8' height='4' rx='1.4' fill='%23fbf8f2'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d5fe0'/%3E%3Cpath d='M22.1 9.9A8.6 8.6 0 1 0 22.1 22.1' fill='none' stroke='%23fff' stroke-width='4.6' stroke-linecap='round'/%3E%3Ccircle cx='23.4' cy='16' r='3.3' fill='%23ffb547'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif&family=Kalam:wght@400;700&display=swap">
 <style>
@@ -228,12 +228,10 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .marquee .track span small { font-family: var(--f-body); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-left: 8px }
 @keyframes scroll { to { transform: translateX(-100%) } }
 /* ---- footer ---- */
-.foot { background: #080808; color: #f4eddf; margin-top: 40px; padding: 40px 24px 0; overflow: hidden }
+.foot { background: #080808; color: #f4eddf; margin-top: 40px; padding: 40px 24px 40px; overflow: hidden }
 .foot .in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; font-size: 13px }
 .foot h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(244,237,223,.55); font-weight: 600 }
 .foot a { color: #f4eddf } .foot p { margin: 0 0 6px; color: rgba(244,237,223,.8) }
-.foot .word { font-family: var(--f-hand); font-weight: 700; font-size: clamp(64px, 17vw, 250px); line-height: .8; letter-spacing: -.02em; text-align: center; margin: 30px 0 -0.12em;
-  background: radial-gradient(100% 160% at 30% 0%, #2a6cf0, #05245e 55%, #f4eddf 120%); -webkit-background-clip: text; background-clip: text; color: transparent }
 @media (max-width: 860px) {
   aside { margin: 8px 8px 0; top: 8px; border-radius: 16px; padding: 6px; flex-wrap: nowrap; overflow: visible } aside .brand { width: auto; padding-bottom: 0; flex: none } aside button { flex: none } aside .navgap { display: none }
   aside button { padding: 6px 10px; font-size: 13px }
@@ -330,7 +328,7 @@ aside .ls { display: none }
 <body>
 <div class="app">
 <aside aria-label="Navigation">
-  <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cs-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#0b2f8f"/></linearGradient></defs><path d="M8.5 2.5h15a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-8.2l-6.1 5.2a.6.6 0 0 1-1-.46V24.5h-.7a6 6 0 0 1-6-6v-10a6 6 0 0 1 6-6z" fill="url(#cs-g)"/><rect x="8" y="11" width="2.8" height="5" rx="1.4" fill="#fbf8f2"/><rect x="12.4" y="7.5" width="2.8" height="12" rx="1.4" fill="#fbf8f2"/><rect x="16.8" y="9" width="2.8" height="9" rx="1.4" fill="#ffb547"/><rect x="21.2" y="11.5" width="2.8" height="4" rx="1.4" fill="#fbf8f2"/></svg><div class="wm"><b>Call</b>Sense<small>Call intelligence</small></div></div>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1d5fe0"/><path d="M22.1 9.9A8.6 8.6 0 1 0 22.1 22.1" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/><circle cx="23.4" cy="16" r="3.3" fill="#ffb547"/></svg><div class="wm"><b>Call</b>Sense<small>Call intelligence</small></div></div>
   <button data-view="overview" data-ic="grid">Overview</button>
   <button data-view="queue" data-group="judge" data-ic="inbox"><span class="lf">Voice AI compliance</span><span class="ls">Compliance</span></button>
   <button data-view="scam" data-group="scam" data-ic="pulse"><span class="lf">Scam call alert</span><span class="ls">Scam alert</span></button>
@@ -346,7 +344,7 @@ aside .ls { display: none }
     <div><h4>One AI model</h4><p>Param2 Embedding by BharatGen, for every line, query and rule.</p><p>No LLM, no re-ranker, no speech-to-text.</p></div>
     <div><h4>Data</h4><p>verbalyze-dialogues (MIT), bharat-voice-conversations (CC BY 4.0), FABRIC (CC BY 4.0), ICFD-31k (research use; aggregates only). All call data is synthetic.</p></div>
     <div><h4>Built for</h4><p>BharatGen Embeddathon 2026</p><p id="footnote"></p></div>
-  </div><div class="word" aria-hidden="true">CallSense</div></footer>
+  </div></footer>
 </div>
 </div>
 <div id="tip" role="tooltip"></div>
