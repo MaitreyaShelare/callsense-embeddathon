@@ -12,8 +12,8 @@
 
 | | **Voice AI compliance** | **Scam call alert** |
 |---|---|---|
-| For | Banks and NBFCs running voice bots, and call-audit vendors | Anyone on a call with a stranger, through their phone, bank app or telecom network |
-| What it does | Checks every bot call against RBI rules and points to the exact line; replaces or triages the bank's LLM judge | Warns during the call, line by line, when the stranger asks for an OTP, money or an app |
+| For | Teams running voice AI agents (banks and NBFCs first; insurers, telecoms, call centres), and call-audit vendors | Anyone on a call with a stranger, through their phone, bank app or telecom network |
+| What it does | A guardrail and compliance monitor: checks every line a voice AI says against your rules (RBI recovery rules, identity checks, AI disclosure, or your own) and points to the exact line; replaces or triages an LLM judge | Warns during the call, line by line, when the stranger asks for an OTP, money or an app |
 | When | After the call, on every call, and again for every new rule | During the call |
 | Headline | 95.7% of calls cleared without an LLM; a new rule audits every past call in 0.15 s | 81% of scams caught mid-call, a median 12 s after the scam begins |
 

@@ -482,15 +482,15 @@ function viewAbout(a) {
   document.querySelectorAll("#main [data-go]").forEach(b => b.onclick = () => setView(b.dataset.go));
 }
 const viewAboutJudge = () => viewAbout({
-  eyebrow: "For banks, NBFCs and call-audit vendors",
-  pline: "Every call your voice bot makes, checked against RBI rules, with the exact line as evidence.",
+  eyebrow: "For teams running voice AI: banks and NBFCs first",
+  pline: "Every call your voice AI makes, checked against your rules and guardrails, with the exact line as evidence.",
   big: pct(OV.clear_calls / OV.calls, 1), bigLabel: "of calls cleared without an LLM",
   bigNote: "Every bot call checked for rule breaks and automation errors, such as account details read out before an identity check. Only the unclear calls go to a person or your LLM judge, and a new rule re-audits every past call in 0.15 s.",
   tryView: "demojudge", tryLabel: "See the demo",
-  four: [["What it is", "A judge for bank voice-bot calls. It flags the line and the RBI rule it may break, and sends only unclear calls to a person or your LLM judge."],
-         ["Why we built it", "Banks check calls with an LLM judge. That costs money on every call and again on every rule change, so most teams check only a sample."],
-         ["Who it's for", "Compliance officers at banks and NBFCs, and call-audit vendors. Customers gain too: no threats, and no account details read out to the wrong person."],
-         ["Where it fits", "Loan reminders, collections and KYC calls, in 12 Indian languages and Hinglish. After every call, and again whenever a rule changes."]],
+  four: [["What it is", "A guardrail and compliance monitor for voice AI agents. It checks every line the bot says against your rules, flags the exact line that breaks one, and sends only unclear calls to a person or an LLM judge."],
+         ["Why we built it", "Voice AI agents are language models talking to customers, and they slip: they skip identity checks, claim to be human, or overstate consequences. Checking them with another LLM costs money on every call and again on every rule change, so most teams check only a sample."],
+         ["Who it's for", "Anyone deploying voice AI at scale: banks and NBFCs first, then insurers, telecoms, call centres and audit vendors. Customers gain too: no threats, and no account details read out to the wrong person."],
+         ["Where it fits", "After every call, or line by line during it. Built-in rules cover RBI recovery rules, identity checks and AI disclosure; your own rule is a few example lines. 12 Indian languages and Hinglish."]],
   how: [["Embed every line once", "Param2 Embedding turns each line of every call into a vector, once."],
         ["Describe a rule in a few lines", "Two to four example lines in any language. No training. Plain code checks order, such as an identity check before the balance."],
         ["Clear, flag or unsure", "Most calls are cleared. Flags come with the line and the rule. Unclear calls go to a person or your LLM judge."]],
@@ -623,7 +623,7 @@ function viewOverview() {
   <section class="hero">
     <div class="statement">Judge every call for the price of a search.</div>
     <p>One Indian embedding model. Two products. No LLM.</p>
-    <div class="ctas"><button class="btn" data-go="aboutjudge">For banks</button><button class="btn alt" data-go="scam">For everyone</button></div>
+    <div class="ctas"><button class="btn" data-go="aboutjudge">For voice AI teams</button><button class="btn alt" data-go="scam">For everyone</button></div>
     <div class="marquee" aria-hidden="true"><div class="track">${track}</div><div class="track">${track}</div></div>
   </section>
   <section class="panel">
@@ -634,9 +634,9 @@ function viewOverview() {
   </section>
   <div class="prods">
     <article class="prod">
-      <div class="eyebrow">For banks and NBFCs</div>
+      <div class="eyebrow">For teams running voice AI</div>
       <h2 class="htitle">Voice AI compliance</h2>
-      <p class="pline">Every bot call checked against RBI rules, with the exact line as evidence.</p>
+      <p class="pline">Every voice AI call checked against your rules and guardrails, with the exact line as evidence.</p>
       <div class="two"><div><b>${pct(o.clear_calls / o.calls, 1)}</b><span>of calls cleared<br>without an LLM</span></div><div><b>0.15 s</b><span>to audit every past<br>call on a new rule</span></div></div>
       <p class="scope">12 Indian languages, Hinglish included. A person confirms every flag.</p>
       <div class="ctas"><button class="btn" data-go="aboutjudge">Open compliance</button><button class="btn ghost" data-go="demojudge">See the demo</button></div>

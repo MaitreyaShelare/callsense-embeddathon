@@ -8,8 +8,9 @@ Please keep the caveats: they are part of the result.
 ## In one paragraph
 
 **CallSense** (BharatGen Embeddathon 2026) uses **Param 2 Embedding as the only AI model**, with no LLM, to do two
-jobs. **Voice AI compliance** checks every call a bank's voice bot makes against RBI recovery rules, in 12 Indian
-languages plus Hinglish, points to the exact line, and replaces or triages the bank's LLM-as-a-judge. **Scam call
+jobs. **Voice AI compliance** is a guardrail and compliance monitor for voice AI agents (banks and NBFCs first): it
+checks every line the bot says against rules such as RBI recovery rules, identity checks and AI disclosure, in 12
+Indian languages plus Hinglish, points to the exact line, and replaces or triages an LLM-as-a-judge. **Scam call
 alert** warns a person during a call, line by line, when a stranger asks for an OTP, money or an app. Each line gets
 clear, flag (with the line and rule as evidence) or unsure (sent to a person or an LLM). Nothing is generated.
 
