@@ -93,6 +93,7 @@ On fraud scenarios it never saw, **judging single lines beats judging whole call
 
 ### Other findings
 
+- **Which line label to read for live alerts:** ICFD marks a line as fraud from the moment the scam is confirmed (usually the ask for an OTP, money or an app). Using that label catches 79% of scams mid-call; labelling every line of a scam call as fraud catches only 59% at the same false-alarm rate (`src/icfd_early_label.py`). So alerts come at the ask, not at the first warning ("your power will be cut tonight" alone does not trigger one).
 - **Example library size:** about 150 to 300 labelled calls give most of the benefit; the curve flattens after about 1,500.
 - **Rule text with no examples** separates calls with AUC 0.77; combined with examples it helps on new scenarios.
 - **A classification instruction** ("Classify whether this line … is part of a fraud or scam attempt") gives a small, consistent gain (AUC +0.01).
@@ -112,6 +113,7 @@ On fraud scenarios it never saw, **judging single lines beats judging whole call
 |---|---|---|---|
 | `src/param2.py` (the only client) | `POST /v1/embeddings` | text lines, no instruction | once per line, at ingestion |
 | same | `POST /v1/embeddings` | search query, with `instruction: "Retrieve text based on user query."` | once per new search; cached in `cache/query_cache.json` |
+| same | `POST /v1/embeddings` | one transcript line, no instruction (the dashboard's **Try it live** pages, `POST /api/live`) | once per spoken line as it arrives; cached in `cache/query_cache.json` |
 | same | `POST /v1/embeddings` | rule texts and example lines (bank judge, and the dashboard's New rule audit) | when a rule is added or changed; audit examples are cached in `cache/query_cache.json` |
 
 Nothing else: no LLM, no other embedding model, no re-ranker (`/v1/rerank` and `/v1/score` are never called), no speech-to-text, no translation. Every call is logged to `cache/model_calls.log`.
@@ -134,6 +136,6 @@ Nothing else: no LLM, no other embedding model, no re-ranker (`/v1/rerank` and `
 python app/server.py          # http://localhost:8765
 ```
 
-Restart safely with `app/restart.sh` (uses a pid file). Dashboard: Overview; **Voice-bot judge** (Review queue, New rule audit, Search calls, Replay a call, Rules, Results, Cost); **Scam call alert** (Live alert, Results). The scam replays show real scores and times from `src/icfd_timelines.py`, without transcript text (ICFD licence).
+Restart safely with `app/restart.sh` (uses a pid file). **Try it live** (both products): paste a transcript or pick a sample; each line is embedded as it arrives (about 0.15 to 0.2 s per line on the event API) and scored. The samples in `app/live_samples.json` were written by the team for the demo and are not used in any evaluation. Dashboard: Overview; **Voice-bot judge** (Review queue, New rule audit, Search calls, Replay a call, Rules, Results, Cost); **Scam call alert** (Live alert, Results). The scam replays show real scores and times from `src/icfd_timelines.py`, without transcript text (ICFD licence).
 
 Pipeline: `src/build_lines.py` → `src/embed_all.py` → `src/bank_judge.py`. Experiments: `src/icfd_early.py`, `src/icfd_timelines.py`, `src/qa_labels_eval.py`, `src/icfd_granularity.py`, `src/judge_eval.py`, `src/icfd_external.py`, `src/fabric_eval.py`, `src/bank_planted.py`.

@@ -289,6 +289,15 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .why4 b { display: block; font-family: var(--f-serif); font-weight: 400; font-size: 34px; letter-spacing: -.02em; line-height: 1 }
 .why4 span { display: block; color: var(--muted); font-size: 15px; margin-top: 10px; max-width: 30ch }
 @media (max-width: 860px) { .prods { grid-template-columns: 1fr } .prod { padding: 28px 22px; border-radius: 26px } .why4 { grid-template-columns: 1fr 1fr } }
+.prod .ctas { display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
+.prod.dark .btn.ghost { background: transparent; color: #f7f0e4; border-color: rgba(247, 240, 228, .5) }
+.trygrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; align-items: start }
+.trygrid textarea { width: 100%; min-height: 300px; font-family: var(--f-mono); font-size: 13px; line-height: 1.55; resize: vertical; padding: 12px 14px; border: 1px solid var(--line); color: var(--ink) }
+.feed .sc { float: right; font-family: var(--f-mono); font-size: 11px; color: var(--muted); margin-left: 10px }
+.feed .pend { opacity: .55 }
+.feed .who { min-width: 64px }
+.stats3 { display: flex; gap: 22px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 10px 0 0 } .stats3 b { color: var(--ink); font-family: var(--f-mono); font-weight: 500 }
+@media (max-width: 860px) { .trygrid { grid-template-columns: 1fr } .trygrid textarea { min-height: 200px } }
 /* ---- scam timeline ---- */
 .tl { width: 100%; height: auto; display: block; overflow: visible }
 .tl text { font-size: 12px; fill: var(--muted); font-family: var(--f-body) }
@@ -367,6 +376,11 @@ async function staticApi(path, body) {
     if (!r) throw new Error("This public demo serves the preset audits only: pick one of the presets. New rules with your own example lines run in the full app (python app/server.py).");
     return body.lang ? {...r, results: r.results.filter(x => x.lang === body.lang)} : r;
   }
+  if (seg === "live") {
+    const all = await sjson("live.json"), r = all[`${body.mode}|${body.role}|${body.text.trim()}`];
+    if (!r) throw new Error("This public page replays the samples with their saved scores. Your own transcripts are scored live in the full app (python app/server.py).");
+    return r;
+  }
   if (seg.startsWith("rule/")) return sjson(`rule/${seg.slice(5)}_${u.searchParams.get("band") || "FLAG"}.json`);
   if (seg.startsWith("call/")) return sjson(`call/${encodeURIComponent(decodeURIComponent(seg.slice(5)))}.json`);
   return sjson(seg + ".json");
@@ -396,8 +410,8 @@ const clock = t => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 
 
 const VIEWS = {overview: ["Overview", viewOverview],
   queue: ["Review queue", viewQueue, "judge"], audit: ["New rule audit", viewAudit, "judge"], search: ["Search calls", viewSearch, "judge"],
-  live: ["Replay a call", viewLive, "judge"], rules: ["Rules", viewRules, "judge"], evidence: ["Results", viewEvidence, "judge"], cost: ["Cost", viewCost, "judge"],
-  scam: ["Live alert", viewScam, "scam"], scamproof: ["Results", viewScamProof, "scam"]};
+  try: ["Try it live", () => viewTry("judge"), "judge"], live: ["Replay a call", viewLive, "judge"], rules: ["Rules", viewRules, "judge"], evidence: ["Results", viewEvidence, "judge"], cost: ["Cost", viewCost, "judge"],
+  scam: ["Live alert", viewScam, "scam"], tryscam: ["Try it live", () => viewTry("scam"), "scam"], scamproof: ["Results", viewScamProof, "scam"]};
 const GROUPS = {judge: "Voice-bot judge", scam: "Scam call alert"};
 function subnav(g, v) {
   return `<nav class="subnav" aria-label="${GROUPS[g]}"><span class="pname">${GROUPS[g]}</span><div class="tabs">${Object.entries(VIEWS).filter(([, x]) => x[2] === g)
@@ -405,7 +419,7 @@ function subnav(g, v) {
 }
 let liveTimer = null;
 function setView(v, arg) {
-  clearInterval(liveTimer);
+  clearInterval(liveTimer); setView.tok = (setView.tok || 0) + 1;
   const g = VIEWS[v][2];
   document.querySelectorAll("aside button[data-view]").forEach(b => b.setAttribute("aria-current", b.dataset.view === v || (!!g && b.dataset.group === g)));
   $("#crumb").innerHTML = `Compliance workspace / <b>${VIEWS[v][0]}</b>`;
@@ -484,7 +498,7 @@ function viewOverview() {
       <p class="pline">Every bot call checked against RBI rules, with the exact line as evidence.</p>
       <div class="two"><div><b>${pct(o.clear_calls / o.calls, 1)}</b><span>of calls cleared<br>without an LLM</span></div><div><b>0.15 s</b><span>to audit every past<br>call on a new rule</span></div></div>
       <p class="scope">12 Indian languages, Hinglish included. A person confirms every flag.</p>
-      <button class="btn" data-go="queue">Open the judge</button>
+      <div class="ctas"><button class="btn" data-go="queue">Open the judge</button><button class="btn ghost" data-go="try">Try it live</button></div>
     </article>
     <article class="prod dark">
       <div class="eyebrow">For everyone</div>
@@ -492,7 +506,7 @@ function viewOverview() {
       <p class="pline">A warning on your phone while a stranger is still on the line.</p>
       <div class="two"><div><b>${pct(e10.recall || 0)}</b><span>of scams caught<br>during the call</span></div><div><b>${Math.round(e10.median_delay_after_onset_s || 0)} s</b><span>after the scam begins,<br>median</span></div></div>
       <p class="scope">Proven on English and Hinglish calls, built for every Indian language. Reads the transcript the phone or network already makes.</p>
-      <button class="btn" data-go="scam">Open the alert</button>
+      <div class="ctas"><button class="btn" data-go="scam">Open the alert</button><button class="btn ghost" data-go="tryscam">Try it live</button></div>
     </article>
   </div>
   <div class="sec"><h2 class="htitle">Why it works</h2></div>
@@ -685,6 +699,86 @@ async function viewScam() {
   };
   show(0, 0);
   bindTips();
+}
+
+/* ---------------- Try it live (one embedding call per spoken line) ---------------- */
+let LIVE_SAMPLES = null;
+function parseTranscript(txt, mode) {
+  const out = []; let first = null;
+  txt.split("\n").map(l => l.trim()).filter(Boolean).forEach((l, i) => {
+    const m = l.match(/^([^:]{1,24}):\s*(.+)$/);
+    const who = m ? m[1].trim() : (i % 2 ? "B" : "A"), text = m ? m[2].trim() : l;
+    if (first === null) first = who;
+    const role = mode === "judge" ? (/^(bot|agent|assistant|ai|voice ?bot)$/i.test(who) ? "bot" : "caller") : (who === first ? "caller" : "you");
+    out.push({who, text, role: mode === "scam" ? "caller" : role, side: role});
+  });
+  return out;
+}
+async function viewTry(mode) {
+  LIVE_SAMPLES = LIVE_SAMPLES || await api("/api/live_samples");
+  const sm = LIVE_SAMPLES.filter(x => x.mode === mode);
+  const scam = mode === "scam";
+  $("#main").innerHTML = `
+  <h1>Try it live</h1>
+  <p class="sub">${scam ? "Paste a call, one line per turn. Each line is scored the moment it arrives." : "Paste a bot call, one line per turn. Each bot line is checked against the rules as it is spoken."}</p>
+  ${STATIC ? `<div class="banner" style="background:var(--accent-soft);color:var(--ink)">This public page replays the samples with their saved scores. Your own transcripts are scored live in the full app.</div>` : ""}
+  <div class="trygrid">
+    <div class="card"><div class="cardhead"><h2>Transcript</h2><span class="note">${scam ? "first speaker = the stranger" : "lines starting with Bot: are checked"}</span></div>
+      <div class="chips" style="margin:0 0 10px">${sm.map((x, i) => `<button class="chip" data-s="${i}">${esc(x.title)}</button>`).join("")}</div>
+      <textarea id="tx" aria-label="Transcript" spellcheck="false">${esc(sm[0] ? sm[0].text : "")}</textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" id="tgo">▶ Score it live</button><span class="note">Samples written by the team for this demo.</span></div></div>
+    <div class="card"><div class="cardhead"><h2>${scam ? "Scam risk, line by line" : "Rule check, line by line"}</h2></div>
+      ${scam ? `<div id="ttl"></div>` : ""}
+      <div class="feed" id="tfeed"><p class="note">Press play. Every line makes one call to Param2 Embedding.</p></div>
+      <div class="status" id="tst"><span class="note">Waiting for the first line.</span></div>
+      <div class="stats3" id="tstats"></div></div>
+  </div>
+  <p class="note" style="margin-top:14px">${scam ? "Compared with 81,662 labelled lines from 6,000 ICFD-31k calls. Alert bar set for 10% false alarms on normal calls, so the alert comes when the caller asks for an OTP, money or an app, not at the first warning. Tested on English and Hinglish." : "Rules: threats, calling relatives, false claims, abuse, bereavement, and the bot denying it is an AI (always sent to a person). Order and time rules need a full call."}</p>`;
+  document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { $("#tx").value = sm[+b.dataset.s].text; });
+  $("#tgo").onclick = () => runTry(mode);
+}
+async function runTry(mode) {
+  const scam = mode === "scam", lines = parseTranscript($("#tx").value, mode).slice(0, 40);
+  if (!lines.length) return;
+  const btn = $("#tgo"); btn.setAttribute("disabled", ""); clearInterval(liveTimer);
+  const feed = $("#tfeed"); feed.innerHTML = "";
+  const st = $("#tst"), pts = [], ems = []; let t = 0, calls = 0, alertAt = null, flags = 0, thr = 0.9; const hitRules = {};
+  const tok = setView.tok = (setView.tok || 0) + 1;   // a new run or a view change stops this one
+  for (const l of lines) {
+    if (setView.tok !== tok || !document.body.contains(feed)) return;
+    t += 2 + Math.round(l.text.length / 16);
+    const row = document.createElement("div"); row.className = "pend";
+    row.innerHTML = `<span class="sc">scoring…</span><span class="who">${esc(l.who)}</span>${esc(l.text)}`;
+    feed.appendChild(row); feed.scrollTop = 1e9;
+    let r;
+    try { r = await api("/api/live", {mode, text: l.text, role: scam ? null : l.side}); }
+    catch (e) { row.className = ""; row.querySelector(".sc").textContent = ""; st.className = "status"; st.innerHTML = `<span class="err">${esc(e.message)}</span>`; btn.removeAttribute("disabled"); return; }
+    if (!r.skipped) { calls++; if (!r.cached) ems.push(r.embed_ms); }
+    row.className = "";
+    if (scam) {
+      thr = r.threshold; pts.push({t, who: l.side === "caller" ? "Agent" : "Customer", s: r.score});
+      if (r.alert) row.className = "FLAG";
+      row.querySelector(".sc").textContent = `risk ${r.score.toFixed(2)} · ${r.cached ? "saved" : r.embed_ms + " ms"}`;
+      if (r.alert && alertAt === null) alertAt = t;
+      $("#ttl").innerHTML = timeline({lines: pts, threshold: thr, length: t, onset: null}, pts.length, {w: $("#ttl").clientWidth, h: 200});
+      st.className = "status" + (alertAt !== null ? " on" : "");
+      st.innerHTML = alertAt !== null ? `<b>⚠ Possible scam</b><span>Alert at ${clock(alertAt)}. Don't share OTPs, PINs or passwords.</span>` : `<b>${clock(t)}</b><span>Listening. No alert so far.</span>`;
+    } else {
+      row.className = r.band;
+      const top = (r.rules || [])[0];
+      row.querySelector(".sc").textContent = r.skipped ? "customer line, not checked" : `${r.band ? (RULE_NAMES[top.rule] || top.rule) + " · " : ""}${r.cached ? "saved" : r.embed_ms + " ms"}`;
+      if (r.band) { flags++; (r.rules || []).filter(x => x.band).forEach(x => { if (hitRules[x.rule] !== "FLAG") hitRules[x.rule] = x.band; }); }
+      st.className = "status" + (flags ? " on" : "");
+      st.innerHTML = flags ? `<b>${flags} line${flags > 1 ? "s" : ""} flagged</b><span>${Object.entries(hitRules).map(([k, b]) => `${b === "FLAG" ? "▲" : "●"} ${RULE_NAMES[k] || k}`).join(" · ")}</span>` : `<b>${clock(t)}</b><span>No rule broken so far.</span>`;
+    }
+    const med = ems.length ? ems.slice().sort((a, b) => a - b)[Math.floor(ems.length / 2)] : null;
+    $("#tstats").innerHTML = `<span><b>${calls}</b> Param2 calls</span><span><b>${med !== null ? Math.round(med) + " ms" : "—"}</b> median embed time</span><span><b>${r.score_ms} ms</b> to score</span>`;
+    bindTips();
+    await new Promise(res => setTimeout(res, 650));
+  }
+  if (!scam && !flags) { st.className = "status"; st.innerHTML = `<b>Clear</b><span>No rule broken. No LLM needed.</span>`; }
+  if (scam && alertAt === null) { st.className = "status"; st.innerHTML = `<b>No alert</b><span>Nothing in this call looked like a scam.</span>`; }
+  btn.removeAttribute("disabled");
 }
 
 /* ---------------- Review queue ---------------- */

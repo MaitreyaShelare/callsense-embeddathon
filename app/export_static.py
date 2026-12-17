@@ -38,7 +38,7 @@ def main():
         shutil.rmtree(SITE)
     (SITE / "data").mkdir(parents=True)
     calls = set()
-    for name in ("overview", "stats", "rules", "eval", "demo_calls", "audits", "scam_timelines"):
+    for name in ("overview", "stats", "rules", "eval", "demo_calls", "audits", "scam_timelines", "live_samples"):
         obj = get(f"/api/{name}")
         save(f"{name}.json", obj)
         if name == "demo_calls":
@@ -69,6 +69,16 @@ def main():
         audits["\n".join(ex) + "|" + (role or "")] = r
         calls |= {x["call_id"] for x in r["results"]}
     save("audit.json", audits)
+    # live demo: the sample transcripts, line by line (all cached, so no model calls)
+    live = {}
+    for smp in get("/api/live_samples"):
+        for ln in smp["text"].splitlines():
+            who, txt = ln.split(":", 1)
+            role = "bot" if who.strip().lower() in ("bot", "agent") else "caller"
+            r = post("/api/live", {"mode": smp["mode"], "text": txt.strip(), "role": role})
+            assert r["cached"], f"live line not cached: {txt[:40]}"
+            live[f"{smp['mode']}|{role}|{txt.strip()}"] = r
+    save("live.json", live)
     save("audits.json", get("/api/audits"))   # history after re-running presets
     for cid in sorted(calls):
         save(f"call/{urllib.parse.quote(cid, safe='')}.json", get(f"/api/call/{urllib.parse.quote(cid, safe='')}"))

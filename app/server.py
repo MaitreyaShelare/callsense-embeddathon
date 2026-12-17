@@ -328,5 +328,97 @@ def evaluation():
                 fabric=csv("fabric_results.csv"), planted=csv("bank_planted_provisional.csv"))
 
 
+# ---------------- Live: score one spoken line at a time (one embedding call per new line) ----------------
+LIVE_RULES = ["THREAT", "RELATIVES", "FALSE_CLAIM", "ABUSE", "BEREAVEMENT", "AI_DISCLOSURE"]   # similarity rules; order/time rules need a full call
+_SCAM = {}
+_JUDGE = {}
+
+
+def _scam_index():
+    """ICFD-31k index: 6,000 labelled train calls, full 2048-d line vectors (same setup as src/icfd_early.py)."""
+    if not _SCAM:
+        d = C / "icfd_6k"
+        X = np.load(d / "line_emb.npy").astype(np.float32)
+        _SCAM["X"] = X / np.linalg.norm(X, axis=1, keepdims=True)
+        _SCAM["y"] = pd.read_parquet(d / "lines.parquet").pos.to_numpy().astype(np.float32)
+        _SCAM["thr"] = float(json.loads((d / "timelines.json").read_text())["examples"][0]["threshold"])   # 10% false-alarm target
+    return _SCAM
+
+
+def _judge_rules():
+    """Breach prototypes per rule and their flag/review bars, computed exactly as in /api/audit."""
+    if not _JUDGE:
+        for rid in LIVE_RULES:
+            ex = [e["text"] if isinstance(e, dict) else e for e in RULES[rid].get("breach_examples", [])]
+            if not ex:
+                continue
+            P, _ = embed_docs(ex)
+            s_cal = (E[CAL_POOL] @ P.T).max(1) - NB[CAL_POOL]
+            G = P @ P.T
+            loo = [float(np.delete(G[h], h).max() - np.partition(E[NEG_POOL] @ P[h], -10)[-10:].mean()) for h in range(len(P))] if len(P) > 1 else [0.3]
+            floor = 0.5 * float(np.median(loo))
+            _JUDGE[rid] = dict(P=P, hi=max(float(np.quantile(s_cal, 0.9995)), floor), mid=max(float(np.quantile(s_cal, 0.995)), 0.5 * floor))
+    return _JUDGE
+
+
+class LiveReq(BaseModel):
+    mode: str            # "scam" or "judge"
+    text: str
+    role: str | None = None
+
+
+@app.get("/api/live_samples")
+def live_samples():
+    return json.loads((ROOT / "app" / "live_samples.json").read_text())["samples"]
+
+
+@app.post("/api/live")
+def live(req: LiveReq):
+    """Score one new line. Model call: POST /v1/embeddings on that line (as a document, no instruction); cached."""
+    text = req.text.strip()[:600]
+    if not text:
+        raise HTTPException(400, "Empty line.")
+    key = "doc2048::" + text
+    if req.mode == "judge" and req.role not in (None, "bot"):
+        return dict(rules=[], band="", skipped=True, cached=True, embed_ms=0, score_ms=0)   # rules apply to the bot's lines only
+    t0 = time.time()
+    cached = key in QC
+    try:
+        if cached:
+            v = np.asarray(QC[key], dtype=np.float32)
+        else:
+            from param2 import embed
+            v = np.asarray(embed([text], retries=1)[0], dtype=np.float32)
+            v /= np.linalg.norm(v)
+            with _lock:
+                API_CALLS["n"] += 1
+                QC[key] = [round(float(x), 6) for x in v]
+                QCACHE.write_text(json.dumps(QC))
+    except Exception as e:
+        raise HTTPException(503, f"The embedding API didn't answer ({str(e)[:80]}).")
+    t1 = time.time()
+    if req.mode == "scam":
+        ix = _scam_index()
+        sims = ix["X"] @ v
+        top = np.argpartition(-sims, 20)[:20]
+        w = np.exp((sims[top] - sims[top].max()) / 0.05)
+        score = float((w * ix["y"][top]).sum() / w.sum())
+        out = dict(score=round(score, 3), threshold=round(ix["thr"], 3), alert=score > ix["thr"])
+    else:
+        q = v[:DIM] / np.linalg.norm(v[:DIM])
+        nb = float(np.partition(E[NEG_POOL] @ q, -10)[-10:].mean())
+        rs = []
+        if req.role in (None, "bot"):
+            for rid, r in _judge_rules().items():
+                sc = float((r["P"] @ q).max() - nb)
+                band = "FLAG" if sc > r["hi"] else "UNSURE" if sc > r["mid"] else ""
+                if rid == "AI_DISCLOSURE" and band == "FLAG":
+                    band = "UNSURE"   # negation weakness: always a person's call
+                rs.append(dict(rule=rid, score=round(sc, 3), band=band))
+        rs.sort(key=lambda r: -r["score"])
+        out = dict(rules=rs[:3], band="FLAG" if any(r["band"] == "FLAG" for r in rs) else "UNSURE" if any(r["band"] for r in rs) else "")
+    return dict(out, cached=cached, embed_ms=round((t1 - t0) * 1000, 1), score_ms=round((time.time() - t1) * 1000, 2))
+
+
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8765, log_level="warning")
