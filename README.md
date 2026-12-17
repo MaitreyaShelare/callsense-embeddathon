@@ -4,7 +4,7 @@
 
 **Judge every call for the price of a search.** One Indian embedding model, Param 2 Embedding, as the only AI model. No LLM.
 
-**For banks:** 95.7% of voice-bot calls cleared without an LLM, at about 431× less compute than an LLM judge on every call; a new rule re-audits every past call in 0.15 s. **For everyone:** 81% of scams flagged during the call; on fraud types it never saw it catches 88.1%, the same as a model fine-tuned on 21,000 calls (88.0%). Every published result on ICFD-31k, small zero-shot LLMs included, is in [`evaluation/judge_icfd/published_baselines.csv`](evaluation/judge_icfd/published_baselines.csv).
+**For enterprise:** 95.7% of voice-bot calls cleared without an LLM, at about 431× less compute than an LLM judge on every call; a new rule re-audits every past call in 0.15 s. **For everyone:** 81% of scams flagged during the call; on fraud types it never saw it catches 88.1%, the same as a model fine-tuned on 21,000 calls (88.0%). Every published result on ICFD-31k, small zero-shot LLMs included, is in [`evaluation/judge_icfd/published_baselines.csv`](evaluation/judge_icfd/published_baselines.csv).
 
 **Live demo:** https://callsense.maitreyashelare.workers.dev (Try it live scores your own transcript with Param2 while the team's server is online; everything else is saved results.)
 
@@ -12,7 +12,7 @@
 
 | | **Voice AI compliance** | **Scam call alert** |
 |---|---|---|
-| For | Teams running voice AI agents (banks and NBFCs first; insurers, telecoms, call centres), and call-audit vendors | Anyone on a call with a stranger, through their phone, bank app or telecom network |
+| For | Enterprise: banks and NBFCs, voice AI providers (then insurers, telecoms, call centres), and call-audit vendors | Anyone on a call with a stranger, through their phone, bank app or telecom network |
 | What it does | A guardrail and compliance monitor: checks every line a voice AI says against your rules (RBI recovery rules, identity checks, AI disclosure, or your own) and points to the exact line; replaces or triages an LLM judge | Warns during the call, line by line, when the stranger asks for an OTP, money or an app |
 | When | After the call, on every call, and again for every new rule | During the call |
 | Headline | 95.7% of calls cleared without an LLM; a new rule audits every past call in 0.15 s | 81% of scams caught mid-call, a median 12 s after the scam begins |
