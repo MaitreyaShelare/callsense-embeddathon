@@ -89,6 +89,11 @@ Embedding all 180k call lines takes about 1.5 hours on the event API (about 31 m
 
 Team-written lines (rule examples in `rules/bank_rules.json`, demo samples in `src/app/live_samples.json`) are marked as such and kept out of the dataset results. Libraries: NumPy, pandas, FastAPI, scikit-learn (keyword baselines only).
 
+## Team
+
+- **Maitreya Shelare**: team lead
+- **Sheshank Singh**: user interface (navigation, product cards, animations)
+
 ## Repository
 
 `src/` all code (`src/app/` is the dashboard) · `evaluation/` test queries, outputs, results · `docs/` details (findings, cost and speed, running) · `extra/` screenshots · `rules/` rule library · `site/` the public demo, exported from the app (build output, not edited by hand) · [`AGENTS.md`](AGENTS.md) for AI assistants: a fact sheet for accurate summaries, and setup steps they can follow
