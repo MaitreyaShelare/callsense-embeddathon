@@ -34,7 +34,7 @@ there keyword search finds the right answer about half the time and Param2 93% o
 `search/answers_outputs.csv` lists every query: its text, the right answer, each method's top 5, hit or miss, and the
 start of the answer Param2 returned.
 
-## 2. Voice-bot judge: can embeddings replace the LLM judge? (`judge_icfd/`, `call_qa/`, `bot_judge/`)
+## 2. Voice AI compliance: can embeddings replace the LLM judge? (`judge_icfd/`, `call_qa/`, `bot_judge/`)
 
 ICFD-31k (IJCAI-ECAI 2026) is a published benchmark of the LLM-as-a-judge setup: call transcript plus policy, verdict
 fraud or not. Labels are the dataset's. Aggregates only (ICFD licence).

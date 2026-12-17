@@ -321,7 +321,7 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 <aside aria-label="Navigation">
   <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1f6fd6"/><path d="M6 15c2-5 4-5 5 0s3 5 5 0 3-5 6-2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><div>CallSense<small>Call intelligence</small></div></div>
   <button data-view="overview" data-ic="grid">Overview</button>
-  <button data-view="queue" data-group="judge" data-ic="inbox">Voice-bot judge</button>
+  <button data-view="queue" data-group="judge" data-ic="inbox">Voice AI compliance</button>
   <button data-view="scam" data-group="scam" data-ic="pulse">Scam call alert</button>
   <span class="navgap"></span>
   <button class="iconbtn" id="theme2" aria-label="Toggle dark mode" style="padding:7px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
@@ -331,7 +331,7 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
   <div class="top"><span class="crumb" id="crumb"></span><span class="spacer"></span><span class="badge">Only AI model: Param2 Embedding</span><button class="iconbtn" id="theme" aria-label="Toggle dark mode"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
   <main id="main"></main>
   <footer class="foot"><div class="in">
-    <div><h4>CallSense</h4><p>Judge every call for the price of a search.</p><p>A judge for bank voice bots, and a live scam alert for calls between people.</p></div>
+    <div><h4>CallSense</h4><p>Judge every call for the price of a search.</p><p>Voice AI compliance for banks, and a live scam alert for calls between people.</p></div>
     <div><h4>One AI model</h4><p>Param2 Embedding by BharatGen, for every line, query and rule.</p><p>No LLM, no re-ranker, no speech-to-text.</p></div>
     <div><h4>Data</h4><p>verbalyze-dialogues (MIT), bharat-voice-conversations (CC BY 4.0), FABRIC (CC BY 4.0), ICFD-31k (research use; aggregates only). All call data is synthetic.</p></div>
     <div><h4>Built for</h4><p>BharatGen Embeddathon 2026</p><p id="footnote"></p></div>
@@ -432,7 +432,7 @@ const VIEWS = {overview: ["Overview", viewOverview],
   queue: ["Review queue", viewQueue, "judge"], audit: ["New rule audit", viewAudit, "judge"], search: ["Search calls", viewSearch, "judge"],
   try: ["Try it live", () => viewTry("judge"), "judge"], live: ["Replay a call", viewLive, "judge"], rules: ["Rules", viewRules, "judge"], evidence: ["Results", viewEvidence, "judge"], cost: ["Cost", viewCost, "judge"],
   scam: ["Live alert", viewScam, "scam"], tryscam: ["Try it live", () => viewTry("scam"), "scam"], scamproof: ["Results", viewScamProof, "scam"]};
-const GROUPS = {judge: "Voice-bot judge", scam: "Scam call alert"};
+const GROUPS = {judge: "Voice AI compliance", scam: "Scam call alert"};
 function subnav(g, v) {
   return `<nav class="subnav" aria-label="${GROUPS[g]}"><span class="pname">${GROUPS[g]}</span><div class="tabs">${Object.entries(VIEWS).filter(([, x]) => x[2] === g)
     .map(([k, x]) => `<button data-sub="${k}" aria-current="${k === v}">${x[0]}</button>`).join("")}</div></nav>`;
@@ -514,11 +514,11 @@ function viewOverview() {
   <div class="prods">
     <article class="prod">
       <div class="eyebrow">For banks and NBFCs</div>
-      <h2 class="htitle">Voice-bot judge</h2>
+      <h2 class="htitle">Voice AI compliance</h2>
       <p class="pline">Every bot call checked against RBI rules, with the exact line as evidence.</p>
       <div class="two"><div><b>${pct(o.clear_calls / o.calls, 1)}</b><span>of calls cleared<br>without an LLM</span></div><div><b>0.15 s</b><span>to audit every past<br>call on a new rule</span></div></div>
       <p class="scope">12 Indian languages, Hinglish included. A person confirms every flag.</p>
-      <div class="ctas"><button class="btn" data-go="queue">Open the judge</button><button class="btn ghost" data-go="try">Try it live</button></div>
+      <div class="ctas"><button class="btn" data-go="queue">Open compliance</button><button class="btn ghost" data-go="try">Try it live</button></div>
     </article>
     <article class="prod dark">
       <div class="eyebrow">For everyone</div>
