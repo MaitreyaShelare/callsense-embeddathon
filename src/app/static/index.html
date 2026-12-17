@@ -263,7 +263,7 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .panel .btn.alt, .hero .ctas .btn.alt { background: #0d0c0a; color: #fff7e9 }
 .kpi.hero { margin: 0; padding: 16px 18px; text-align: left; border-radius: 18px } .kpi.hero::after { display: none }
 /* ---- product sub-nav ---- */
-.subnav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 30px 0 0; padding-bottom: 14px }
+.subnav { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 30px 0 0; padding-bottom: 14px }
 .subnav .pname { font-family: var(--f-hand); font-weight: 700; font-size: 22px; margin-right: 6px }
 .subnav .tabs { display: flex; gap: 2px; flex-wrap: wrap; background: var(--panel-2); border: 1px solid var(--line); padding: 4px; border-radius: 22px }
 .subnav .tabs button { all: unset; cursor: pointer; padding: 5px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--muted); white-space: nowrap; transition: background .15s ease, color .15s ease }
@@ -329,7 +329,7 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
   aside button[data-view] { padding: 0 11px; font-size: 13.5px; white-space: nowrap }
 }
 @media (max-width: 380px) { aside #theme2 { display: none } aside button[data-view] { padding: 0 8px; font-size: 12.5px } aside .brand { padding-right: 2px } }
-@media (max-width: 600px) { .subnav .pname { width: 100% } .subnav .tabs { gap: 0; padding: 3px } .subnav .tabs button { padding: 5px 9px; font-size: 13px } }
+@media (max-width: 600px) { .subnav .pname { width: 100%; text-align: center; margin-right: 0 } .subnav .tabs { gap: 0; padding: 3px } .subnav .tabs button { padding: 5px 9px; font-size: 13px } }
 aside .ls { display: none } @media (max-width: 860px) { aside .lf { display: none } aside .ls { display: inline } }
 .about .lead { margin-top: 26px } .about .lead .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
 .about .lead .pline { font-family: var(--f-serif); font-size: clamp(26px, 3vw, 40px); line-height: 1.1; letter-spacing: -.015em; margin: 10px 0 0; max-width: 30ch }
