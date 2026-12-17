@@ -4,6 +4,17 @@
 
 **Judge every call for the price of a search.** CallSense checks bank voice-bot calls for rule breaches in 12 Indian languages and Hinglish, using **Param 2 Embedding as the only AI model**. It points at the exact line and rule, and sends only the unclear calls to a person or to the bank's existing LLM judge.
 
+## The pitch
+
+**One Indian embedding model, two jobs.** Banks audit every voice-bot call against RBI rules in a fraction of a second. Anyone on a call gets a scam warning while the stranger is still talking. Both are faster and cheaper than an LLM judge, and every verdict points to a line that was actually said: nothing is generated, so there is nothing to make up.
+
+- **Instant.** A new rule audits every past call in about 0.15 s. A scam is flagged a median 11 s after it begins.
+- **Cheap.** About 525 embedding tokens per call, paid once. A new rule costs one matrix multiply, not another LLM pass over every call.
+- **Grounded.** Each flag names the rule and highlights the exact line.
+- **Careful.** Calls the judge isn't sure about go to a person (or the bank's existing LLM judge), not to a guess. The judge can still be wrong: on normal calls about 12% raise a false alarm, and about 1 in 5 scams is missed, mostly subtle ones.
+
+**Where it stands today.** The voice-bot judge is tested in 12 Indian languages and Hinglish. The scam alert is proven on English and Hinglish calls (the languages ICFD-31k covers). Cross-language tests (FABRIC, 93 to 100%) suggest it carries over to other Indian languages, which is the next thing to measure. Both products read text transcripts, so they plug in after the speech-to-text that the phone, the network or the bot platform already runs.
+
 ## Two products, one engine
 
 | | **Voice-bot judge** | **Scam call alert** |

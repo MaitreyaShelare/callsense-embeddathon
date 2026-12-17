@@ -269,6 +269,26 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 .uc .two b { display: block; font-family: var(--f-serif); font-weight: 400; font-size: clamp(44px, 5vw, 68px); line-height: .95; letter-spacing: -.04em }
 .uc .two span { display: block; color: var(--muted); font-size: 14px; margin-top: 8px }
 @media (max-width: 860px) { .uc { grid-template-columns: 1fr; gap: 22px } .subnav { margin-top: 22px } }
+.prods { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 28px }
+.prod { position: relative; overflow: hidden; border-radius: 36px; padding: 40px 40px 36px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px }
+.prod.dark { background: #0d0c0a; color: #f7f0e4; border-color: #0d0c0a }
+.prod .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+.prod .htitle { font-size: clamp(40px, 4.6vw, 60px) }
+.prod .pline { font-family: var(--f-serif); font-size: clamp(22px, 2.2vw, 28px); line-height: 1.15; letter-spacing: -.01em; margin: 0; max-width: 24ch }
+.prod .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 14px 0 4px }
+.prod .two b { display: block; font-family: var(--f-serif); font-weight: 400; font-size: clamp(48px, 5.4vw, 76px); line-height: .95; letter-spacing: -.04em }
+.prod .two span { display: block; color: var(--muted); font-size: 14px; margin-top: 8px }
+.prod .scope { margin: auto 0 6px; font-size: 14px; color: var(--muted); max-width: 46ch; padding-top: 10px; border-top: 1px solid var(--line) }
+.prod .btn { align-self: flex-start }
+.prod.dark .eyebrow, .prod.dark .two span, .prod.dark .scope { color: rgba(247, 240, 228, .66) }
+.prod.dark .scope { border-top-color: rgba(247, 240, 228, .16) }
+.prod.dark .btn { background: #fff7e9; color: #1b1712 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prod.dark { background: radial-gradient(120% 140% at 0% 0%, #1550d4 0%, #05245e 60%, #031538 100%); border-color: transparent } }
+:root[data-theme="dark"] .prod.dark { background: radial-gradient(120% 140% at 0% 0%, #1550d4 0%, #05245e 60%, #031538 100%); border-color: transparent }
+.why4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px }
+.why4 b { display: block; font-family: var(--f-serif); font-weight: 400; font-size: 34px; letter-spacing: -.02em; line-height: 1 }
+.why4 span { display: block; color: var(--muted); font-size: 15px; margin-top: 10px; max-width: 30ch }
+@media (max-width: 860px) { .prods { grid-template-columns: 1fr } .prod { padding: 28px 22px; border-radius: 26px } .why4 { grid-template-columns: 1fr 1fr } }
 /* ---- scam timeline ---- */
 .tl { width: 100%; height: auto; display: block; overflow: visible }
 .tl text { font-size: 12px; fill: var(--muted); font-family: var(--f-body) }
@@ -430,8 +450,7 @@ function stackedBars(rows, mx) {
 }
 
 /* ---------------- Overview ---------------- */
-function viewOverview() {
-  const o = OV;
+function heatmap(o) {
   const ruleOrder = ["ID_CHECK", "AI_DISCLOSURE", "THREAT", "RELATIVES", "FALSE_CLAIM", "ABUSE", "BEREAVEMENT"];
   const langs = Object.keys(LANGS);
   const cell = {};
@@ -440,35 +459,55 @@ function viewOverview() {
   const lv = v => Math.log(1 + v) / Math.log(1 + maxc);
   const seq = v => v === 0 ? "var(--seq-0)" : `var(--seq-${Math.min(5, 1 + Math.floor(4.999 * lv(v)))})`;
   const ink = v => v === 0 ? "var(--faint)" : lv(v) > .55 ? "#fff" : "#0e2a52";
+  return `<div class="tablewrap"><div class="heat" style="grid-template-columns: 130px repeat(${langs.length}, minmax(26px, 1fr)); min-width: 480px">
+    <div></div>${langs.map(l => `<div class="h" title="${LANGS[l]}">${l}</div>`).join("")}
+    ${ruleOrder.map(r => `<div class="h rh">${RULE_NAMES[r]}</div>${langs.map(l => { const c = cell[r + "|" + l] || {FLAG: 0, UNSURE: 0}, v = c.FLAG + c.UNSURE;
+      return `<div class="c" style="background:${seq(v)};color:${ink(v)}" data-tip="<b>${RULE_NAMES[r]}</b> · ${LANGS[l]}<br>${c.FLAG} flagged, ${c.UNSURE} to review">${v || ""}</div>`; }).join("")}`).join("")}
+  </div></div>`;
+}
+function viewOverview() {
+  const o = OV;
   const e10 = o.early.find(e => e.target_false_alarm === 0.1) || {};
   const HELLO = [["नमस्ते", "Hindi"], ["வணக்கம்", "Tamil"], ["నమస్కారం", "Telugu"], ["নমস্কার", "Bengali"], ["ನಮಸ್ಕಾರ", "Kannada"], ["നമസ്കാരം", "Malayalam"], ["નમસ્તે", "Gujarati"], ["ਸਤ ਸ੍ਰੀ ਅਕਾਲ", "Punjabi"], ["ନମସ୍କାର", "Odia"], ["নমস্কাৰ", "Assamese"], ["नमस्कार", "Marathi"], ["Hello", "English"]];
   const track = HELLO.map(([w, l]) => `<span>${w}<small>${l}</small></span>`).join("");
   $("#main").innerHTML = `
   <section class="hero">
     <div class="statement">Judge every call for the price of a search.</div>
-    <p>12 Indian languages. One embedding model. No LLM.</p>
-    <div class="ctas"><button class="btn" data-go="queue">Voice-bot judge</button><button class="btn alt" data-go="scam">Scam call alert</button></div>
+    <p>One Indian embedding model. Two products. No LLM.</p>
+    <div class="ctas"><button class="btn" data-go="queue">For banks</button><button class="btn alt" data-go="scam">For everyone</button></div>
     <div class="marquee" aria-hidden="true"><div class="track">${track}</div><div class="track">${track}</div></div>
   </section>
-  <div class="sec"><h2 class="htitle">Voice-bot judge</h2><button class="btn ghost" data-go="queue">Open</button></div>
-  <div class="uc"><div><p class="ucwho">For banks whose voice bots call customers. Every bot call checked against RBI rules.</p>
-    <div class="two"><div><b>${pct(o.clear_calls / o.calls, 1)}</b><span>of calls cleared<br>without an LLM</span></div><div><b>0.15 s</b><span>to audit every past<br>call against a new rule</span></div></div></div>
-  <div class="tablewrap"><div class="heat" style="grid-template-columns: 130px repeat(${langs.length}, minmax(26px, 1fr)); min-width: 480px">
-    <div></div>${langs.map(l => `<div class="h" title="${LANGS[l]}">${l}</div>`).join("")}
-    ${ruleOrder.map(r => `<div class="h rh">${RULE_NAMES[r]}</div>${langs.map(l => { const c = cell[r + "|" + l] || {FLAG: 0, UNSURE: 0}, v = c.FLAG + c.UNSURE;
-      return `<div class="c" style="background:${seq(v)};color:${ink(v)}" data-tip="<b>${RULE_NAMES[r]}</b> · ${LANGS[l]}<br>${c.FLAG} flagged, ${c.UNSURE} to review">${v || ""}</div>`; }).join("")}`).join("")}
-  </div></div></div>
-  <div class="sec"><h2 class="htitle">Scam call alert</h2><button class="btn ghost" data-go="scam">Open</button></div>
-  <div class="uc"><div><p class="ucwho">For people on a call with a stranger. A warning while the call is still on.</p>
-    <div class="two"><div><b>${pct(e10.recall || 0)}</b><span>of scams caught<br>during the call</span></div><div><b>${Math.round(e10.median_delay_after_onset_s || 0)} s</b><span>after the scam<br>begins, median</span></div></div></div>
-    <div id="ovtl"></div></div>
+  <div class="prods">
+    <article class="prod">
+      <div class="eyebrow">For banks and NBFCs</div>
+      <h2 class="htitle">Voice-bot judge</h2>
+      <p class="pline">Every bot call checked against RBI rules, with the exact line as evidence.</p>
+      <div class="two"><div><b>${pct(o.clear_calls / o.calls, 1)}</b><span>of calls cleared<br>without an LLM</span></div><div><b>0.15 s</b><span>to audit every past<br>call on a new rule</span></div></div>
+      <p class="scope">12 Indian languages, Hinglish included. A person confirms every flag.</p>
+      <button class="btn" data-go="queue">Open the judge</button>
+    </article>
+    <article class="prod dark">
+      <div class="eyebrow">For everyone</div>
+      <h2 class="htitle">Scam call alert</h2>
+      <p class="pline">A warning on your phone while a stranger is still on the line.</p>
+      <div class="two"><div><b>${pct(e10.recall || 0)}</b><span>of scams caught<br>during the call</span></div><div><b>${Math.round(e10.median_delay_after_onset_s || 0)} s</b><span>after the scam begins,<br>median</span></div></div>
+      <p class="scope">Proven on English and Hinglish calls, built for every Indian language. Reads the transcript the phone or network already makes.</p>
+      <button class="btn" data-go="scam">Open the alert</button>
+    </article>
+  </div>
+  <div class="sec"><h2 class="htitle">Why it works</h2></div>
+  <div class="why4">
+    <div><b>Instant</b><span>A new rule audits every past call in 0.15 s. A scam is flagged mid-call.</span></div>
+    <div><b>Cheap</b><span>About ${fmt(Math.round(o.tokens_per_call))} embedding tokens per call, paid once. No LLM re-reads calls.</span></div>
+    <div><b>Grounded</b><span>Every verdict points to a line that was actually said. Nothing is generated.</span></div>
+    <div><b>Careful</b><span>Unclear calls go to a person, not to a guess.</span></div>
+  </div>
   <section class="panel">
     <div class="pn">97.9</div>
     <div class="pt">F1 with no training</div>
     <div class="prow"><p>The same judge on ICFD-31k. A zero-shot LLM judge scores 35.8.</p>
       <div class="ctas"><button class="btn alt" data-go="scamproof">See the results</button><button class="btn alt" data-go="cost">Cost</button></div></div>
   </section>`;
-  api("/api/scam_timelines").then(d => { const x = d.examples.find(e => e.kind === "caught") ; if (x && $("#ovtl")) $("#ovtl").innerHTML = timeline(x, x.lines.length, {w: $("#ovtl").clientWidth, h: 220}); bindTips(); });
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => setView(b.dataset.go));
   bindTips();
 }
@@ -652,6 +691,7 @@ async function viewScam() {
 function viewQueue(rule) {
   const rs = RULES.filter(r => r.flag + r.unsure);
   $("#main").innerHTML = `<h1>Review queue</h1><p class="sub">Every flag, with the line that triggered it.</p>${provBanner()}
+  <div class="card" style="margin-bottom:18px"><div class="cardhead"><h2>Where the issues are</h2><span class="note">calls flagged or to review, by rule and language</span></div>${heatmap(OV)}</div>
   <div class="row" style="margin-bottom:14px"><label class="f">Rule<select id="qr"><option value="">All rules</option>${rs.map(r => `<option value="${r.rule_id}">${esc(RULE_NAMES[r.rule_id] || r.title)} (${r.flag} flagged, ${r.unsure} review)</option>`).join("")}</select></label>
   <label class="f">Band<select id="qb"><option value="FLAG">Flagged</option><option value="UNSURE">To review</option></select></label></div><div id="qout"><p class="note">Loading…</p></div>`;
   if (rule) { $("#qr").value = rule; const r = RULES.find(x => x.rule_id === rule); if (r && !r.flag) $("#qb").value = "UNSURE"; }
@@ -666,6 +706,7 @@ async function loadQueue() {
   $("#qout").innerHTML = items.length ? `<div class="results">${items.map(x => `
     <div class="res"><div class="meta"><span class="pill ${x.band}">${x.band === "FLAG" ? "▲" : "●"} ${esc(RULE_NAMES[x.rule] || x.rule)}</span><span class="pill lang">${LANGS[x.lang] || x.lang}</span><a data-call="${esc(x.call_id)}">${esc(x.call_id)}</a><span>score ${x.score}</span><span style="flex:1"></span><button class="chip" data-act="dismiss">Dismiss</button><button class="chip" data-act="confirm">Confirm breach</button></div>${ctxHtml(x.context, x.band)}</div>`).join("")}</div>`
     : `<p class="note">Nothing in this band.</p>`;
+  bindTips();
   document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => { const res = b.closest(".res"); if (b.dataset.act === "dismiss") { res.style.opacity = .45; b.textContent = "Dismissed"; } else { res.style.borderColor = "var(--flag)"; b.textContent = "Confirmed"; } });
   bindCalls();
 }
