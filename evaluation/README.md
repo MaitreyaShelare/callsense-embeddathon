@@ -34,6 +34,13 @@ there keyword search finds the right answer about half the time and Param2 93% o
 `search/answers_outputs.csv` lists every query: its text, the right answer, each method's top 5, hit or miss, and the
 start of the answer Param2 returned.
 
+**Supporting point: a retrieval layer for assistants.** The FABRIC dataset card reports that LLMs answering these
+questions fail mainly by making things up, and that adding realistic search results lifted accuracy on date-sensitive
+questions from 20% to 86 to 90% (the authors' figures; we have not checked them). Retrieval is the step Param2 does
+well: the right verified answer in its top 5 for 1,222 of 1,224 queries, with a Hindi-Hinglish gap of 1.5 points where
+the card reports 7 to 12 for LLMs. This is retrieval among 204 answers, not answer accuracy, and we did not measure
+hallucination. More in [`docs/COST_AND_SPEED.md`](../docs/COST_AND_SPEED.md#a-retrieval-layer-for-assistants-supporting-point).
+
 ## 2. Voice AI compliance: can embeddings replace the LLM judge? (`judge_icfd/`, `call_qa/`, `bot_judge/`)
 
 ICFD-31k (IJCAI-ECAI 2026) is a published benchmark of the LLM-as-a-judge setup: call transcript plus policy, verdict
@@ -84,7 +91,14 @@ fee-ask lines from ₹500 to ₹2 lakh, `amount_probe.json`), so amounts belong 
 Every line of the 8 sample transcripts (5 scam calls, 3 bot calls) on the Try it live pages, with the score and result the product returned.
 These were written by the team for the demo and are not part of any number above.
 
-## 5. Proof of model use (`model_calls/summary.csv`)
+## 5. Cost and speed (`cost/`)
+
+`speed_measured.csv`: a new-rule audit over every stored line takes about 0.14 s; scoring one live line takes 12 to 44 ms
+on our side, plus the event API's embedding round trip (0.13 to 0.5 s earlier on 17 Dec, 1.6 to 2.5 s at 17:30 under
+load). `cost_model.csv`: at 1 million calls a month with 6 rule changes a year, CallSense needs 431× less compute than a
+27B LLM judge on every call, 32× less if it still sends 20% of calls to the LLM (assumptions in `cost_assumptions.json`).
+
+## 6. Proof of model use (`model_calls/summary.csv`)
 
 Every request this project sent to Param2 Embedding is logged in `cache/model_calls.log` (count, instruction, size,
 tokens; no text, no key). Summary: 9,335 requests to `/v1/embeddings`, 571,832 texts, 31.5 million tokens, with no

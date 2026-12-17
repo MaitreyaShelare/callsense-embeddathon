@@ -1,0 +1,11 @@
+{
+ "calls_per_month": 1000000,
+ "rule_changes_per_year": 6,
+ "months_reaudited_per_change": 12,
+ "tokens_per_call": 525.2,
+ "llm_prompt_tokens": 900,
+ "llm_verdict_tokens": 250,
+ "llm_params_b": 27,
+ "encoder_params_b": 1.4,
+ "compute": "2 x parameters x tokens"
+}

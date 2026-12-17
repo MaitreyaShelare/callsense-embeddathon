@@ -1,0 +1,27 @@
+product,step,cached,embed_ms,score_ms,total_ms
+Scam call alert,"one new line (line + window, 1 request)",False,2568.8,43.85,2616.5
+Voice AI compliance,one new bot line,False,1726.5,10.34,1740.7
+Scam call alert,"one new line (line + window, 1 request)",False,3134.7,43.38,3181.1
+Voice AI compliance,one new bot line,False,1572.8,10.55,1586.3
+Scam call alert,"one new line (line + window, 1 request)",False,2716.4,44.32,2767.5
+Voice AI compliance,one new bot line,False,1552.7,12.3,1570.0
+Scam call alert,"one new line (line + window, 1 request)",False,1563.5,44.36,1612.0
+Voice AI compliance,one new bot line,False,1209.3,11.42,1223.8
+Scam call alert,"one new line (line + window, 1 request)",False,2811.6,43.87,2858.7
+Voice AI compliance,one new bot line,False,2385.0,12.81,2404.8
+Scam call alert,"one new line (line + window, 1 request)",False,1778.1,48.54,1836.3
+Voice AI compliance,one new bot line,False,1913.2,11.62,1930.9
+Scam call alert,"one new line (line + window, 1 request)",False,13514.7,47.9,13564.5
+Voice AI compliance,one new bot line,False,1415.7,12.87,1431.5
+Scam call alert,"one new line (line + window, 1 request)",False,1666.9,44.08,1713.4
+Voice AI compliance,one new bot line,False,2672.3,12.32,2687.4
+Scam call alert,"one new line (line + window, 1 request)",False,1525.4,44.58,1573.9
+Voice AI compliance,one new bot line,False,1803.1,12.01,1819.9
+Scam call alert,"one new line (line + window, 1 request)",False,2322.1,43.44,2370.0
+Voice AI compliance,one new bot line,False,1393.4,12.74,1410.8
+Voice AI compliance,"new rule audit over 85,882 lines in 18,868 calls",True,0.2,140.2,151.8
+Voice AI compliance,"new rule audit over 93,976 lines in 18,868 calls",True,0.2,134.8,146.8
+Voice AI compliance,"new rule audit over 93,976 lines in 18,868 calls",True,0.2,133.5,145.5
+Voice AI compliance,"new rule audit over 93,976 lines in 18,868 calls",True,0.2,132.0,144.0
+Voice AI compliance,"new rule audit over 93,976 lines in 18,868 calls",True,0.1,114.2,126.0
+Voice AI compliance,"new rule audit over 85,882 lines in 18,868 calls",True,0.2,131.5,143.4

@@ -16,3 +16,6 @@ scam_alert/amount_probe.json,src/live_amounts_probe.py
 search/fabric_param2_only.csv,src/fabric_eval.py
 live_demo/samples_scored.csv,src/build_evaluation.py (from site/data/live.json)
 model_calls/summary.csv,src/build_evaluation.py (from cache/model_calls.log)
+cost/cost_assumptions.json,src/cost_speed.py
+cost/cost_model.csv,src/cost_speed.py
+cost/speed_measured.csv,src/cost_speed.py

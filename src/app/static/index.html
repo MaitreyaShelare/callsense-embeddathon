@@ -510,6 +510,12 @@ function viewOverview() {
     <div class="ctas"><button class="btn" data-go="queue">For banks</button><button class="btn alt" data-go="scam">For everyone</button></div>
     <div class="marquee" aria-hidden="true"><div class="track">${track}</div><div class="track">${track}</div></div>
   </section>
+  <section class="panel">
+    <div class="pn">97.9</div>
+    <div class="pt">F1 with no training</div>
+    <div class="prow"><p>On ICFD-31k, a published call-judging benchmark, the published LLM judge scores 35.8. A model fine-tuned on 21,000 calls scores 99.6. CallSense trains nothing.</p>
+      <div class="ctas"><button class="btn alt" data-go="scamproof">See the results</button><button class="btn alt" data-go="cost">Cost</button></div></div>
+  </section>
   <div class="prods">
     <article class="prod">
       <div class="eyebrow">For banks and NBFCs</div>
@@ -535,12 +541,7 @@ function viewOverview() {
     <div><b>Grounded</b><span>Every verdict points to a line that was actually said. Nothing is generated.</span></div>
     <div><b>Careful</b><span>Unclear calls go to a person, not to a guess.</span></div>
   </div>
-  <section class="panel">
-    <div class="pn">97.9</div>
-    <div class="pt">F1 with no training</div>
-    <div class="prow"><p>The same judge on ICFD-31k. A zero-shot LLM judge scores 35.8.</p>
-      <div class="ctas"><button class="btn alt" data-go="scamproof">See the results</button><button class="btn alt" data-go="cost">Cost</button></div></div>
-  </section>`;
+  `;
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => setView(b.dataset.go));
   bindTips();
 }

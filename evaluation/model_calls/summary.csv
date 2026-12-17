@@ -2,5 +2,5 @@ day,endpoint,instruction,dimensions,requests,texts,tokens
 2026-12-16,/v1/embeddings,(none: documents),2048,4061,259850,14634323
 2026-12-16,/v1/embeddings,Classify whether this line from a phone call is part of a fraud or scam attempt,2048,253,16187,766053
 2026-12-16,/v1/embeddings,Retrieve text based on user query.,2048,2,30,810
-2026-12-17,/v1/embeddings,(none: documents),2048,4969,294530,15982678
+2026-12-17,/v1/embeddings,(none: documents),2048,4989,294560,15983378
 2026-12-17,/v1/embeddings,Retrieve text based on user query.,2048,75,1296,81666

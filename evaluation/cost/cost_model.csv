@@ -1,0 +1,5 @@
+setup,llm_tokens_read,llm_tokens_written,embedding_tokens,past_calls_reread,compute_flop,compute_vs_llm_judge
+LLM judge on every call (27B),119716800000.0,21000000000.0,0.0,72000000,7.5987072e+21,1.0
+CallSense alone (full replacement),0.0,0.0,6302401320.000001,0,1.7646723696000002e+19,430.6
+CallSense + LLM on 20% (decides 80% at ~91% accuracy),3420480000.0,600000000.0,6302401320.000001,0,2.34752643696e+20,32.4
+CallSense + LLM on 50% (decides 50% at ~95% accuracy),8551200000.0,1500000000.0,6302401320.000001,0,5.60411523696e+20,13.6

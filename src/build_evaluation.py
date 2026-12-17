@@ -73,6 +73,8 @@ def main():
     (E / "model_calls").mkdir(parents=True, exist_ok=True)
     s.to_csv(E / "model_calls/summary.csv", index=False)
     made.append(dict(file="model_calls/summary.csv", made_by="src/build_evaluation.py (from cache/model_calls.log)"))
+    for f in sorted((E / "cost").glob("*")):   # written directly by src/cost_speed.py
+        made.append(dict(file=f"cost/{f.name}", made_by="src/cost_speed.py"))
     pd.DataFrame(made).to_csv(E / "files.csv", index=False)
     print(s.groupby("endpoint")[["requests", "texts", "tokens"]].sum().to_string())
     print(len(made), "files")

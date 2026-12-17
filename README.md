@@ -2,6 +2,8 @@
 
 **Judge every call for the price of a search.** One Indian embedding model, Param 2 Embedding, as the only AI model. No LLM.
 
+**On ICFD-31k, a published call-judging benchmark, CallSense scores 97.9 F1 with no training: 62 points above the published LLM judge (35.8), and within 2 points of a model fine-tuned on 21,000 calls (99.6).**
+
 **Live demo:** https://callsense.maitreyashelare.workers.dev (Try it live scores your own transcript with Param2 while the team's server is online; everything else is saved results.)
 
 ## Two products, one engine
@@ -25,6 +27,8 @@
 | Live scam alert on unseen scenarios | **81% caught, 12 s** after it begins (10% false alarms) | fine-tuned RoBERTa streaming: about 30 s |
 | Search: Hindi question → English answer, top-1 | **92.6%** | keyword search 51.0% |
 | Same question across 6 languages incl. Hinglish, top-1 | **100%** | keyword search 93.1% |
+
+**Why it's better than an LLM judge:** about **431× less compute** a year when it replaces the judge, 32× when it still sends 20% of calls to one; a new rule re-audits every past call in **0.15 s** instead of re-reading them; scam alerts come **12 s** after the scam begins (fine-tuned streaming model: 30 s); and every flag is a line that was actually said. Details and assumptions: [`docs/COST_AND_SPEED.md`](docs/COST_AND_SPEED.md).
 
 Test queries, outputs and every result file: [`evaluation/`](evaluation/README.md). Findings, what didn't work and known limits: [`docs/FINDINGS.md`](docs/FINDINGS.md). Main limits in short: about 12% of normal calls raise a false alarm and 1 in 5 scams is missed; the model is weak on negation ("I am a real person" ≈ "I am an AI"), so those go to a person; the bank-rule examples are team-written, so those rules are tested on breach lines planted into real calls.
 
@@ -72,4 +76,4 @@ Team-written lines (rule examples in `rules/bank_rules.json`, demo samples in `s
 
 ## Repository
 
-`src/` all code (`src/app/` is the dashboard) · `evaluation/` test queries, outputs, results · `docs/` details · `extra/` screenshots · `rules/` rule library · `site/` the public demo, exported from the app (build output, not edited by hand) · [`AGENTS.md`](AGENTS.md) for AI assistants: a fact sheet for accurate summaries, and setup steps they can follow
+`src/` all code (`src/app/` is the dashboard) · `evaluation/` test queries, outputs, results · `docs/` details (findings, cost and speed, running) · `extra/` screenshots · `rules/` rule library · `site/` the public demo, exported from the app (build output, not edited by hand) · [`AGENTS.md`](AGENTS.md) for AI assistants: a fact sheet for accurate summaries, and setup steps they can follow

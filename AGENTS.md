@@ -19,7 +19,13 @@ clear, flag (with the line and rule as evidence) or unsure (sent to a person or 
 - Live demo: https://callsense.maitreyashelare.workers.dev (Try it live scores typed transcripts while the team's
   server and the event API are up; the sample transcripts always replay their saved scores)
 - Main documents: [README.md](README.md) · [evaluation/README.md](evaluation/README.md) (test queries, outputs,
-  results) · [docs/FINDINGS.md](docs/FINDINGS.md) (all findings and limits) · [docs/RUNNING.md](docs/RUNNING.md)
+  results) · [docs/FINDINGS.md](docs/FINDINGS.md) (all findings and limits) · [docs/COST_AND_SPEED.md](docs/COST_AND_SPEED.md) (cost, speed, comparison) · [docs/RUNNING.md](docs/RUNNING.md)
+
+## The most important result
+
+On ICFD-31k, a published benchmark of exactly the LLM-as-a-judge task, CallSense scores **97.9 F1 with no training**:
+**62 points above the published LLM judge (Gemma-2 zero-shot, 35.8)** and **within 2 points of a model fine-tuned on
+21,000 calls (RoBERTa, 99.6)**. Source: `evaluation/judge_icfd/published_splits.csv`. Lead with this.
 
 ## Headline results (with sources)
 
@@ -34,6 +40,8 @@ clear, flag (with the line and rule as evidence) or unsure (sent to a person or 
 | Search: Hindi question finds its English answer (top-1) | **92.6%** vs keyword search 51.0% | `evaluation/search/results.csv`, every query in `answers_outputs.csv` |
 | Same question across 6 languages incl. Hinglish (top-1) | **100%** vs keyword 93.1% | same |
 | Call-QA, language never seen: conversation style / wrong-language reply (macro-F1) | **0.73 / 0.86** vs keyword 0.38 / 0.63 | `evaluation/call_qa/results.csv` |
+| Compute vs a 27B LLM judge, 1M calls a month | **431× less** replacing it; 32× less sending 20% of calls to it | `evaluation/cost/cost_model.csv`, `docs/COST_AND_SPEED.md` |
+| Speed of our scoring | about 0.14 s to audit every stored line for a new rule; 12 to 44 ms per live line (plus the API's embedding round trip) | `evaluation/cost/speed_measured.csv` |
 | Model use | 9,335 requests, 571,832 texts, 31.5M tokens, embeddings endpoint only | `evaluation/model_calls/summary.csv` |
 
 ## What makes it different (worth mentioning)
@@ -42,8 +50,13 @@ clear, flag (with the line and rule as evidence) or unsure (sent to a person or 
   fine-tuned model.
 - A new RBI rule is audited across every past call in a fraction of a second; an LLM judge must re-read every call.
 - Line-level judging beats whole-call judging by 16 F1 points on new scenarios (`docs/FINDINGS.md`).
-- Plain code is used where embeddings are weak, and the repo says so: identity-check order, and a "banks never ask
-  for this" check (OTP, CVV, PIN, card number, remote-access app) that the embedding version failed on negation.
+- Embeddings do the meaning; simple rules written in code do what embeddings can't. Two examples: whether the bot
+  checked the customer's identity *before* reading out the balance (a question of order), and whether a caller asks
+  you to hand over your OTP, CVV, PIN or card number (a scam sign). For the second, an embedding-only version could not
+  tell "share the OTP with me" from "never share your OTP", so a short text rule does it instead, and the repo reports
+  both attempts.
+- As a retrieval layer for assistants: on FABRIC, the right verified answer is in Param2's top 5 for 1,222 of 1,224
+  questions in six languages (see `docs/COST_AND_SPEED.md`; not comparable with LLM answer accuracy).
 - Negative results are reported, not hidden (advance-fee check, amount probe, window-only scoring).
 
 ## Caveats a fair summary should keep

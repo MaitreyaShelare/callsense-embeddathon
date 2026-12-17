@@ -59,6 +59,7 @@ On fraud scenarios it never saw, **judging single lines beats judging whole call
 - **Example library size:** about 150 to 300 labelled calls give most of the benefit; the curve flattens after about 1,500.
 - **Rule text with no examples** separates calls with AUC 0.77; combined with examples it helps on new scenarios.
 - **A classification instruction** ("Classify whether this line … is part of a fraud or scam attempt") gives a small, consistent gain (AUC +0.01).
+- **A retrieval layer for assistants (FABRIC):** the dataset card reports that LLMs fail mainly by making things up and do 7 to 12 points worse in pure Hindi than in Hinglish; Param2 retrieval puts the right verified answer in its top 5 for 1,222 of 1,224 queries with a 1.5-point Hindi-Hinglish gap. See [`COST_AND_SPEED.md`](COST_AND_SPEED.md#a-retrieval-layer-for-assistants-supporting-point).
 - **Across languages (FABRIC):** a finance question in any of 6 languages, Hinglish included, finds the same question in any other language 100% of the time, and its English answer 93 to 95% of the time (top 5: 99.5 to 100%).
 - **Bank rules (team-approved examples):** a breach line planted into real calls is separated from clean calls with AUC 0.994 to 1.0 using 2 to 4 examples per rule. This is inflated, because one author wrote all the examples.
 
