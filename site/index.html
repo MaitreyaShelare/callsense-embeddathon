@@ -378,12 +378,29 @@ async function staticApi(path, body) {
   }
   if (seg === "live") {
     const all = await sjson("live.json"), r = all[`${body.mode}|${body.role ?? "null"}|${body.text.trim()}`];
-    if (!r) throw new Error("This public page replays the samples with their saved scores. Your own transcripts are scored live in the full app (python app/server.py).");
-    return r;
+    if (r) return r;
+    const url = await liveUrl();
+    if (!url) throw new Error("Live scoring is offline right now. The samples above still replay with their saved scores.");
+    let res;
+    try { res = await fetch(url + "/api/live", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), signal: AbortSignal.timeout(20000)}); }
+    catch (e) { throw new Error("Live scoring is offline right now. The samples above still replay with their saved scores."); }
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.detail || "Live scoring failed. Please try again.");
+    return j;
   }
   if (seg.startsWith("rule/")) return sjson(`rule/${seg.slice(5)}_${u.searchParams.get("band") || "FLAG"}.json`);
   if (seg.startsWith("call/")) return sjson(`call/${encodeURIComponent(decodeURIComponent(seg.slice(5)))}.json`);
   return sjson(seg + ".json");
+}
+// public site: where live scoring runs (the team's server, reached through a tunnel that only answers /api/live)
+async function liveUrl() {
+  if (liveUrl.v !== undefined) return liveUrl.v;
+  try {
+    const {url} = await sjson("live_api.json");
+    const r = await fetch(url + "/api/ping", {signal: AbortSignal.timeout(6000)});
+    liveUrl.v = r.ok ? url : null;
+  } catch (e) { liveUrl.v = null; }
+  return liveUrl.v;
 }
 async function api(path, body) {
   if (STATIC) return staticApi(path, body);
@@ -721,7 +738,7 @@ async function viewTry(mode) {
   $("#main").innerHTML = `
   <h1>Try it live</h1>
   <p class="sub">${scam ? "Paste a call, one line per turn. Each line is scored the moment it arrives." : "Paste a bot call, one line per turn. Each line is checked as it is spoken, and the judge remembers what happened earlier in the call."}</p>
-  ${STATIC ? `<div class="banner" style="background:var(--accent-soft);color:var(--ink)">This public page replays the samples with their saved scores. Your own transcripts are scored live in the full app.</div>` : ""}
+  ${STATIC ? `<div class="banner" id="livebn" style="background:var(--accent-soft);color:var(--ink)">Checking live scoring…</div>` : ""}
   <div class="trygrid">
     <div class="card"><div class="cardhead"><h2>Transcript</h2><span class="note">${scam ? "first speaker = the stranger" : "start the bot's lines with Bot:"}</span></div>
       <div class="chips" style="margin:0 0 10px">${sm.map((x, i) => `<button class="chip" data-s="${i}">${esc(x.title)}</button>`).join("")}</div>
@@ -736,6 +753,9 @@ async function viewTry(mode) {
   <p class="note" style="margin-top:14px">${scam ? "Compared with 81,662 labelled lines from 6,000 ICFD-31k calls. Alert bar set for 10% false alarms on normal calls, so the alert comes when the caller asks for an OTP, money or an app, not at the first warning. Tested on English and Hinglish." : "Checks: account details shared before an identity check (date of birth, OTP, registered mobile), the bot's reply when asked if it is a bot (always for a person to confirm), and the RBI recovery rules (threats, calling relatives, false claims, abuse, bereavement)."}</p>`;
   document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { $("#tx").value = sm[+b.dataset.s].text; });
   $("#tgo").onclick = () => runTry(mode);
+  if (STATIC) liveUrl().then(u => { const b = $("#livebn"); if (b) b.textContent = u
+    ? "Live: edit the transcript or paste your own, and each line is scored by Param2 as it arrives. The samples replay their saved scores."
+    : "Live scoring is offline right now. The samples replay with their saved scores."; });
 }
 async function runTry(mode) {
   const scam = mode === "scam", lines = parseTranscript($("#tx").value, mode).slice(0, 40);

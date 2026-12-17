@@ -84,6 +84,10 @@ def main():
             assert r["cached"], f"live line not cached: {txt[:40]}"
             live[f"{smp['mode']}|{role}|{txt.strip()}"] = r
     save("live.json", live)
+    # address of the live-scoring tunnel (app/tunnel.sh); without it the public page replays samples only
+    la = ROOT / "app" / "live_api.json"
+    if la.exists():
+        save("live_api.json", json.loads(la.read_text()))
     save("audits.json", get("/api/audits"))   # history after re-running presets
     for cid in sorted(calls):
         save(f"call/{urllib.parse.quote(cid, safe='')}.json", get(f"/api/call/{urllib.parse.quote(cid, safe='')}"))

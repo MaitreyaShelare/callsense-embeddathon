@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import uvicorn
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -119,6 +119,62 @@ def ctx(i, before=2, after=2):
 
 
 app = FastAPI()
+
+# Public live demo. The public site reaches this server through a Cloudflare tunnel (app/tunnel.sh). Requests that come
+# through the tunnel (they carry cf-connecting-ip, or a non-local Host) may only call POST /api/live, one line at a time,
+# under a per-visitor and a global rate limit. Everything else (search, audit, data) stays local-only.
+SITE_ORIGIN = "https://callsense.maitreyashelare.workers.dev"
+PUBLIC_PATHS = {"/api/live", "/api/ping"}
+RATE_IP, RATE_ALL, WINDOW = 60, 400, 60.0   # lines per minute
+_hits: dict = {}
+_hits_lock = threading.Lock()
+
+
+def _is_public(request):
+    host = request.headers.get("host", "").split(":")[0]
+    return "cf-connecting-ip" in request.headers or host not in ("localhost", "127.0.0.1")
+
+
+def _rate_ok(ip):
+    now = time.time()
+    with _hits_lock:
+        for k in (ip, "*"):
+            _hits[k] = [t for t in _hits.get(k, []) if now - t < WINDOW]
+        if len(_hits[ip]) >= RATE_IP or len(_hits["*"]) >= RATE_ALL:
+            return False
+        _hits[ip].append(now)
+        _hits["*"].append(now)
+        if len(_hits) > 5000:
+            for k in [k for k, v in _hits.items() if not v]:
+                del _hits[k]
+    return True
+
+
+@app.middleware("http")
+async def public_gate(request, call_next):
+    if not _is_public(request):
+        return await call_next(request)
+    cors = {"Access-Control-Allow-Origin": SITE_ORIGIN, "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600", "Vary": "Origin"}
+    if request.url.path not in PUBLIC_PATHS:
+        return JSONResponse({"detail": "Not found."}, status_code=404)
+    if request.method == "OPTIONS":
+        return Response(status_code=204, headers=cors)
+    if request.url.path == "/api/live":
+        if request.method != "POST":
+            return JSONResponse({"detail": "POST only."}, status_code=405, headers=cors)
+        ip = request.headers.get("cf-connecting-ip", "?")
+        if not _rate_ok(ip):
+            return JSONResponse({"detail": "Too many lines in the last minute. Please wait a moment and try again."},
+                                status_code=429, headers=cors)
+    resp = await call_next(request)
+    resp.headers.update(cors)
+    return resp
+
+
+@app.get("/api/ping")
+def ping():
+    return {"ok": True}
 
 
 class SearchReq(BaseModel):
@@ -414,6 +470,8 @@ def live(req: LiveReq):
     text = req.text.strip()[:600]
     if not text:
         raise HTTPException(400, "Empty line.")
+    if req.mode not in ("scam", "judge"):
+        raise HTTPException(400, "mode must be scam or judge.")
     key = "doc2048::" + text
     t0 = time.time()
     cached = key in QC
