@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CallSense</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='cs-g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%230b2f8f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M8.5 2.5h15a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-8.2l-6.1 5.2a.6.6 0 0 1-1-.46V24.5h-.7a6 6 0 0 1-6-6v-10a6 6 0 0 1 6-6z' fill='url%28%23cs-g%29'/%3E%3Crect x='8' y='11' width='2.8' height='5' rx='1.4' fill='%23fbf8f2'/%3E%3Crect x='12.4' y='7.5' width='2.8' height='12' rx='1.4' fill='%23fbf8f2'/%3E%3Crect x='16.8' y='9' width='2.8' height='9' rx='1.4' fill='%23ffb547'/%3E%3Crect x='21.2' y='11.5' width='2.8' height='4' rx='1.4' fill='%23fbf8f2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif&family=Kalam:wght@400;700&display=swap">
 <style>
@@ -51,6 +52,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(-
 aside { background: var(--side); color: var(--side-ink); padding: 18px 12px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; height: 100vh }
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-weight: 700; font-size: 17px; color: #fff }
 .brand svg { flex: none }
+.brand .wm { font-weight: 400; letter-spacing: -.01em } .brand .wm b { font-weight: 700 } .brand .wm small { letter-spacing: 0 }
 .brand small { display: block; font-weight: 400; font-size: 11px; color: var(--side-muted) }
 .navsec { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--side-muted); padding: 14px 10px 6px }
 aside button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; color: var(--side-ink); font-weight: 500 }
@@ -319,7 +321,7 @@ th { background: transparent; text-transform: uppercase; letter-spacing: .05em; 
 <body>
 <div class="app">
 <aside aria-label="Navigation">
-  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1f6fd6"/><path d="M6 15c2-5 4-5 5 0s3 5 5 0 3-5 6-2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><div>CallSense<small>Call intelligence</small></div></div>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cs-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#0b2f8f"/></linearGradient></defs><path d="M8.5 2.5h15a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-8.2l-6.1 5.2a.6.6 0 0 1-1-.46V24.5h-.7a6 6 0 0 1-6-6v-10a6 6 0 0 1 6-6z" fill="url(#cs-g)"/><rect x="8" y="11" width="2.8" height="5" rx="1.4" fill="#fbf8f2"/><rect x="12.4" y="7.5" width="2.8" height="12" rx="1.4" fill="#fbf8f2"/><rect x="16.8" y="9" width="2.8" height="9" rx="1.4" fill="#ffb547"/><rect x="21.2" y="11.5" width="2.8" height="4" rx="1.4" fill="#fbf8f2"/></svg><div class="wm"><b>Call</b>Sense<small>Call intelligence</small></div></div>
   <button data-view="overview" data-ic="grid">Overview</button>
   <button data-view="queue" data-group="judge" data-ic="inbox">Voice AI compliance</button>
   <button data-view="scam" data-group="scam" data-ic="pulse">Scam call alert</button>

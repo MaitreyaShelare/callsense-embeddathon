@@ -1,3 +1,5 @@
+<img src="extra/logo.svg" width="64" alt="CallSense logo">
+
 # CallSense
 
 **Judge every call for the price of a search.** One Indian embedding model, Param 2 Embedding, as the only AI model. No LLM.
